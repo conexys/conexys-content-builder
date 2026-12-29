@@ -208,10 +208,11 @@ function DemoApp() {
             Demo de <code>&lt;ContentBuilder /&gt;</code>: selecciona un bloque y usa la
             toolbar flotante para arrastrar, mover, duplicar, eliminar o abrir sus ajustes.
             Pulsa <strong>＋ Bloque</strong> para la biblioteca (clic o arrastra a una
-            columna). Arrastra los separadores entre columnas para redimensionar. El bloque
-            «Aviso React» es un componente custom que cambia de tono. Selecciona el texto
-            del hero para la barra de formato rico; en imágenes, vídeo o audio puedes subir un
-            archivo o elegir de la biblioteca de medios.
+            columna) o <strong>＋ Sección</strong> para crear una sección nueva con el número
+            de columnas que elijas. Arrastra los separadores entre columnas para redimensionar.
+            El bloque «Aviso React» es un componente custom que cambia de tono. Selecciona el
+            texto del hero para la barra de formato rico; en imágenes, vídeo o audio puedes
+            subir un archivo o elegir de la biblioteca de medios.
           </p>
           <pre id="json" className="demo-json">
             {JSON.stringify(doc, null, 2)}

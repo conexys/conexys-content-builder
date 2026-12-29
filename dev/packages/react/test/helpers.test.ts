@@ -4,6 +4,7 @@ import {
   computeDropIndex,
   deleteSelection,
   duplicateSelection,
+  equalColumnSpans,
   getClientPoint,
   getSelectionInfo,
   moveSelection,
@@ -214,5 +215,28 @@ describe('helpers de geometría', () => {
     const badTouchEvent = new Event('touchstart');
     Object.defineProperty(badTouchEvent, 'touches', { value: [{}] });
     expect(getClientPoint(badTouchEvent)).toBeNull();
+  });
+});
+
+describe('equalColumnSpans', () => {
+  it('reparte 12 columnas de forma equitativa con resto en las primeras', () => {
+    expect(equalColumnSpans(1)).toEqual([12]);
+    expect(equalColumnSpans(2)).toEqual([6, 6]);
+    expect(equalColumnSpans(3)).toEqual([4, 4, 4]);
+    expect(equalColumnSpans(5)).toEqual([3, 3, 2, 2, 2]);
+    expect(equalColumnSpans(6)).toEqual([2, 2, 2, 2, 2, 2]);
+    expect(equalColumnSpans(12)).toEqual([1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]);
+    for (let count = 1; count <= 12; count += 1) {
+      const spans = equalColumnSpans(count);
+      expect(spans).toHaveLength(count);
+      expect(spans.reduce((sum, span) => sum + span, 0)).toBe(12);
+      expect(spans.every((span) => span >= 1)).toBe(true);
+    }
+  });
+
+  it('rechaza cantidades fuera de rango o no enteras', () => {
+    expect(() => equalColumnSpans(0)).toThrow(RangeError);
+    expect(() => equalColumnSpans(13)).toThrow(RangeError);
+    expect(() => equalColumnSpans(2.5)).toThrow(RangeError);
   });
 });

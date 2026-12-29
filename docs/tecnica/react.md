@@ -321,6 +321,7 @@ La UI de edición vive en una capa absoluta `.ccb-react-overlay` (pointer-events
 
 - **Toolbar contextual**: aparece al seleccionar bloque/columna/fila/sección. Incluye asa de arrastre (dnd-kit), etiqueta del tipo, Mover arriba/abajo, Duplicar (solo bloques), Eliminar y Ajustes (solo bloques). Duplicar usa `Editor.createId()` y selecciona la copia.
 - **Biblioteca** (`＋ Bloque`): 19 bloques incorporados + custom con componente; búsqueda por label/tipo/categoría, filtro por categoría, agrupación visual y favoritos persistidos en `localStorage` (`ccb-library-favorites-v1`). Clic inserta en la columna destino; arrastrar (`kind: 'library-block'`) suelta en una columna en el índice del puntero. Aviso si no hay columnas o sin resultados.
+- **Nueva sección** (`＋ Sección`, F6.1): abre `Modal` «Nueva sección» con selector 1–12 columnas (por defecto 2). `equalColumnSpans(count)` reparte la rejilla de 12 (resto a las primeras) y se despacha un único `section/insert` con una fila de columnas vacías; se inserta después de la sección seleccionada o al final. La sección creada queda seleccionada; `CommandError` se muestra en el diálogo.
 - **Ajustes**: `SettingsPanel` es un `Modal` variante panel con formularios declarativos para todos los bloques incorporados (F5 + F6: form/table/cards/stats/accordion/tabs; texto con estilos de bloque; custom con nota genérica). Cada campo despacha `block/update`; se cierra con botón, `Escape` o clic en el fondo, al cambiar `editable`, al eliminar el bloque o al seleccionar un no-bloque.
 - **Drag & drop** (`@dnd-kit/core`): `DndContext` con `PointerSensor` (distancia 4 px) y `DragOverlay`. Zonas virtuales `DropZone` (`useDroppable`) sobre secciones, filas, columnas y raíz; `pointerWithin` filtrado por tipo destino (`block/library-block→column`, `column→row`, `row→section`, `section→root`). `applyDropToEditor` (en `drop.ts`) lee los rects de hermanos, calcula el índice con `computeDropIndex` y despacha move/insert; ignora no-ops y captura `CommandError` (p. ej. `ROW_CAPACITY`).
 - **Resizer**: handles en fronteras entre columnas (filas con ≥2 columnas). Durante el arrastre se previsualiza `style.flex`; al soltar se restaura y se despacha un único `row/set-spans` con los dos spans nuevos (`pixelsToGridDelta` + `resizeAdjacentSpans`, mínimo 1 por columna).
@@ -342,21 +343,22 @@ La UI de edición vive en una capa absoluta `.ccb-react-overlay` (pointer-events
 
 ## 9. Tests
 
-`packages/react/test/` (85 tests en jsdom con `react-dom/client` + `act`):
+`packages/react/test/` (91 tests en jsdom con `react-dom/client` + `act`):
 
 | Archivo | Nº | Cobertura funcional |
 | --- | --- | --- |
 | `content-builder.test.tsx` | 12 | Render, className/style/tema/estilos, defaultValue/documento vacío, editable, saneado DOMPurify y custom, tema dinámico, onEditorReady, edición controlada, undo/redo por handle, value externo, selección |
 | `custom-blocks.test.tsx` | 8 | Render por portal, selección, `updateProps`, estado local preservado, editable=false, error boundary, ajustes genéricos, tipo no presente |
 | `hooks.test.tsx` | 3 | `useEditorSnapshot`/`useEditorState`, `useContentBuilder` (acciones y snapshot), documento por defecto |
-| `helpers.test.ts` | 8 | `getSelectionInfo`, `targetColumnId`, move/delete/duplicate, `computeDropIndex`, `pixelsToGridDelta`, `resizeAdjacentSpans`, `getClientPoint` |
+| `helpers.test.ts` | 10 | `getSelectionInfo`, `targetColumnId`, move/delete/duplicate, `computeDropIndex`, `pixelsToGridDelta`, `resizeAdjacentSpans`, `getClientPoint`, `equalColumnSpans` |
 | `drop.test.tsx` | 9 | `applyDropToEditor`: bloque/biblioteca/columna/fila/sección, no-ops, capacidad, orígenes/destinos inválidos, `zoneKindForDrag` |
 | `editor-ui.test.tsx` | 15 | Toolbar, biblioteca (19 bloques, búsqueda, categoría, favoritos), ajustes por tipo, cierre de panel, atajos, foco en input, preview, resizer real con rects simulados |
 | `settings-panel.test.tsx` | 11 | Defaults, formularios F5/F6 (incluidos form/table/cards/stats/accordion/tabs declarativos), pickers, assets y notas |
 | `f6.test.tsx` | 13 | Toolbar rica (formato, alineación, enlace seguro), assets (upload, límites, errores, biblioteca, modal, adaptadores en custom), XSS |
 | `f6-units.test.tsx` | 6 | `normalizeUploadResult`, `defaultAssetAccept`, `Modal` (Escape/fondo), `ColorPicker`, `IconPicker`, `MediaPicker` |
+| `sections.test.tsx` | 4 | Diálogo «Nueva sección», 3 columnas tras la seleccionada, 2 al final por defecto + undo, 5 columnas entre secciones, Escape |
 
-Cobertura medida (29-12-2026): **89,22 % statements, 81,71 % ramas, 95,26 % funciones, 93,31 % líneas**.
+Cobertura medida (29-12-2026): **89,13 % statements, 81,86 % ramas, 95,12 % funciones, 93,04 % líneas**.
 
 ```bash
 pnpm --filter @conexys/content-builder typecheck
@@ -367,13 +369,14 @@ pnpm --filter @conexys/content-builder build
 
 ### E2E Playwright
 
-`dev/playwright.config.ts` + `apps/demo/e2e/demo.spec.ts` (5 tests, Chromium, `pnpm e2e`):
+`dev/playwright.config.ts` + `apps/demo/e2e/demo.spec.ts` (6 tests, Chromium, `pnpm e2e`):
 
 1. carga, edición de texto con commit, biblioteca (clic), undo/redo;
 2. toolbar (duplicar/eliminar), panel de ajustes, preview móvil con apilado, descarga de HTML y comprobación de contenido;
 3. drag & drop real de un bloque entre columnas y arrastre del resizer con cambio de spans (suma 12).
 4. biblioteca F5: búsqueda de «acordeón», filtro avanzado (4 incorporados + `notice`), favoritos e inserción de un bloque nuevo.
 5. F6: negrita y alineación en el texto del hero, selección de recurso desde la biblioteca de medios y subida con el adaptador de ejemplo.
+6. F6.1: nueva sección con 3 columnas creada desde `＋ Sección` (suma 12 y sección seleccionada).
 
 `webServer` arranca Vite con `--host 127.0.0.1 --port 4173`. Si falta el navegador de la versión de Playwright: `pnpm exec playwright install chromium`. Solo Chromium; CI en F8.
 
@@ -387,6 +390,7 @@ pnpm --filter @conexys/content-builder build
 - `Modal` no tiene focus trap ni restaura el foco al cerrar (F7); `MediaPicker` carga la lista y filtra en cliente, sin paginación.
 - `AssetField` no cancela subidas (`AbortSignal` se expone en el tipo pero no se usa) ni muestra progreso; sin adaptador no hay subida.
 - Los formularios declarativos añaden/quitan entradas al final (sin reordenar); los límites están en el esquema.
+- Crear sección genera una fila con columnas vacías; no hay aún botón para añadir filas/columnas sueltas ni para copiar ajustes de la sección seleccionada.
 - Sin plantillas/snippets, RTL, i18n de UI, autosave, API global de plugins ni auditoría de accesibilidad (F7).
 - Drag & drop solo con puntero; sin teclado/ARIA de arrastre (F7).
 - `registry`/`components` fijos al montar.

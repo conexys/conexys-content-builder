@@ -30,7 +30,7 @@ Editor de contenido HTML con drag & drop (**Documento → Sección → Fila → 
 - [Arquitectura](docs/ARCHITECTURE.md) · [ADRs](docs/ADR/)
 - [Modelo y bloques](docs/tecnica/schema.md) · [Motor](docs/tecnica/core.md) · [Renderizador DOM](docs/tecnica/dom.md) · [Capa React](docs/tecnica/react.md)
 - [Guía de usuario](docs/usuario/guia-usuario.md) · [Guía de integración](docs/usuario/integracion.md)
-- [Pruebas base](docs/pruebas/00-pruebas-locales.md) · [Demo F2](docs/pruebas/01-f2-demo.md) · [Demo F3](docs/pruebas/02-f3-demo.md) · [Demo F4](docs/pruebas/03-f4-demo.md) · [Demo F5](docs/pruebas/04-f5-demo.md) · [Demo F6](docs/pruebas/05-f6-demo.md)
+- [Pruebas base](docs/pruebas/00-pruebas-locales.md) · [Demo F2](docs/pruebas/01-f2-demo.md) · [Demo F3](docs/pruebas/02-f3-demo.md) · [Demo F4](docs/pruebas/03-f4-demo.md) · [Demo F5](docs/pruebas/04-f5-demo.md) · [Demo F6](docs/pruebas/05-f6-demo.md) · [Nueva sección](docs/pruebas/06-nueva-seccion.md)
 - [Ejemplo exportado](docs/ejemplos/export-ejemplo.html) · [JSON de ejemplo](docs/ejemplos/documento-ejemplo.json)
 
 ## Requisitos

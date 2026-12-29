@@ -25,7 +25,10 @@ import type { Block, BlockRegistry, Document } from '@conexys/content-builder-sc
 import {
   CommandError,
   Editor,
+  createColumn,
   createDocument,
+  createRow,
+  createSection,
   escapeAttribute,
   findRow,
 } from '@conexys/content-builder-core';
@@ -38,6 +41,7 @@ import { CONTENT_BUILDER_CSS } from './ui-css';
 import { applyDropToEditor } from './drop';
 import { directChildren, findElementById } from './dom-utils';
 import { SettingsPanel } from './SettingsPanel';
+import { Modal } from './Modal';
 import { RichTextToolbar } from './RichTextToolbar';
 import type { MediaLibrary, UploadAdapter } from './assets';
 import { DragHandle, DropZone, LibraryItem, zoneKindForDrag } from './dnd';
@@ -45,6 +49,7 @@ import type { DragSourceData, DropData, ZoneRect } from './dnd';
 import {
   deleteSelection,
   duplicateSelection,
+  equalColumnSpans,
   getClientPoint,
   getSelectionInfo,
   moveSelection,
@@ -361,6 +366,9 @@ export const ContentBuilder = forwardRef<ContentBuilderHandle, ContentBuilderPro
     const [libraryFavoritesOnly, setLibraryFavoritesOnly] = useState(false);
     const [favorites, setFavorites] = useState<Set<string>>(() => loadFavorites());
     const [settingsOpen, setSettingsOpen] = useState(false);
+    const [sectionDialogOpen, setSectionDialogOpen] = useState(false);
+    const [sectionColumns, setSectionColumns] = useState(2);
+    const [sectionError, setSectionError] = useState<string | null>(null);
     const [activeDrag, setActiveDrag] = useState<DragSourceData | null>(null);
     const lastExternalValueRef = useRef<Document | undefined>(value);
     const syncingExternalRef = useRef(false);
@@ -446,6 +454,7 @@ export const ContentBuilder = forwardRef<ContentBuilderHandle, ContentBuilderPro
       if (!editable) {
         setLibraryOpen(false);
         setSettingsOpen(false);
+        setSectionDialogOpen(false);
       }
     }, [editable]);
 
@@ -654,7 +663,10 @@ export const ContentBuilder = forwardRef<ContentBuilderHandle, ContentBuilderPro
           return;
         }
         if (event.key === 'Escape') {
-          if (libraryOpen) {
+          if (sectionDialogOpen) {
+            event.preventDefault();
+            setSectionDialogOpen(false);
+          } else if (libraryOpen) {
             event.preventDefault();
             setLibraryOpen(false);
           } else if (settingsOpen) {
@@ -732,6 +744,37 @@ export const ContentBuilder = forwardRef<ContentBuilderHandle, ContentBuilderPro
         setLibraryOpen(false);
       } catch (error) {
         if (!(error instanceof CommandError)) throw error;
+      }
+    }
+
+    function createSectionWithColumns(): void {
+      const spans = equalColumnSpans(sectionColumns);
+      const section = createSection({
+        id: editor.createId(),
+        rows: [
+          createRow({
+            id: editor.createId(),
+            columns: spans.map((span) => createColumn({ id: editor.createId(), span })),
+          }),
+        ],
+      });
+      const currentSectionId = selectionInfo?.sectionId;
+      const sections = editor.document.sections;
+      const currentIndex = currentSectionId
+        ? sections.findIndex((item) => item.id === currentSectionId)
+        : -1;
+      const index = currentIndex >= 0 ? currentIndex + 1 : sections.length;
+      try {
+        editor.dispatch({ type: 'section/insert', section, index });
+        domEditorRef.current?.select({ id: section.id, kind: 'section' });
+        setSectionError(null);
+        setSectionDialogOpen(false);
+      } catch (error) {
+        if (error instanceof CommandError) {
+          setSectionError(error.message);
+          return;
+        }
+        throw error;
       }
     }
 
@@ -988,15 +1031,82 @@ export const ContentBuilder = forwardRef<ContentBuilderHandle, ContentBuilderPro
                   />
                 ))}
 
-                <button
-                  type="button"
-                  className="ccb-library-trigger"
-                  aria-label="Añadir bloque"
-                  aria-expanded={libraryOpen}
-                  onClick={() => setLibraryOpen((open) => !open)}
-                >
-                  ＋ Bloque
-                </button>
+                <div className="ccb-add-actions">
+                  <button
+                    type="button"
+                    className="ccb-library-trigger"
+                    aria-label="Añadir bloque"
+                    aria-expanded={libraryOpen}
+                    onClick={() => setLibraryOpen((open) => !open)}
+                  >
+                    ＋ Bloque
+                  </button>
+                  <button
+                    type="button"
+                    className="ccb-library-trigger ccb-section-trigger"
+                    aria-label="Añadir sección"
+                    aria-expanded={sectionDialogOpen}
+                    onClick={() => {
+                      setSectionError(null);
+                      setSectionDialogOpen(true);
+                    }}
+                  >
+                    ＋ Sección
+                  </button>
+                </div>
+
+                {sectionDialogOpen ? (
+                  <Modal
+                    title="Nueva sección"
+                    onClose={() => setSectionDialogOpen(false)}
+                    variant="dialog"
+                    className="ccb-section-modal"
+                    closeLabel="Cerrar nueva sección"
+                  >
+                    <label>
+                      Número de columnas
+                      <select
+                        aria-label="Número de columnas"
+                        value={String(sectionColumns)}
+                        onChange={(event) => setSectionColumns(Number(event.target.value))}
+                      >
+                        {Array.from({ length: 12 }, (_, index) => index + 1).map((count) => (
+                          <option key={count} value={count}>
+                            {count} {count === 1 ? 'columna' : 'columnas'}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <p className="ccb-settings-note">
+                      {selectionInfo?.sectionId
+                        ? 'Se insertará después de la sección seleccionada.'
+                        : 'Se insertará al final del documento.'}{' '}
+                      Las columnas se reparten el ancho de forma equitativa.
+                    </p>
+                    {sectionError ? (
+                      <p className="ccb-settings-warning" role="alert">
+                        {sectionError}
+                      </p>
+                    ) : null}
+                    <div className="ccb-section-actions">
+                      <button
+                        type="button"
+                        className="ccb-settings-apply"
+                        onClick={() => setSectionDialogOpen(false)}
+                      >
+                        Cancelar
+                      </button>
+                      <button
+                        type="button"
+                        className="ccb-settings-apply ccb-settings-apply--primary"
+                        aria-label="Crear sección"
+                        onClick={createSectionWithColumns}
+                      >
+                        Crear sección
+                      </button>
+                    </div>
+                  </Modal>
+                ) : null}
 
                 {libraryOpen ? (
                   <div className="ccb-library-panel" role="dialog" aria-label="Biblioteca de bloques">

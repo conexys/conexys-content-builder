@@ -200,6 +200,19 @@ export function duplicateSelection(editor: Editor, info: SelectionInfo): string 
   return newId;
 }
 
+/**
+ * Reparte la rejilla de 12 en `count` columnas lo más iguales posible.
+ * Las primeras columnas reciben el resto (p. ej. 5 → 3,3,2,2,2).
+ */
+export function equalColumnSpans(count: number): number[] {
+  if (!Number.isInteger(count) || count < 1 || count > 12) {
+    throw new RangeError('El número de columnas debe ser un entero entre 1 y 12');
+  }
+  const base = Math.floor(12 / count);
+  const remainder = 12 % count;
+  return Array.from({ length: count }, (_, index) => base + (index < remainder ? 1 : 0));
+}
+
 export interface RectLike {
   top: number;
   left: number;

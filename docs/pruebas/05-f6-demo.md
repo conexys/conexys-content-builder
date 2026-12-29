@@ -76,7 +76,7 @@ cd /home/brauliorg/conexys-content-builder/dev
 pnpm e2e
 ```
 
-**Esperado:** **5 tests** en verde (Chromium). El nuevo cubre negrita y alineación en el texto del hero, selección de recurso desde la biblioteca de medios y subida con el adaptador de ejemplo. Si falta el navegador: `pnpm exec playwright install chromium`.
+**Esperado:** **6 tests** en verde (Chromium). El de F6 cubre negrita y alineación en el texto del hero, selección de recurso desde la biblioteca de medios y subida con el adaptador de ejemplo; el 6.º es la nueva sección (`＋ Sección`, ver [06-nueva-seccion.md](06-nueva-seccion.md)). Si falta el navegador: `pnpm exec playwright install chromium`.
 
 ## 4. Comprobación completa
 
@@ -85,7 +85,7 @@ cd /home/brauliorg/conexys-content-builder/dev
 pnpm check
 ```
 
-**Esperado (29-12-2026):** `typecheck` Ok, `lint` sin salida, tests **237** (schema 24, core 84, dom 44, react 85), build de los 4 paquetes y la demo, salida `0`. Cobertura (`pnpm test:coverage`): schema 98,58 % líneas · core 98,31 % · dom 96,82 % · react 93,31 % / 81,71 % ramas.
+**Esperado (29-12-2026):** `typecheck` Ok, `lint` sin salida, tests **243** (schema 24, core 84, dom 44, react 91), build de los 4 paquetes y la demo, salida `0`. Cobertura (`pnpm test:coverage`): schema 98,58 % líneas · core 98,31 % · dom 96,82 % · react 93,04 % / 81,86 % ramas.
 
 ## 5. Si algo falla
 

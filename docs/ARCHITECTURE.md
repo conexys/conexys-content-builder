@@ -151,6 +151,8 @@ Detalle completo en [docs/tecnica/schema.md](tecnica/schema.md) y [ADR-0002](ADR
 - **Ajustes declarativos**: form/table/cards/stats/accordion/tabs se editan con formularios (sin editor JSON); las tarjetas usan `AssetField` para su imagen.
 - **Saneado**: DOMPurify sigue siendo el saneador por defecto en React; enlaces de la toolbar pasan por `sanitizeUrl`; tests XSS en DOM, saneador y enlaces.
 
+- **Crear secciones (F6.1)**: botón `＋ Sección` junto a la biblioteca; `Modal` «Nueva sección» con selector 1–12 columnas; `equalColumnSpans(count)` reparte la rejilla de 12 (resto a las primeras); se inserta con `section/insert` después de la sección seleccionada o al final, queda vacía y seleccionada; un solo paso de historial. Ver [ADR-0010](ADR/0010-nueva-seccion-columnas.md).
+
 ## Límites conocidos (tras F6)
 
 - La edición inline sigue siendo de `text` y `heading`; el texto rico de F6 añade una toolbar flotante para `text` (formato inline + estilos de bloque).
@@ -178,3 +180,4 @@ Detalle completo en [docs/tecnica/schema.md](tecnica/schema.md) y [ADR-0002](ADR
 - [ADR-0007 — UX de edición F4](ADR/0007-ux-edicion-f4.md)
 - [ADR-0008 — Biblioteca de bloques F5](ADR/0008-biblioteca-bloques-f5.md)
 - [ADR-0009 — Recursos, texto rico y pickers F6](ADR/0009-recursos-texto-rico-f6.md)
+- [ADR-0010 — Nueva sección con número de columnas](ADR/0010-nueva-seccion-columnas.md)

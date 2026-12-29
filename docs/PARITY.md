@@ -81,6 +81,7 @@ Prioridades: **P0** imprescindible para v0.1/paridad básica; **P1** paridad rel
 | Preview desktop/tablet/mobile | Preview / zoom | P0 | F4 | ✅ | Anchos simulados 768/390 px y apilado forzado en móvil |
 | Preview de página / zoom | Sí | P1 | F4/F7 | ⬜ | — |
 | Atajos de teclado | Documentados | P1 | F4/F7 | 🟡 | Base F4: undo/redo, duplicar, borrar, Escape; completos y accesibilidad F7 |
+| Crear sección nueva con N columnas | Sí | P0 | F6.1 | ✅ | Botón `＋ Sección`, modal 1–12 columnas, reparto igualitario (suma 12); se inserta tras la sección seleccionada o al final |
 | Búsqueda y reemplazo | `searchreplace` | P2 | F7 | ⬜ | — |
 | Modo canvas | Sí | P2 | F7+ | ⬜ | Evaluar más adelante |
 | Múltiples áreas editables | Sí | P2 | F7 | ⬜ | Evaluar más adelante |
@@ -147,13 +148,13 @@ Prioridades: **P0** imprescindible para v0.1/paridad básica; **P1** paridad rel
 
 | Funcionalidad | Referencia | Prio | Fase | Estado | Notas |
 | --- | --- | --- | --- | --- | --- |
-| Tests unitarios/de integración | — | P0 | F1–F6 | ✅ | 237 tests (24 schema + 84 core + 44 dom + 85 react); cobertura schema 98,6 % / core 98,3 % / dom 96,8 % / react 93,3 % líneas |
+| Tests unitarios/de integración | — | P0 | F1–F6 | ✅ | 243 tests (24 schema + 84 core + 44 dom + 91 react); cobertura schema 98,6 % / core 98,3 % / dom 96,8 % / react 93,0 % líneas |
 | Lint + typecheck estrictos | — | P0 | F1–F4 | ✅ | `pnpm check` |
 | Build ESM + `.d.ts` (paquetes internos) | — | P0 | F1–F4 | ✅ | `schema` + `core` + `dom` + `react`; build de la demo Vite |
 | Build del paquete público único | Paquete npm | P0 | F8 | ⬜ | Pendiente empaquetar core/schema |
 | README + docs de usuario | Docs | P0 | F1/F8 | 🟡 | Docs internas y guías ✅; README público final F8 |
 | Demo Vite | Demo pública | P0 | F2+ | ✅ | `apps/demo` React (F4): toolbar, biblioteca, ajustes, resizer, preview, export HTML, bloque custom `notice` y JSON en vivo |
-| e2e Playwright | — | P0 | F4/F6/F8 | 🟡 | 5 tests en Chromium (F4–F6) ✅; en CI y más flujos en F8 |
+| e2e Playwright | — | P0 | F4/F6/F8 | 🟡 | 6 tests en Chromium (F4–F6.1) ✅; en CI y más flujos en F8 |
 | Changesets + semver | — | P0 | F8 | ⬜ | — |
 | CI + publish con provenance | — | P0 | F8 | ⬜ | — |
 | Presupuesto de bundle en CI | — | P1 | F8 | ⬜ | — |

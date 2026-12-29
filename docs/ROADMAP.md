@@ -156,11 +156,17 @@ Bloques objetivo (además de los 7 de F1):
 - Saneado de HTML al entrar y al salir (DOMPurify en el adaptador React; el núcleo solo confía en el puerto).
 - Tests de sanitización con casos XSS.
 
-**Entregado:** interfaces `UploadAdapter`/`MediaLibrary`/`AssetItem`; `AssetField` + `MediaPicker`; toolbar rica (`RichTextToolbar`) con `commitEditing()` en `DomEditor`; `ColorPicker`, `IconPicker` y `Modal`; `SettingsPanel` con formularios declarativos para form/table/cards/stats/accordion/tabs; props de texto (`align`, `fontSize`, `lineHeight`, `letterSpacing`); demo con adaptadores de ejemplo; 237 tests (24 schema, 84 core, 44 dom, 85 react) y 5 e2e; ADR-0009 y `pruebas/05-f6-demo.md`.
+**Entregado:** interfaces `UploadAdapter`/`MediaLibrary`/`AssetItem`; `AssetField` + `MediaPicker`; toolbar rica (`RichTextToolbar`) con `commitEditing()` en `DomEditor`; `ColorPicker`, `IconPicker` y `Modal`; `SettingsPanel` con formularios declarativos para form/table/cards/stats/accordion/tabs; props de texto (`align`, `fontSize`, `lineHeight`, `letterSpacing`); demo con adaptadores de ejemplo; 237 tests al cierre de F6 (24 schema, 84 core, 44 dom, 85 react) y 5 e2e; ADR-0009 y `pruebas/05-f6-demo.md`. Con F6.1: 243 tests y 6 e2e.
 
 **Desviaciones:** el formato inline usa `document.execCommand` (aislado y documentado); tamaño/interlineado/espaciado son del bloque completo, no por selección; la toolbar rica solo aplica a `text`; `Modal` sin focus trap; la biblioteca filtra en cliente; los formularios declarativos añaden/quitan entradas sin reordenar; no hay recorte de imagen.
 
 **Criterio de cierre:** cumplido — editar texto con formato en la demo produce HTML limpio y documento válido; subir imagen funciona con el adaptador de ejemplo; XSS cubierto en tests y e2e.
+
+### F6.1 — Nueva sección con número de columnas ✅
+
+- Petición de Braulio tras probar F6: faltaba la opción de crear una sección nueva eligiendo cuántas columnas tendrá.
+- **Entregado:** botón `＋ Sección` junto a `＋ Bloque`; `Modal` «Nueva sección» con selector 1–12 columnas (por defecto 2); `equalColumnSpans()` reparte 12 columnas de forma equitativa; inserción con `section/insert` después de la sección seleccionada o al final; sección vacía y seleccionada; un paso de historial. Tests: `helpers` +2 (`equalColumnSpans`), `sections.test.tsx` 4, e2e 6.º; 243 tests totales. ADR-0010 y `pruebas/06-nueva-seccion.md`.
+- **Criterio de cierre:** cumplido — crear secciones con 1–12 columnas desde la demo, anchos suman 12, selección e inserción correctas y `pnpm check`/`pnpm e2e` en verde.
 
 ### F7 — Extras ⬜
 

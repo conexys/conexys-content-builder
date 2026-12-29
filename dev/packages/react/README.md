@@ -43,7 +43,7 @@ pnpm --filter @conexys/content-builder test:coverage
 pnpm --filter @conexys/content-builder build
 ```
 
-E2E (desde `dev/`): `pnpm e2e` (Playwright/Chromium, 5 tests).
+E2E (desde `dev/`): `pnpm e2e` (Playwright/Chromium, 6 tests).
 
 ## Documentación
 

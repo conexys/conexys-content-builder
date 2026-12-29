@@ -28,6 +28,7 @@ Está inspirado funcionalmente en un editor comercial de referencia (identidad s
 | F4 | Toolbar, biblioteca, ajustes, drag & drop, resizer, preview, atajos, e2e | ✅ Disponible en la demo |
 | F5 | Biblioteca de 19 bloques, búsqueda, categorías y favoritos | ✅ Disponible en la demo |
 | F6 | Texto rico, gestor de recursos, pickers, modal y formularios declarativos | ✅ Disponible en la demo |
+| F6.1 | Crear secciones nuevas eligiendo 1–12 columnas | ✅ Disponible en la demo |
 | F7 | Plantillas, RTL, atajos, i18n, plugins, accesibilidad | ⏳ Siguiente |
 | F8 | Publicación en npm + demo pública | ⬜ |
 
@@ -129,15 +130,16 @@ Pendientes para F7 o bloques custom: texto con imagen, galería/slider, grid ani
    - **Mover arriba / abajo**, **Duplicar** (bloques), **Eliminar** y **Ajustes** (bloques).
 4. **Edita un texto o título** directamente; al salir del bloque (clic fuera o `Escape`) se confirma, se actualiza el JSON y se guarda historial. El pegado es solo texto plano.
 5. **Biblioteca**: pulsa `＋ Bloque` (arriba a la izquierda); busca por nombre/tipo/categoría, filtra por categoría (Básico/Medios/Diseño/Avanzado), marca favoritos con la estrella (se guardan en el navegador) y usa ★ Favoritos para filtrar. Haz clic en un bloque para insertarlo en la columna seleccionada o **arrástralo** a una columna para colocarlo en la posición deseada.
-6. **Ajustes**: selecciona un bloque y pulsa el engranaje de la toolbar; se abre un modal con el formulario declarativo de sus props y los cambios se reflejan al instante. Imagen, vídeo, audio y tarjetas permiten **pegar una URL, subir un archivo o elegir de la biblioteca de medios** (en la demo, adaptadores de ejemplo). El icono usa un selector de iconos y los colores un picker con paleta.
-7. **Texto rico**: al seleccionar un bloque de texto aparece una segunda barra flotante con negrita, cursiva, subrayado, listas, formato de bloque (párrafo/H2/H3), color, enlace validado, alineación, tamaño de letra, interlineado y espaciado entre letras. La alineación/tamaño/interlineado/espaciado se guardan como props del bloque; el resto de formatos se insertan en su HTML saneado.
-8. **Resizer**: arrastra el separador vertical entre columnas para cambiar sus anchos (siempre suman 12 y cada columna ≥ 1).
-9. **Preview**: botones Escritorio / Tableta / Móvil en la barra superior; en móvil las filas apilables se apilan.
-10. **Atajos** (fuera de inputs): Ctrl/Cmd+Z, Ctrl/Cmd+Shift+Z o Ctrl/Cmd+Y, Ctrl/Cmd+D (duplicar bloque), Supr/Backspace (eliminar), `Escape` (cerrar biblioteca/ajustes o deseleccionar).
-11. **Deshacer / Rehacer**, **Exportar HTML** (descarga un standalone saneado con el registry de la demo), **Modo edición** (presentación aunque el nombre sea casilla de edición) y panel JSON en vivo.
-12. En la segunda sección está el bloque custom React «Aviso React»: su botón cambia el tono con `updateProps` y el JSON lo refleja.
+6. **Nueva sección**: pulsa `＋ Sección` (junto a `＋ Bloque`), elige entre **1 y 12 columnas** y pulsa **Crear sección**. Se inserta después de la sección seleccionada (o al final si no hay selección), queda vacía y seleccionada, y se puede deshacer en un solo paso. Los anchos se reparten de forma equitativa sumando siempre 12 (p. ej. 3 columnas → 4/4/4; 5 → 3/3/2/2/2).
+7. **Ajustes**: selecciona un bloque y pulsa el engranaje de la toolbar; se abre un modal con el formulario declarativo de sus props y los cambios se reflejan al instante. Imagen, vídeo, audio y tarjetas permiten **pegar una URL, subir un archivo o elegir de la biblioteca de medios** (en la demo, adaptadores de ejemplo). El icono usa un selector de iconos y los colores un picker con paleta.
+8. **Texto rico**: al seleccionar un bloque de texto aparece una segunda barra flotante con negrita, cursiva, subrayado, listas, formato de bloque (párrafo/H2/H3), color, enlace validado, alineación, tamaño de letra, interlineado y espaciado entre letras. La alineación/tamaño/interlineado/espaciado se guardan como props del bloque; el resto de formatos se insertan en su HTML saneado.
+9. **Resizer**: arrastra el separador vertical entre columnas para cambiar sus anchos (siempre suman 12 y cada columna ≥ 1).
+10. **Preview**: botones Escritorio / Tableta / Móvil en la barra superior; en móvil las filas apilables se apilan.
+11. **Atajos** (fuera de inputs): Ctrl/Cmd+Z, Ctrl/Cmd+Shift+Z o Ctrl/Cmd+Y, Ctrl/Cmd+D (duplicar bloque), Supr/Backspace (eliminar), `Escape` (cerrar biblioteca/ajustes o deseleccionar).
+12. **Deshacer / Rehacer**, **Exportar HTML** (descarga un standalone saneado con el registry de la demo), **Modo edición** (presentación aunque el nombre sea casilla de edición) y panel JSON en vivo.
+13. En la segunda sección está el bloque custom React «Aviso React»: su botón cambia el tono con `updateProps` y el JSON lo refleja.
 
-Límites actuales (F6): solo se editan inline texto y títulos; el formato inline del texto usa las órdenes del navegador (`execCommand`); tamaño/interlineado/espaciado son del bloque completo, no de una selección parcial; la barra rica solo aparece en bloques de texto; los bloques custom se renderizan con componentes React y sus ajustes dependen del componente; los formularios no envían ni validan en cliente; las pestañas admiten como máximo 8; el drag & drop y el resizer usan puntero, no teclado; el panel de ajustes cubre bloques, no secciones/filas/columnas.
+Límites actuales (F6.1): solo se editan inline texto y títulos; el formato inline del texto usa las órdenes del navegador (`execCommand`); tamaño/interlineado/espaciado son del bloque completo, no de una selección parcial; la barra rica solo aparece en bloques de texto; los bloques custom se renderizan con componentes React y sus ajustes dependen del componente; los formularios no envían ni validan en cliente; las pestañas admiten como máximo 8; el drag & drop y el resizer usan puntero, no teclado; el panel de ajustes cubre bloques, no secciones/filas/columnas.
 
 ### Detalle de flujos (F6–F7)
 

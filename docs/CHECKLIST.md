@@ -208,10 +208,21 @@ Regla: una casilla se marca solo cuando hay **evidencia** (test, comando verde o
 - [x] `Modal` reutilizable para `SettingsPanel` y `MediaPicker` (Escape, botón y fondo)
 - [x] Formularios declarativos para form/table/cards/stats/accordion/tabs (sustituyen el editor JSON)
 - [x] Saneado con DOMPurify por defecto + enlaces con `sanitizeUrl`; tests XSS (DOM, saneador, enlace `javascript:`)
-- [x] Tests: schema 24, core 84, dom 44, react 85; total **237**; 5 e2e (nuevo de texto rico + biblioteca + subida)
+- [x] Tests al cierre de F6: schema 24, core 84, dom 44, react 85; total **237**; 5 e2e (nuevo de texto rico + biblioteca + subida). Tras F6.1: **243** tests y **6** e2e
 - [x] `pnpm check`, `pnpm test:coverage` y `pnpm e2e` en verde; cobertura schema 98,6 % líneas · core 98,3 % · dom 96,8 % · react 93,3 %/81,7 % ramas
 - [x] Documentación: ADR-0009, `tecnica/{schema,core,dom,react,calidad}`, guías, `pruebas/05-f6-demo.md`, README/ROADMAP/PARITY/ARCHITECTURE/CHECKLIST
 - [x] Commit de cierre F6
+
+## F6.1 — Nueva sección con columnas ✅
+
+- [x] Botón `＋ Sección` junto a `＋ Bloque` en modo edición
+- [x] `Modal` «Nueva sección» con selector de 1–12 columnas (por defecto 2), Cancelar y Escape
+- [x] `equalColumnSpans(count)` con reparto igualitario (suma 12; resto a las primeras)
+- [x] Inserción con `section/insert` después de la sección seleccionada o al final; sección vacía y seleccionada; un paso de historial
+- [x] Errores de `CommandError` visibles en el diálogo; límite de 1000 secciones
+- [x] Tests: helpers +2 (`equalColumnSpans`), `sections.test.tsx` 4, e2e 6.º; total **243** tests
+- [x] `pnpm check`, `pnpm test:coverage` y `pnpm e2e` (6 tests) en verde
+- [x] Documentación: ADR-0010, `pruebas/06-nueva-seccion.md`, README/ROADMAP/PARITY/ARCHITECTURE/tecnica/guias
 
 ## F7 — Extras ⬜
 

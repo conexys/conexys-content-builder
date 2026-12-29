@@ -189,3 +189,24 @@ test('texto rico y gestor de recursos F6', async ({ page }) => {
     .setInputFiles({ name: 'nueva.png', mimeType: 'image/png', buffer: Buffer.from('x') });
   await expect(page.locator('[data-ccb-id="hero-image"] img')).toHaveAttribute('src', '/hero.svg');
 });
+
+test('nueva sección con número de columnas', async ({ page }) => {
+  await page.goto('/');
+  const sectionsBefore = await page.locator('.ccb-section').count();
+
+  await page.getByRole('button', { name: 'Añadir sección' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Nueva sección' });
+  await expect(dialog).toBeVisible();
+  await page.getByLabel('Número de columnas').selectOption('3');
+  await dialog.getByRole('button', { name: 'Crear sección' }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(page.locator('.ccb-section')).toHaveCount(sectionsBefore + 1);
+
+  const created = page.locator('.ccb-section').last();
+  await expect(created.locator('.ccb-column')).toHaveCount(3);
+  const spans = await created
+    .locator('.ccb-column')
+    .evaluateAll((columns) => columns.map((column) => column.getAttribute('data-ccb-span')));
+  expect(spans).toEqual(['4', '4', '4']);
+  await expect(created).toHaveClass(/ccb-selected/);
+});

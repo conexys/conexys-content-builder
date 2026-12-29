@@ -1,6 +1,6 @@
 # Documentación — @conexys/content-builder
 
-_Actualizada: 29-12-2026 · estado: F0 ✅ · F1 ✅ · F2 ✅ · F3 ✅ · F4 ✅ · F5 ✅ · F6 ✅ · F7 siguiente_
+_Actualizada: 29-12-2026 · estado: F0 ✅ · F1 ✅ · F2 ✅ · F3 ✅ · F4 ✅ · F5 ✅ · F6 ✅ · F6.1 (nueva sección) ✅ · F7 siguiente_
 
 Este directorio es la documentación viva del proyecto. El código de desarrollo está en [`../dev/`](../dev/).
 
@@ -29,6 +29,7 @@ Este directorio es la documentación viva del proyecto. El código de desarrollo
 | [ADR/0007](ADR/0007-ux-edicion-f4.md) | UX F4: toolbar, biblioteca, ajustes, resizer, preview, atajos y drag & drop con dnd-kit |
 | [ADR/0008](ADR/0008-biblioteca-bloques-f5.md) | Biblioteca F5: 19 bloques, búsqueda/categorías/favoritos (editor JSON sustituido en F6) |
 | [ADR/0009](ADR/0009-recursos-texto-rico-f6.md) | Recursos y texto rico F6: `uploadAdapter`/`mediaLibrary`, toolbar rica, pickers, modal y saneado |
+| [ADR/0010](ADR/0010-nueva-seccion-columnas.md) | Nueva sección F6.1: botón `＋ Sección`, diálogo 1–12 columnas y reparto igualitario |
 
 ### Documentación técnica (para desarrollar)
 
@@ -57,6 +58,7 @@ Este directorio es la documentación viva del proyecto. El código de desarrollo
 | [pruebas/03-f4-demo.md](pruebas/03-f4-demo.md) | Instrucciones para probar la UX F4 (toolbar, biblioteca, ajustes, DnD, resizer, preview, e2e) |
 | [pruebas/04-f5-demo.md](pruebas/04-f5-demo.md) | Instrucciones para probar F5 (19 bloques, búsqueda, categorías, favoritos y ajustes) |
 | [pruebas/05-f6-demo.md](pruebas/05-f6-demo.md) | Instrucciones para probar F6 (texto rico, assets, pickers, modal, formularios declarativos y XSS) |
+| [pruebas/06-nueva-seccion.md](pruebas/06-nueva-seccion.md) | Instrucciones para probar la creación de secciones nuevas y el número de columnas |
 | [ejemplos/documento-ejemplo.json](ejemplos/documento-ejemplo.json) | Documento JSON de ejemplo con los bloques base |
 | [ejemplos/export-ejemplo.html](ejemplos/export-ejemplo.html) | Export standalone real del motor, con CSS y tema embebidos |
 

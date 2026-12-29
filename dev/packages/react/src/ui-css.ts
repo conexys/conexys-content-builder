@@ -303,6 +303,39 @@ export const REACT_UI_CSS = `/* UI de edición (F4) */
 }
 .ccb-settings-apply:hover { border-color: #0f766e; color: #0f766e; }
 
+/* Acciones para añadir contenido y diálogo de nueva sección */
+.ccb-add-actions {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 30;
+  display: flex;
+  gap: 6px;
+  pointer-events: none;
+}
+.ccb-add-actions .ccb-library-trigger { position: static; top: auto; left: auto; }
+.ccb-section-modal { width: 380px; max-width: 100%; }
+.ccb-section-modal label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 8px;
+  font-size: 12px;
+  color: #475569;
+}
+.ccb-section-modal select {
+  padding: 6px 8px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #0f172a;
+  font: inherit;
+  font-size: 13px;
+}
+.ccb-section-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; }
+.ccb-settings-apply--primary { background: #0f766e; border-color: #0f766e; color: #ffffff; }
+.ccb-settings-apply--primary:hover { background: #115e59; color: #ffffff; }
+
 /* F6: modal reutilizable, recursos, pickers y texto rico */
 .ccb-modal-backdrop {
   position: fixed;
