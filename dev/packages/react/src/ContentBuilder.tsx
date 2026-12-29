@@ -194,6 +194,24 @@ const CATEGORY_LABELS: Record<string, string> = {
 
 const DEFAULT_BLOCK_TYPES = new Set(defaultBlockRegistry.list().map((item) => item.type));
 
+type LibraryCategory = 'all' | 'basic' | 'media' | 'layout' | 'advanced';
+const LIBRARY_CATEGORIES: readonly LibraryCategory[] = ['basic', 'media', 'layout', 'advanced'];
+const FAVORITES_STORAGE_KEY = 'ccb-library-favorites-v1';
+
+function loadFavorites(): Set<string> {
+  try {
+    if (typeof window === 'undefined' || !window.localStorage) return new Set();
+    const raw = window.localStorage.getItem(FAVORITES_STORAGE_KEY);
+    if (!raw) return new Set();
+    const parsed: unknown = JSON.parse(raw);
+    return new Set(
+      Array.isArray(parsed) ? parsed.filter((item): item is string => typeof item === 'string') : [],
+    );
+  } catch {
+    return new Set();
+  }
+}
+
 function customBlockPlaceholder(block: Block): string {
   const id = escapeAttribute(block.id);
   const type = escapeAttribute(block.type);
@@ -320,6 +338,10 @@ export const ContentBuilder = forwardRef<ContentBuilderHandle, ContentBuilderPro
     const [resizers, setResizers] = useState<ResizerInfo[]>([]);
     const [toolbarPosition, setToolbarPosition] = useState<ToolbarPosition | null>(null);
     const [libraryOpen, setLibraryOpen] = useState(false);
+    const [libraryQuery, setLibraryQuery] = useState('');
+    const [libraryCategory, setLibraryCategory] = useState<LibraryCategory>('all');
+    const [libraryFavoritesOnly, setLibraryFavoritesOnly] = useState(false);
+    const [favorites, setFavorites] = useState<Set<string>>(() => loadFavorites());
     const [settingsOpen, setSettingsOpen] = useState(false);
     const [activeDrag, setActiveDrag] = useState<DragSourceData | null>(null);
     const lastExternalValueRef = useRef<Document | undefined>(value);
@@ -703,6 +725,20 @@ export const ContentBuilder = forwardRef<ContentBuilderHandle, ContentBuilderPro
       }
     }
 
+    function toggleFavorite(type: string): void {
+      const next = new Set(favorites);
+      if (next.has(type)) next.delete(type);
+      else next.add(type);
+      setFavorites(next);
+      try {
+        if (typeof window !== 'undefined' && window.localStorage) {
+          window.localStorage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify([...next]));
+        }
+      } catch {
+        // almacenamiento no disponible: los favoritos quedan solo en memoria
+      }
+    }
+
     /* -------------------------------------------------------------------- */
     /* Resizer de columnas                                                   */
     /* -------------------------------------------------------------------- */
@@ -856,6 +892,23 @@ export const ContentBuilder = forwardRef<ContentBuilderHandle, ContentBuilderPro
           DEFAULT_BLOCK_TYPES.has(definition.type) ||
           (components !== undefined && components[definition.type] !== undefined),
       );
+    const normalizedQuery = libraryQuery.trim().toLowerCase();
+    const filteredLibrary = libraryDefinitions.filter((definition) => {
+      if (libraryCategory !== 'all' && definition.category !== libraryCategory) return false;
+      if (libraryFavoritesOnly && !favorites.has(definition.type)) return false;
+      if (!normalizedQuery) return true;
+      const categoryLabel = (CATEGORY_LABELS[definition.category] ?? definition.category).toLowerCase();
+      return (
+        definition.label.toLowerCase().includes(normalizedQuery) ||
+        definition.type.includes(normalizedQuery) ||
+        categoryLabel.includes(normalizedQuery)
+      );
+    });
+    const groupedLibrary = LIBRARY_CATEGORIES.map((category) => ({
+      category,
+      label: CATEGORY_LABELS[category] ?? category,
+      items: filteredLibrary.filter((definition) => definition.category === category),
+    })).filter((group) => group.items.length > 0);
     const dragLabel = activeDrag?.label ?? 'Mover';
     const toolbarStyle = toolbarPosition
       ? { top: toolbarPosition.top, left: toolbarPosition.left }
@@ -941,17 +994,62 @@ export const ContentBuilder = forwardRef<ContentBuilderHandle, ContentBuilderPro
                     <p className="ccb-settings-note">
                       Haz clic para insertar o arrastra un bloque a una columna.
                     </p>
-                    <div className="ccb-library-list">
-                      {libraryDefinitions.map((definition) => (
-                        <LibraryItem
-                          key={definition.type}
-                          type={definition.type}
-                          label={definition.label}
-                          hint={`${CATEGORY_LABELS[definition.category] ?? definition.category} · ${definition.type}`}
-                          onSelect={() => insertFromLibrary(definition.type)}
-                        />
-                      ))}
+                    <div className="ccb-library-tools">
+                      <input
+                        type="search"
+                        className="ccb-library-search"
+                        aria-label="Buscar bloques"
+                        placeholder="Buscar bloques…"
+                        value={libraryQuery}
+                        onChange={(event) => setLibraryQuery(event.target.value)}
+                      />
+                      <div className="ccb-library-filters">
+                        <select
+                          aria-label="Categoría de bloques"
+                          value={libraryCategory}
+                          onChange={(event) =>
+                            setLibraryCategory(event.target.value as LibraryCategory)
+                          }
+                        >
+                          <option value="all">Todas las categorías</option>
+                          {LIBRARY_CATEGORIES.map((category) => (
+                            <option key={category} value={category}>
+                              {CATEGORY_LABELS[category] ?? category}
+                            </option>
+                          ))}
+                        </select>
+                        <label className="ccb-library-fav-filter">
+                          <input
+                            type="checkbox"
+                            checked={libraryFavoritesOnly}
+                            onChange={(event) => setLibraryFavoritesOnly(event.target.checked)}
+                          />
+                          ★ Favoritos
+                        </label>
+                      </div>
                     </div>
+                    {groupedLibrary.length === 0 ? (
+                      <p className="ccb-library-empty">Sin resultados.</p>
+                    ) : (
+                      groupedLibrary.map((group) => (
+                        <div key={group.category}>
+                          <div className="ccb-library-group">{group.label}</div>
+                          <div className="ccb-library-list">
+                            {group.items.map((definition) => (
+                              <LibraryItem
+                                key={definition.type}
+                                type={definition.type}
+                                label={definition.label}
+                                hint={`${CATEGORY_LABELS[definition.category] ?? definition.category} · ${definition.type}`}
+                                favorite={favorites.has(definition.type)}
+                                onToggleFavorite={() => toggleFavorite(definition.type)}
+                                onSelect={() => insertFromLibrary(definition.type)}
+                              />
+                            ))}
+                          </div>
+                        </div>
+                      ))
+                    )}
                     {libraryTarget === null ? (
                       <p className="ccb-settings-warning">
                         No hay columnas en el documento; añade una sección/fila/columna desde la API.

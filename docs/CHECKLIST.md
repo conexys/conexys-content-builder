@@ -183,18 +183,21 @@ Regla: una casilla se marca solo cuando hay **evidencia** (test, comando verde o
 - [ ] DnD por teclado/ARIA y accesibilidad (F7)
 - [ ] CI con e2e (F8)
 
-## F5 — Biblioteca de bloques ⬜
+## F5 — Biblioteca de bloques ✅
 
-- [ ] Lista, cita, título con subtítulo, texto con imagen
-- [ ] Vídeo, audio, galería, icono, SVG
-- [ ] Formulario configurable
-- [ ] Tabla, tarjetas, estadísticas
-- [ ] Acordeón, tabs, grid controlado
-- [ ] Embed / HTML avanzado
-- [ ] Biblioteca con búsqueda, categorías y snippets
-- [ ] Registro abierto (`registerBlock`) documentado
-- [ ] ≥ 16 bloques con props Zod, defaults, renderer HTML y componente React
-- [ ] Tests unitarios por bloque; e2e de inserción
+- [x] 12 bloques nuevos (19 en total): list, quote, subtitle, video (YouTube/youtu.be/Vimeo/URL), audio, icon, form, table, cards, stats, accordion, tabs
+- [x] HTML libre ya existente; embed, galería/slider, texto con imagen y botón con icono se difieren a F7 o bloques custom
+- [x] Formulario configurable (campos, requeridos, action opcional; HTML estándar sin envío JS)
+- [x] Tabla (superRefine de filas), tarjetas (2–4 columnas), estadísticas
+- [x] Acordeón (`<details>` nativo) y tabs (radio+CSS hasta 8, sin JS); grid anidado no admitido aún
+- [x] Biblioteca con búsqueda, filtro/agrupación por categoría y favoritos en `localStorage` (`ccb-library-favorites-v1`); snippets serializables pendientes F7
+- [x] Registro abierto documentado (`defineBlock`, `createBlockRegistry`, `ICON_NAMES`)
+- [x] 19 bloques con props Zod, defaults y renderer HTML propio (`builtinHtmlRenderers`); sin componente React por bloque (render único desde core)
+- [x] Tests: schema 23, core 82, dom 42, react 61; total **208**; e2e F5 de búsqueda/categorías/favoritos e inserción
+- [x] Panel de ajustes: formularios para list/quote/subtitle/video/audio/icon; editor JSON para form/table/cards/stats/accordion/tabs
+- [x] `pnpm check` y `pnpm e2e` en verde (4 tests Chromium); cobertura schema 98,6 % líneas · core 98,3 %/90,1 % ramas · react 90,8 %/81,7 %
+- [x] Documentación: ADR-0008, `tecnica/schema.md`/`core.md`/`react.md`/`calidad.md`, guías, `pruebas/04-f5-demo.md`, README/ROADMAP/PARITY/ARCHITECTURE/CHECKLIST
+- [x] Commit de cierre F5
 
 ## F6 — Recursos y texto rico ⬜
 

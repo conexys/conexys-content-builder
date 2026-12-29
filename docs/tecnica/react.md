@@ -1,6 +1,6 @@
 # Documentación técnica — `@conexys/content-builder` (capa React)
 
-_Paquete · versión 0.1.0 · estado F4 · todavía privado (npm en F8)_
+_Paquete · versión 0.1.0 · estado F5 · todavía privado (npm en F8)_
 
 `packages/react` es la capa React del editor. Envuelve el `Editor` de `core` y el `DomEditor` de `dom`; no reimplementa el renderizado de bloques incorporados.
 
@@ -308,7 +308,7 @@ Para utilidades menos comunes (URLs, helpers de árbol, etc.) se puede importar 
 La UI de edición vive en una capa absoluta `.ccb-react-overlay` (pointer-events: none salvo controles) dentro del viewport, encima del host de `DomEditor`. Se recalcula con `measureOverlay()` (secciones/filas/columnas, selección, resizer y toolbar) tras cambios de documento, selección, `editable`, `preview` y resize.
 
 - **Toolbar contextual**: aparece al seleccionar bloque/columna/fila/sección. Incluye asa de arrastre (dnd-kit), etiqueta del tipo, Mover arriba/abajo, Duplicar (solo bloques), Eliminar y Ajustes (solo bloques). Duplicar usa `Editor.createId()` y selecciona la copia.
-- **Biblioteca**: botón `＋ Bloque` arriba a la izquierda; lista las definiciones del registro que son incorporadas o tienen componente en `components`. Clic inserta en la columna destino; arrastrar (`kind: 'library-block'`) suelta en una columna en el índice del puntero. Aviso si el documento no tiene columnas.
+- **Biblioteca** (`＋ Bloque`): 19 bloques incorporados + custom con componente; búsqueda por label/tipo/categoría, filtro por categoría, agrupación visual y favoritos persistidos en `localStorage` (`ccb-library-favorites-v1`). Clic inserta en la columna destino; arrastrar (`kind: 'library-block'`) suelta en una columna en el índice del puntero. Aviso si no hay columnas o sin resultados.
 - **Ajustes**: `SettingsPanel` por tipo (heading, image, button, divider, spacer, html; texto muestra nota; bloques custom nota genérica). Cada campo despacha `block/update`; se cierra al cerrar, al cambiar `editable`, al eliminar el bloque o al seleccionar un no-bloque.
 - **Drag & drop** (`@dnd-kit/core`): `DndContext` con `PointerSensor` (distancia 4 px) y `DragOverlay`. Zonas virtuales `DropZone` (`useDroppable`) sobre secciones, filas, columnas y raíz; `pointerWithin` filtrado por tipo destino (`block/library-block→column`, `column→row`, `row→section`, `section→root`). `applyDropToEditor` (en `drop.ts`) lee los rects de hermanos, calcula el índice con `computeDropIndex` y despacha move/insert; ignora no-ops y captura `CommandError` (p. ej. `ROW_CAPACITY`).
 - **Resizer**: handles en fronteras entre columnas (filas con ≥2 columnas). Durante el arrastre se previsualiza `style.flex`; al soltar se restaura y se despacha un único `row/set-spans` con los dos spans nuevos (`pixelsToGridDelta` + `resizeAdjacentSpans`, mínimo 1 por columna).
@@ -321,7 +321,7 @@ La UI de edición vive en una capa absoluta `.ccb-react-overlay` (pointer-events
 
 ## 8. Tests
 
-`packages/react/test/` (57 tests en jsdom con `react-dom/client` + `act`):
+`packages/react/test/` (61 tests en jsdom con `react-dom/client` + `act`):
 
 | Archivo | Nº | Cobertura funcional |
 | --- | --- | --- |
@@ -330,10 +330,10 @@ La UI de edición vive en una capa absoluta `.ccb-react-overlay` (pointer-events
 | `hooks.test.tsx` | 3 | `useEditorSnapshot`/`useEditorState`, `useContentBuilder` (acciones y snapshot), documento por defecto |
 | `helpers.test.ts` | 8 | `getSelectionInfo`, `targetColumnId`, move/delete/duplicate, `computeDropIndex`, `pixelsToGridDelta`, `resizeAdjacentSpans`, `getClientPoint` |
 | `drop.test.tsx` | 9 | `applyDropToEditor`: bloque/biblioteca/columna/fila/sección, no-ops, capacidad, orígenes/destinos inválidos, `zoneKindForDrag` |
-| `editor-ui.test.tsx` | 14 | Toolbar (mover/duplicar/eliminar por tipo, última columna), biblioteca, ajustes por tipo, cierre de panel, atajos, foco en input, preview, resizer real con rects simulados |
-| `settings-panel.test.tsx` | 3 | Valores por defecto con props incompletas y notas por tipo |
+| `editor-ui.test.tsx` | 15 | Toolbar, biblioteca (19 bloques, búsqueda, categoría, favoritos), ajustes por tipo, cierre de panel, atajos, foco en input, preview, resizer real con rects simulados |
+| `settings-panel.test.tsx` | 6 | Defaults, formularios F5 (list/quote/subtitle/video/audio/icon), editor JSON (válido/inválido/array) y notas |
 
-Cobertura medida (29-12-2026): **88,2 % statements, 81,1 % ramas, 94,6 % funciones, 92,7 % líneas**.
+Cobertura medida (29-12-2026): **87,0 % statements, 81,7 % ramas, 87,3 % funciones, 90,8 % líneas**.
 
 ```bash
 pnpm --filter @conexys/content-builder typecheck
@@ -344,25 +344,28 @@ pnpm --filter @conexys/content-builder build
 
 ### E2E Playwright
 
-`dev/playwright.config.ts` + `apps/demo/e2e/demo.spec.ts` (3 tests, Chromium, `pnpm e2e`):
+`dev/playwright.config.ts` + `apps/demo/e2e/demo.spec.ts` (4 tests, Chromium, `pnpm e2e`):
 
 1. carga, edición de texto con commit, biblioteca (clic), undo/redo;
 2. toolbar (duplicar/eliminar), panel de ajustes, preview móvil con apilado, descarga de HTML y comprobación de contenido;
 3. drag & drop real de un bloque entre columnas y arrastre del resizer con cambio de spans (suma 12).
+4. biblioteca F5: búsqueda de «acordeón», filtro avanzado (4 incorporados + `notice`), favoritos e inserción de un bloque nuevo.
 
 `webServer` arranca Vite con `--host 127.0.0.1 --port 4173`. Si falta el navegador de la versión de Playwright: `pnpm exec playwright install chromium`. Solo Chromium; CI en F8.
 
 ---
 
-## 9. Limitaciones conocidas de F4
+## 9. Limitaciones conocidas de F5
 
-- Sin biblioteca completa de bloques (7 + custom), ni búsqueda/categorías (F5).
+- La biblioteca tiene 19 bloques + custom; los bloques nuevos están en `builtinBlocks` y la búsqueda/categorías/favoritos son locales (sin plantillas/snippets todavía).
+- Los ajustes de bloques complejos (form/table/cards/stats/accordion/tabs) usan un editor JSON; F6 los sustituirá por formularios declarativos.
 - Sin texto rico con toolbar, gestor de assets ni pickers (F6).
 - Sin plantillas, RTL, i18n de UI, autosave, API global de plugins ni auditoría de accesibilidad (F7).
 - Drag & drop solo con puntero; sin teclado/ARIA de arrastre (F7).
 - `registry`/`components` fijos al montar.
 - Cambios externos de `value` añaden historial y no disparan `onChange`; sin reset sin historial.
 - Panel de ajustes solo para bloques incorporados; bloques custom muestran nota.
+- Formularios: solo HTML estándar, sin envío/validación JS. Pestañas: patrón radio+CSS hasta 8; acordeón nativo `<details>` sin exclusividad.
 - El paquete sigue privado; exports a `src/` hasta F8.
 - CSS inyectado en runtime; hoja empaquetada a decidir en F8.
 - SSR: wrapper vacío y montaje en cliente.

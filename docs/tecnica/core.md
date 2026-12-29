@@ -553,7 +553,7 @@ Recuerda:
 
 ## 9. Tests
 
-`test/` (71 tests):
+`test/` (82 tests):
 
 | Archivo | Cobertura funcional |
 | --- | --- |
@@ -562,8 +562,9 @@ Recuerda:
 | `editor.test.ts` (12) | dispatch, undo/redo, límite de historial, eventos, suscripción, registro custom, `createId` |
 | `escape.test.ts` (5) | escape HTML, `sanitizeUrl` (entidades, esquemas, data:image), `styleString` |
 | `html-export.test.ts` (11) | render de bloques/ajustes, sanitizadores, URLs, custom renderers, standalone, tema |
+| `blocks-extra.test.ts` (11) | renderers de list, quote, subtitle, video (YouTube/youtu.be/Vimeo/directo), audio, icon, form, table, cards, stats, accordion y tabs; URLs peligrosas |
 
-Cobertura medida (29-12-2026): **96,8 % statements, 94,1 % ramas, 97,7 % funciones, 97,9 % líneas**.
+Cobertura medida (29-12-2026): **96,6 % statements, 90,1 % ramas, 98,2 % funciones, 98,3 % líneas**. 19 bloques incorporados con renderer HTML propio (`builtinHtmlRenderers`) y CSS en `BASE_CSS`.
 
 ```bash
 pnpm --filter @conexys/content-builder-core test

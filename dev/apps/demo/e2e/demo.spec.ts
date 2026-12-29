@@ -11,10 +11,10 @@ async function readJsonDocument(page: Page): Promise<{
   };
 }
 
-test.describe('Demo F4 — editor React', () => {
+test.describe('Demo F5 — editor React', () => {
   test('carga, edita texto, añade bloque y deshace/rehace', async ({ page }) => {
     await page.goto('/');
-    await expect(page.locator('.demo-brand')).toContainText('demo F4');
+    await expect(page.locator('.demo-brand')).toContainText('demo F5');
     await expect(page.locator('.ccb-document')).toBeVisible();
 
     const textBlock = page.locator('[data-ccb-id="hero-text"]');
@@ -124,4 +124,29 @@ test.describe('Demo F4 — editor React', () => {
     expect(columns.reduce((sum, column) => sum + column.span, 0)).toBe(12);
     expect(columns[0]?.span).not.toBe(7);
   });
+});
+
+test('biblioteca: búsqueda, categoría, favoritos y bloque nuevo', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Añadir bloque' }).click();
+  const panel = page.locator('.ccb-library-panel');
+  await expect(panel).toBeVisible();
+
+  await page.getByLabel('Buscar bloques').fill('acordeón');
+  await expect(panel.locator('.ccb-library-item')).toHaveCount(1);
+  await expect(panel.locator('.ccb-library-item')).toContainText('Acordeón');
+  await panel.locator('.ccb-library-item').click();
+  await expect(panel).toHaveCount(0);
+  await expect(page.locator('.ccb-block--accordion')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Añadir bloque' }).click();
+  await page.getByLabel('Buscar bloques').fill('');
+  await page.getByLabel('Categoría de bloques').selectOption('advanced');
+  // 4 bloques incorporados avanzados + el bloque custom `notice` de la demo
+  await expect(panel.locator('.ccb-library-item')).toHaveCount(5);
+
+  await page.getByLabel('Añadir Acordeón a favoritos').click();
+  await page.locator('.ccb-library-fav-filter input').check();
+  await expect(panel.locator('.ccb-library-item')).toHaveCount(1);
+  await expect(panel.locator('.ccb-library-item')).toContainText('Acordeón');
 });

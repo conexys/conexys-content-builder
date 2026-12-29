@@ -2,7 +2,7 @@
 
 Editor de contenido HTML con drag & drop (**Documento → Sección → Fila → Columna → Bloque**), escrito desde cero en TypeScript y React, sin jQuery.
 
-> **Estado (29-12-2026):** F0 (investigación), F1 (motor `schema` + `core` + export HTML), F2 (renderizador DOM vanilla), F3 (capa React) y **F4 (UX de edición: toolbar, biblioteca, ajustes, resizer, preview, atajos, drag & drop y e2e)** completadas. F5 (biblioteca completa de bloques) es el siguiente paso. El paquete aún **no está en npm**; se usa desde el monorepo.
+> **Estado (29-12-2026):** F0 (investigación), F1 (motor `schema` + `core` + export HTML), F2 (renderizador DOM vanilla), F3 (capa React), F4 (UX de edición) y **F5 (biblioteca de 19 bloques, búsqueda/categorías/favoritos, panel de ajustes con formularios y editor JSON, e2e)** completadas. F6 (recursos y texto rico) es el siguiente paso. El paquete aún **no está en npm**; se usa desde el monorepo.
 >
 > Este repositorio es una **reimplementación clean-room** inspirada funcionalmente en un editor comercial de terceros (referencia solo en memoria interna). No se copia código, CSS, iconos ni assets.
 
@@ -15,9 +15,9 @@ Editor de contenido HTML con drag & drop (**Documento → Sección → Fila → 
 │   │   ├── schema/            # Tipos + Zod + migraciones + registro de bloques
 │   │   ├── core/              # Motor puro: comandos, edición, historial, export HTML
 │   │   ├── dom/               # Renderizador DOM vanilla + edición inline (F2)
-│   │   └── react/             # @conexys/content-builder: <ContentBuilder />, hooks (F3)
+│   │   └── react/             # @conexys/content-builder: <ContentBuilder />, hooks, biblioteca y ajustes (F3–F5)
 │   ├── apps/
-│   │   └── demo/              # Demo Vite + React F4 (bloque custom + e2e Playwright)
+│   │   └── demo/              # Demo Vite + React F5 (bloque custom + e2e Playwright)
 │   └── scripts/               # Generador de ejemplos
 ├── docs/                      # Documentación viva (técnica, usuario, ADRs, pruebas)
 └── LICENSE                    # MIT
@@ -28,9 +28,9 @@ Editor de contenido HTML con drag & drop (**Documento → Sección → Fila → 
 - [Índice de documentación](docs/README.md)
 - [Roadmap](docs/ROADMAP.md) · [Checklist](docs/CHECKLIST.md) · [Paridad](docs/PARITY.md)
 - [Arquitectura](docs/ARCHITECTURE.md) · [ADRs](docs/ADR/)
-- [Documentación técnica](docs/tecnica/core.md) · [Renderizador DOM](docs/tecnica/dom.md) · [Capa React](docs/tecnica/react.md)
+- [Modelo y bloques](docs/tecnica/schema.md) · [Motor](docs/tecnica/core.md) · [Renderizador DOM](docs/tecnica/dom.md) · [Capa React](docs/tecnica/react.md)
 - [Guía de usuario](docs/usuario/guia-usuario.md) · [Guía de integración](docs/usuario/integracion.md)
-- [Pruebas base](docs/pruebas/00-pruebas-locales.md) · [Demo F2](docs/pruebas/01-f2-demo.md) · [Demo F3](docs/pruebas/02-f3-demo.md) · [Demo F4](docs/pruebas/03-f4-demo.md)
+- [Pruebas base](docs/pruebas/00-pruebas-locales.md) · [Demo F2](docs/pruebas/01-f2-demo.md) · [Demo F3](docs/pruebas/02-f3-demo.md) · [Demo F4](docs/pruebas/03-f4-demo.md) · [Demo F5](docs/pruebas/04-f5-demo.md)
 - [Ejemplo exportado](docs/ejemplos/export-ejemplo.html) · [JSON de ejemplo](docs/ejemplos/documento-ejemplo.json)
 
 ## Requisitos

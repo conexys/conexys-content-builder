@@ -46,8 +46,8 @@ Prioridades: **P0** imprescindible para v0.1/paridad básica; **P1** paridad rel
 | Escotilla HTML crudo explícita | Editor HTML | P1 | F1 | ✅ | `allowRawHtml` (documentada como insegura) |
 | Saneado de URLs (javascript:, data:, entidades) | — | P0 | F1 | ✅ | `sanitizeUrl` con tests |
 | Renderers personalizados de bloque | Plugins | P1 | F1 | ✅ | `options.renderers` |
-| Runtime de presentación (interactividad) | Runtime separado | P1 | F5/F7 | ⬜ | Bloques interactivos tendrán su comportamiento |
-| Export a plantilla / JSON portable | Snippets | P1 | F5/F7 | ⬜ | Plantillas propias |
+| Runtime de presentación (interactividad) | Runtime separado | P1 | F5/F7 | 🟡 | Tabs sin JS (radio+CSS) y acordeón nativo `<details>`; resto de runtime en F7 |
+| Export a plantilla / JSON portable | Snippets | P1 | F7 | ⬜ | Plantillas propias en F7 |
 
 ## 3. Render y React
 
@@ -65,7 +65,7 @@ Prioridades: **P0** imprescindible para v0.1/paridad básica; **P1** paridad rel
 
 | Funcionalidad | Referencia | Prio | Fase | Estado | Notas |
 | --- | --- | --- | --- | --- | --- |
-| Añadir bloque desde biblioteca (`+`) | Botón `+` / snippets | P0 | F4/F5 | 🟡 | Biblioteca F4 con 7 bloques + custom (clic y arrastre); búsqueda/categorías y 16+ bloques en F5 |
+| Añadir bloque desde biblioteca (`+`) | Botón `+` / snippets | P0 | F5 | ✅ | 19 bloques + custom; búsqueda, categorías y favoritos; clic y arrastre |
 | Drag & drop de bloques | Drag & drop | P0 | F4 | ✅ | `@dnd-kit/core` (PointerSensor); bloque entre columnas y desde biblioteca |
 | Reordenar secciones / filas / columnas / bloques | Sí | P0 | F4 | ✅ | Asa de arrastre en toolbar + drop zones; botones arriba/abajo; teclado F7 |
 | Mover bloques entre columnas | Sí | P0 | F4 | ✅ | `applyDropToEditor` + `block/move`; no-ops y capacidad controlados |
@@ -77,7 +77,7 @@ Prioridades: **P0** imprescindible para v0.1/paridad básica; **P1** paridad rel
 | Toolbar de texto rico | Negrita, enlace, color, alineación, listas… | P0 | F6 | ⬜ | — |
 | Controles tipográficos avanzados (tamaño, interlineado, letter-spacing) | Sí | P1 | F6 | ⬜ | — |
 | Resizer de columnas | Sí | P0 | F4 | ✅ | Arrastre con preview flex + comando batch `row/set-spans` |
-| Panel de ajustes por sección/fila/columna/bloque | "Preferencias" | P0 | F4 | 🟡 | Formularios por bloque (heading/image/button/divider/spacer/html); estructuras vía toolbar/DnD; custom con nota |
+| Panel de ajustes por sección/fila/columna/bloque | "Preferencias" | P0 | F4/F5 | 🟡 | Formularios por bloque simple + editor JSON para form/table/cards/stats/accordion/tabs; estructuras vía toolbar/DnD; custom con nota |
 | Preview desktop/tablet/mobile | Preview / zoom | P0 | F4 | ✅ | Anchos simulados 768/390 px y apilado forzado en móvil |
 | Preview de página / zoom | Sí | P1 | F4/F7 | ⬜ | — |
 | Atajos de teclado | Documentados | P1 | F4/F7 | 🟡 | Base F4: undo/redo, duplicar, borrar, Escape; completos y accesibilidad F7 |
@@ -99,22 +99,22 @@ Prioridades: **P0** imprescindible para v0.1/paridad básica; **P1** paridad rel
 | Separador | Sí | P0 | F1 | ✅ | Motor + export HTML |
 | Espaciador | Sí | P0 | F1 | ✅ | Motor + export HTML |
 | HTML libre | Sí | P0 | F1 | ✅ | Motor + export HTML con política de saneado |
-| Lista | Sí | P0 | F5 | ⬜ | Mientras tanto, lista dentro de texto enriquecido |
-| Cita | Sí | P1 | F5 | ⬜ | — |
-| Título + subtítulo / texto con imagen | Sí | P1 | F5 | ⬜ | — |
-| Vídeo (YouTube/Vimeo/URL) | Sí | P0 | F5 | ⬜ | — |
-| Audio | Sí | P1 | F5 | ⬜ | — |
+| Lista | Sí | P0 | F5 | ✅ | `list` (ordenada/no, items, alineación) |
+| Cita | Sí | P1 | F5 | ✅ | `quote` con cita y atribución |
+| Título + subtítulo / texto con imagen | Sí | P1 | F5 | 🟡 | `subtitle` ✅; texto con imagen no (componer columnas) |
+| Vídeo (YouTube/Vimeo/URL) | Sí | P0 | F5 | ✅ | `video`: iframe (youtube-nocookie/Vimeo) o `<video>` |
+| Audio | Sí | P1 | F5 | ✅ | `audio` (controls, título/pie) |
 | Galería / slider | Plugins | P2 | F5/F7 | ⬜ | Puede ser plugin |
-| Icono / SVG | Sí | P1 | F5 | ⬜ | — |
-| Formulario | Sí | P1 | F5 | ⬜ | — |
-| Tabla | Sí | P1 | F5 | ⬜ | — |
-| Tarjetas / estadísticas | Sí | P1 | F5 | ⬜ | — |
-| Acordeón | Sí | P1 | F5 | ⬜ | — |
-| Tabs | Sí | P1 | F5 | ⬜ | — |
-| Grid / columnas anidadas controladas | Sí | P1 | F5 | ⬜ | Con límites anti-caos |
-| Embed | Plugins | P2 | F5 | ⬜ | — |
+| Icono / SVG | Sí | P1 | F5 | ✅ | `icon` con 12 SVG propios (`ICON_NAMES`); SVG subido en F6/F7 |
+| Formulario | Sí | P1 | F5 | ✅ | `form` (campos, requeridos, action); HTML estándar sin envío JS |
+| Tabla | Sí | P1 | F5 | ✅ | `table` con cabeceras/rows/caption y validación de filas |
+| Tarjetas / estadísticas | Sí | P1 | F5 | ✅ | `cards` (2–4 cols) y `stats` |
+| Acordeón | Sí | P1 | F5 | ✅ | `accordion` con `<details>` nativo |
+| Tabs | Sí | P1 | F5 | ✅ | `tabs` radio+CSS, máx. 8, sin JS |
+| Grid / columnas anidadas controladas | Sí | P1 | F5 | ⬜ | Pospuesto a F7 |
+| Embed | Plugins | P2 | F5 | 🟡 | Vía bloque `html` saneado; embed específico/plugin en F7 |
 | Registro abierto de bloques | Plugins | P1 | F1 | ✅ | `BlockRegistry` + `defaultProps` + renderer HTML |
-| Biblioteca con búsqueda y categorías | Snippets modal | P1 | F5 | ⬜ | — |
+| Biblioteca con búsqueda y categorías | Snippets modal | P1 | F5 | ✅ | Búsqueda label/tipo/categoría, filtro/agrupación y favoritos `localStorage` |
 
 ## 6. Recursos, texto rico y datos
 
@@ -132,7 +132,7 @@ Prioridades: **P0** imprescindible para v0.1/paridad básica; **P1** paridad rel
 | Funcionalidad | Referencia | Prio | Fase | Estado | Notas |
 | --- | --- | --- | --- | --- | --- |
 | Plantillas de página | Templates | P1 | F7 | ⬜ | — |
-| Biblioteca de bloques descargable/archivo | `loadSnippets` | P1 | F5 | ⬜ | Datos propios, no su formato |
+| Biblioteca de bloques descargable/archivo | `loadSnippets` | P1 | F7 | ⬜ | Plantillas/snippets propios en F7 |
 | i18n de UI (es/en) | Language files | P1 | F7 | ⬜ | — |
 | RTL | Sí | P1 | F7 | ⬜ | — |
 | Autosave adapter | — | P2 | F7 | ⬜ | — |

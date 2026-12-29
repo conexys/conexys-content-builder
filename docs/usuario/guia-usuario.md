@@ -2,7 +2,7 @@
 
 _Última actualización: 29-12-2026_
 
-> **Estado actual (F4, 29-12-2026).** Ya hay **experiencia de edición completa** en la demo React local: toolbar flotante, biblioteca de bloques (clic y arrastre), panel de ajustes, drag & drop de bloques/columnas/filas/secciones, resizer de columnas, preview escritorio/tableta/móvil, atajos de teclado, exportación HTML y bloque custom React. La biblioteca amplia de bloques (F5), el texto rico y assets (F6), y extras/plugins/accesibilidad (F7) siguen pendientes. El paquete todavía **no está en npm** (se usa desde el monorepo); la publicación llega en F8. Esta guía se actualiza en cada fase.
+> **Estado actual (F5, 29-12-2026).** La demo React local ya incluye **biblioteca amplia de 19 bloques** con búsqueda, categorías y favoritos, panel de ajustes (formularios y editor JSON), toolbar flotante, drag & drop, resizer, preview, atajos, exportación HTML y bloque custom React. El texto rico y assets (F6), y plantillas/plugins/accesibilidad (F7) siguen pendientes. El paquete todavía **no está en npm** (se usa desde el monorepo); la publicación llega en F8. Esta guía se actualiza en cada fase.
 
 ## 1. ¿Qué es?
 
@@ -26,12 +26,12 @@ Está inspirado funcionalmente en un editor comercial de referencia (identidad s
 | F2 | Render DOM, selección, edición inline de texto/títulos, demo Vite | ✅ Demo local |
 | F3 | Componente React `<ContentBuilder />`, hooks, bloques custom React | ✅ Disponible en el monorepo |
 | F4 | Toolbar, biblioteca, ajustes, drag & drop, resizer, preview, atajos, e2e | ✅ Disponible en la demo |
-| F5 | Biblioteca completa de bloques | ⏳ Siguiente |
-| F6 | Imágenes/recursos, texto rico, pickers | ⬜ |
+| F5 | Biblioteca de 19 bloques, búsqueda, categorías y favoritos | ✅ Disponible en la demo |
+| F6 | Imágenes/recursos, texto rico, pickers | ⏳ Siguiente |
 | F7 | Plantillas, RTL, atajos, i18n, plugins, accesibilidad | ⬜ |
 | F8 | Publicación en npm + demo pública | ⬜ |
 
-**Hoy (F4)** puedes probar la demo local: `cd dev && pnpm demo` y abrir la URL que muestra Vite (por defecto `http://localhost:5173`). Ahí se edita texto y títulos, se usa la toolbar flotante, se añaden bloques desde la biblioteca (clic o arrastrando), se mueven bloques arrastrando su asa, se redimensionan columnas, se ajustan props por bloque, se cambia el preview, se deshace/rehace y se exporta HTML. Instrucciones paso a paso en [docs/pruebas/03-f4-demo.md](../pruebas/03-f4-demo.md).
+**Hoy (F5)** puedes probar la demo local: `cd dev && pnpm demo` y abrir la URL que muestra Vite (por defecto `http://localhost:5173`). Ahí se edita texto y títulos, se usa la toolbar flotante, se buscan/filtran/añaden bloques desde la biblioteca (19 tipos + custom, clic o arrastrando), se ajustan props por bloque (formularios o editor JSON), se mueven bloques arrastrando su asa, se redimensionan columnas, se cambia el preview, se deshace/rehace y se exporta HTML. Instrucciones paso a paso en [docs/pruebas/04-f5-demo.md](../pruebas/04-f5-demo.md) (F4 en [03-f4-demo.md](../pruebas/03-f4-demo.md)).
 
 El componente `<ContentBuilder />` ya existe dentro del monorepo (`packages/react`), pero el paquete **no está en npm todavía**; para uso desde código, consulta [la guía de integración](integracion.md).
 
@@ -99,13 +99,28 @@ Estos bloques ya existen en el modelo, se pueden crear con la API y se exportan 
 | **Espaciador** | Aire vertical | Altura (0–500 px) |
 | **HTML** | Insertar HTML libre (embeds, widgets) | Fragmento HTML; requiere una política de seguridad (ver abajo) |
 
-### Planificados (F5)
+### Biblioteca F5 (12 bloques nuevos; 19 en total)
 
-Lista, cita, texto con imagen, vídeo (YouTube/Vimeo/URL), audio, galería, icono/SVG, formulario, tabla, tarjetas, estadísticas, acordeón, tabs, grid controlado, embed.
+| Bloque | Para qué sirve | Opciones principales |
+| --- | --- | --- |
+| **Lista** | Lista de elementos | Items, ordenada/no, alineación |
+| **Cita** | Cita con atribución | Texto, autor, alineación |
+| **Título con subtítulo** | Cabecera con entradilla | Título, subtítulo, alineación |
+| **Vídeo** | YouTube (nocookie)/Vimeo/URL directa | Fuente, título, pie, proporción 16:9/4:3/1:1 |
+| **Audio** | Reproductor de audio | Fuente, título, pie |
+| **Icono** | 12 iconos SVG propios | Nombre, tamaño 16–128, color, alineación |
+| **Formulario** | Formulario de contacto | Título, campos (texto/email/tel/área), requeridos, etiqueta de envío, action |
+| **Tabla** | Tabla con cabecera | Cabeceras, filas, pie; las filas deben tener el mismo nº de celdas |
+| **Tarjetas** | Rejilla de 2–4 tarjetas | Columnas, título/texto/imagen/enlace por tarjeta |
+| **Cifras** | Estadísticas destacadas | Valor y etiqueta por cifra |
+| **Acordeón** | Bloques desplegables nativos | Título y contenido por elemento |
+| **Pestañas** | Pestañas sin JS (radio+CSS) | Hasta 8: título y contenido |
+
+Pendientes para F7 o bloques custom: texto con imagen, galería/slider, grid anidado, embed y botón con icono.
 
 ## 5. Cómo usar el editor (F4 actual y fases siguientes)
 
-### Disponible hoy en la demo (F4)
+### Disponible hoy en la demo (F5)
 
 1. Arranca la demo: `cd /home/brauliorg/conexys-content-builder/dev && pnpm demo` y abre la URL local o Network.
 2. **Selecciona** un bloque, columna, fila o sección: aparece un borde azul y una **toolbar flotante** con acciones.
@@ -113,19 +128,19 @@ Lista, cita, texto con imagen, vídeo (YouTube/Vimeo/URL), audio, galería, icon
    - arrastrar el **asa** (`⠿`) para mover el nodo: bloques a otra columna o de posición, columnas a otra fila, filas a otra sección, secciones de posición;
    - **Mover arriba / abajo**, **Duplicar** (bloques), **Eliminar** y **Ajustes** (bloques).
 4. **Edita un texto o título** directamente; al salir del bloque (clic fuera o `Escape`) se confirma, se actualiza el JSON y se guarda historial. El pegado es solo texto plano.
-5. **Biblioteca**: pulsa `＋ Bloque` (arriba a la izquierda); haz clic en un bloque para insertarlo en la columna seleccionada o **arrástralo** a una columna para colocarlo en la posición deseada.
-6. **Ajustes**: selecciona un bloque y pulsa el engranaje de la toolbar; edita sus props (texto/nivel/alineación, imagen, botón, separador, espaciador, HTML) y se reflejan al instante.
+5. **Biblioteca**: pulsa `＋ Bloque` (arriba a la izquierda); busca por nombre/tipo/categoría, filtra por categoría (Básico/Medios/Diseño/Avanzado), marca favoritos con la estrella (se guardan en el navegador) y usa ★ Favoritos para filtrar. Haz clic en un bloque para insertarlo en la columna seleccionada o **arrástralo** a una columna para colocarlo en la posición deseada.
+6. **Ajustes**: selecciona un bloque y pulsa el engranaje de la toolbar; edita sus props y se reflejan al instante. Heading/image/button/divider/spacer/html, list, quote, subtitle, video, audio e icon tienen formularios. Form, tabla, tarjetas, cifras, acordeón y pestañas muestran un **editor JSON de props** (`Aplicar JSON`) con validación.
 7. **Resizer**: arrastra el separador vertical entre columnas para cambiar sus anchos (siempre suman 12 y cada columna ≥ 1).
 8. **Preview**: botones Escritorio / Tableta / Móvil en la barra superior; en móvil las filas apilables se apilan.
 9. **Atajos** (fuera de inputs): Ctrl/Cmd+Z, Ctrl/Cmd+Shift+Z o Ctrl/Cmd+Y, Ctrl/Cmd+D (duplicar bloque), Supr/Backspace (eliminar), `Escape` (cerrar biblioteca/ajustes o deseleccionar).
 10. **Deshacer / Rehacer**, **Exportar HTML** (descarga un standalone saneado con el registry de la demo), **Modo edición** (presentación aunque el nombre sea casilla de edición) y panel JSON en vivo.
 11. En la segunda sección está el bloque custom React «Aviso React»: su botón cambia el tono con `updateProps` y el JSON lo refleja.
 
-Límites actuales: solo se editan inline texto y títulos; los bloques custom se renderizan con componentes React y sus ajustes dependen del componente; la biblioteca aún tiene 7 bloques base + custom (sin búsqueda/categorías); el drag & drop y el resizer usan puntero, no teclado; el panel de ajustes cubre bloques, no secciones/filas/columnas.
+Límites actuales (F5): solo se editan inline texto y títulos; los bloques custom se renderizan con componentes React y sus ajustes dependen del componente; los bloques complejos se editan como JSON (F6 añadirá formularios); los formularios no envían ni validan en cliente; las pestañas admiten como máximo 8; el drag & drop y el resizer usan puntero, no teclado; el panel de ajustes cubre bloques, no secciones/filas/columnas.
 
-### Detalle de flujos (F4–F6)
+### Detalle de flujos (F5–F6)
 
-> Lo que sigue describe la experiencia objetivo; parte ya está implementada en F4 y el resto se irá completando en F5–F6.
+> Lo que sigue describe la experiencia objetivo; la parte de F4/F5 ya está implementada y el texto rico/assets se completará en F6.
 
 ### Abrir un documento
 
@@ -257,7 +272,7 @@ Sí: en F3 puedes definir un bloque con `defineBlock` (Zod + `defaultProps`), re
 El motor `core` es independiente de framework y ya existe un adaptador DOM vanilla (`@conexys/content-builder-dom`) desde F2; la vía principal y empaquetada es React.
 
 **¿Se pueden usar plantillas?**
-Llegarán en F5 (bloques) y F7 (plantillas de página).
+Sí hay biblioteca de bloques (19 tipos) desde F5; las plantillas de página y snippets reutilizables llegarán en F7.
 
 **¿Funciona en móvil la edición?**
 El HTML exportado es responsive. La edición en pantallas pequeñas se contempla en F4/F7 ("small screens" de la referencia).

@@ -403,7 +403,7 @@ dom.subscribeSelection((selection) => {
 - La API completa (reconciliación, eventos, atributos, CSS, límites) está en [docs/tecnica/dom.md](../tecnica/dom.md).
 - La demo actual `apps/demo` usa React (`<ContentBuilder />`); para un uso directo de `DomEditor`, mira los tests de `packages/dom` y [docs/tecnica/dom.md](../tecnica/dom.md).
 
-### 7.2 React: `<ContentBuilder />` (F3, disponible en el monorepo)
+### 7.2 React: `<ContentBuilder />` (F3/F5, disponible en el monorepo)
 
 > El paquete `@conexys/content-builder` ya existe en `packages/react`, pero sigue privado hasta F8 (no está en npm). En la app consumidora deben estar `react >= 19` y `react-dom >= 19`.
 
@@ -448,7 +448,9 @@ Puntos clave:
 - **`preview`**: `'desktop' | 'tablet' | 'mobile'` — ancho simulado (768/390 px) y apilado forzado en móvil.
 - **`theme`**: variables CSS aplicadas inline a `.ccb-document`; `className`/`style` van al wrapper externo.
 - **Estilos**: `ContentBuilder` inyecta `CONTENT_BUILDER_CSS` (`EDITOR_CSS` + `REACT_UI_CSS` de F4) una vez (`injectStyles`, por defecto `true`); puedes pasar `injectStyles={false}` si gestionas el CSS.
-- **UX F4 integrada**: toolbar contextual, biblioteca (`＋ Bloque`), panel de ajustes por bloque, drag & drop (bloques/columnas/filas/secciones y biblioteca), resizer de columnas, preview y atajos (Ctrl/Cmd+Z/Y/D, Supr, Escape). El detalle está en [docs/tecnica/react.md](../tecnica/react.md).
+- **UX F4/F5 integrada**: toolbar contextual, biblioteca (`＋ Bloque`) con 19 bloques + custom, búsqueda, categorías y favoritos (`localStorage`, clave `ccb-library-favorites-v1`), panel de ajustes (formularios o editor JSON), drag & drop (bloques/columnas/filas/secciones y biblioteca), resizer de columnas, preview y atajos. El detalle está en [docs/tecnica/react.md](../tecnica/react.md).
+- **Bloques de la biblioteca (F5)**: `list`, `quote`, `subtitle`, `video`, `audio`, `icon`, `form`, `table`, `cards`, `stats`, `accordion` y `tabs`. Cada uno tiene `propsSchema` Zod estricto y `defaultProps` exportados (p. ej. `cardsPropsSchema`, `ICON_NAMES`). `tabs` admite hasta 8 pestañas; `table` exige filas con tantas celdas como cabeceras.
+- **Ajustes JSON**: los bloques complejos exponen un `JsonPropsEditor` en el panel; los datos siguen validándose en el comando/export (errores de schema visibles).
 - **Saneado**: DOMPurify por defecto en navegador; puedes sustituirlo con `sanitizeHtml`.
 - **Handle por `ref`**: `{ editor, domEditor, getSelection(), select() }`.
 - **SSR**: el componente renderiza un wrapper vacío en servidor y monta el editor en cliente.

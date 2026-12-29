@@ -179,6 +179,29 @@ describe('validateDocument', () => {
   });
 });
 
+describe('biblioteca F5', () => {
+  it('los 19 bloques incorporados validan sus props por defecto', () => {
+    expect(builtinBlocks).toHaveLength(19);
+    for (const definition of builtinBlocks) {
+      const result = definition.propsSchema.safeParse(definition.defaultProps);
+      expect(result.success, definition.type).toBe(true);
+    }
+  });
+
+  it('rechaza props inválidas en los bloques nuevos', () => {
+    const byType = (type: string) => builtinBlocks.find((item) => item.type === type);
+    expect(byType('table')?.propsSchema.safeParse({ headers: ['A', 'B'], rows: [['solo']] }).success).toBe(false);
+    expect(byType('form')?.propsSchema.safeParse({ fields: [], submitLabel: 'Enviar' }).success).toBe(false);
+    expect(byType('icon')?.propsSchema.safeParse({ name: 'no-existe', size: 24 }).success).toBe(false);
+    expect(byType('video')?.propsSchema.safeParse({ src: 'x', aspectRatio: '21:9' }).success).toBe(false);
+    expect(
+      byType('tabs')?.propsSchema.safeParse({
+        tabs: Array.from({ length: 9 }, (_, index) => ({ title: `T${index}`, content: 'x' })),
+      }).success,
+    ).toBe(false);
+  });
+});
+
 describe('parseDocument / migraciones', () => {
   it('parseDocument devuelve el documento validado', () => {
     const doc = parseDocument(validDoc());

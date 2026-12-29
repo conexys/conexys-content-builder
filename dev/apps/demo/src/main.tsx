@@ -60,7 +60,7 @@ function DemoApp() {
   function exportHtml(): void {
     const html = renderDocumentToStandaloneHtml(doc, {
       sanitizeHtml: defaultSanitizeHtml,
-      title: 'Demo F4 — @conexys/content-builder',
+      title: 'Demo F5 — @conexys/content-builder',
       registry: demoRegistry,
     });
     const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
@@ -79,7 +79,7 @@ function DemoApp() {
       <header className="demo-topbar">
         <div className="demo-brand">
           content-builder
-          <span>demo F4 · React</span>
+          <span>demo F5 · React</span>
         </div>
         <div className="demo-actions">
           <button

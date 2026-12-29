@@ -58,28 +58,51 @@ interface LibraryItemProps {
   type: string;
   label: string;
   hint?: string;
+  favorite?: boolean;
   onSelect: () => void;
+  onToggleFavorite?: () => void;
 }
 
 /** Elemento de la biblioteca: clic para insertar, arrastrar para soltar en una columna. */
-export function LibraryItem({ type, label, hint, onSelect }: LibraryItemProps) {
+export function LibraryItem({
+  type,
+  label,
+  hint,
+  favorite = false,
+  onSelect,
+  onToggleFavorite,
+}: LibraryItemProps) {
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
     id: `library:${type}`,
     data: { kind: 'library-block', blockType: type, label } satisfies DragSourceData,
   });
   return (
-    <button
-      ref={setNodeRef}
-      type="button"
-      className="ccb-library-item"
-      style={isDragging ? { opacity: 0.5 } : undefined}
-      onClick={onSelect}
-      {...listeners}
-      {...attributes}
-    >
-      {label}
-      {hint ? <small>{hint}</small> : null}
-    </button>
+    <div className="ccb-library-row">
+      <button
+        ref={setNodeRef}
+        type="button"
+        className="ccb-library-item"
+        style={isDragging ? { opacity: 0.5 } : undefined}
+        onClick={onSelect}
+        {...listeners}
+        {...attributes}
+      >
+        {label}
+        {hint ? <small>{hint}</small> : null}
+      </button>
+      {onToggleFavorite ? (
+        <button
+          type="button"
+          className="ccb-library-star"
+          aria-label={favorite ? `Quitar ${label} de favoritos` : `Añadir ${label} a favoritos`}
+          aria-pressed={favorite}
+          title={favorite ? 'Quitar de favoritos' : 'Añadir a favoritos'}
+          onClick={onToggleFavorite}
+        >
+          {favorite ? '★' : '☆'}
+        </button>
+      ) : null}
+    </div>
   );
 }
 

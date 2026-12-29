@@ -204,7 +204,7 @@ describe('ContentBuilder: biblioteca de bloques', () => {
     clickControl(button(container, 'Añadir bloque'), 'Añadir bloque');
     const panel = container.querySelector<HTMLElement>('[aria-label="Biblioteca de bloques"]');
     expect(panel).not.toBeNull();
-    expect(panel?.querySelectorAll('.ccb-library-item')).toHaveLength(7);
+    expect(panel?.querySelectorAll('.ccb-library-item')).toHaveLength(19);
     clickControl(button(container, 'Cerrar biblioteca'), 'Cerrar biblioteca');
     expect(container.querySelector('[aria-label="Biblioteca de bloques"]')).toBeNull();
     clickControl(button(container, 'Añadir bloque'), 'Añadir bloque');
@@ -218,6 +218,44 @@ describe('ContentBuilder: biblioteca de bloques', () => {
       lastDocument(spy).sections[0]!.rows[0]!.columns[0]!.blocks.map((block) => block.type),
     ).toContain('heading');
     expect(container.querySelector('[aria-label="Biblioteca de bloques"]')).toBeNull();
+  });
+
+  it('filtra por búsqueda, categoría y favoritos', () => {
+    const { container } = render(<Controlled initialDocument={makeDocument()} />);
+    clickControl(button(container, 'Añadir bloque'), 'Añadir bloque');
+    const panel = container.querySelector<HTMLElement>('[aria-label="Biblioteca de bloques"]');
+    if (!panel) throw new Error('Sin panel de biblioteca');
+
+    const search = panel.querySelector<HTMLInputElement>('[aria-label="Buscar bloques"]');
+    if (!search) throw new Error('Sin buscador');
+    setControlValue(search, 'acordeón');
+    expect(panel.querySelectorAll('.ccb-library-item')).toHaveLength(1);
+    expect(panel.querySelector('.ccb-library-item')?.textContent).toContain('Acordeón');
+
+    setControlValue(search, 'no-existe-este-bloque');
+    expect(panel.querySelectorAll('.ccb-library-item')).toHaveLength(0);
+    expect(panel.textContent).toContain('Sin resultados');
+
+    setControlValue(search, '');
+    const category = panel.querySelector<HTMLSelectElement>('[aria-label="Categoría de bloques"]');
+    if (!category) throw new Error('Sin selector de categoría');
+    setControlValue(category, 'advanced');
+    expect(panel.querySelectorAll('.ccb-library-item')).toHaveLength(4);
+    setControlValue(category, 'all');
+
+    const favoriteButton = panel.querySelector<HTMLButtonElement>(
+      '[aria-label="Añadir Título a favoritos"]',
+    );
+    if (!favoriteButton) throw new Error('Sin botón de favorito');
+    clickControl(favoriteButton, 'Añadir Título a favoritos');
+    const favoritesOnly = panel.querySelector<HTMLInputElement>('.ccb-library-fav-filter input');
+    if (!favoritesOnly) throw new Error('Sin filtro de favoritos');
+    clickControl(favoritesOnly, 'Solo favoritos');
+    expect(panel.querySelectorAll('.ccb-library-item')).toHaveLength(1);
+    expect(panel.querySelector('.ccb-library-item')?.textContent).toContain('Título');
+    expect(
+      window.localStorage.getItem('ccb-library-favorites-v1'),
+    ).toContain('heading');
   });
 
   it('inserta en la columna seleccionada y avisa si no hay columnas', () => {

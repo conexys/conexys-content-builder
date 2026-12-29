@@ -163,6 +163,54 @@ export const REACT_UI_CSS = `/* UI de edición (F4) */
 .ccb-library-item small { color: #64748b; font-size: 11px; }
 .ccb-library-group { margin: 8px 4px 3px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #94a3b8; }
 
+.ccb-library-panel { width: 264px; max-height: 380px; }
+.ccb-library-tools { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
+.ccb-library-search {
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #0f172a;
+  font: inherit;
+  font-size: 12px;
+}
+.ccb-library-filters { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.ccb-library-filters select {
+  flex: 1;
+  min-width: 0;
+  padding: 4px 6px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #0f172a;
+  font: inherit;
+  font-size: 11px;
+}
+.ccb-library-fav-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #475569;
+  font-size: 11px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.ccb-library-row { display: flex; align-items: stretch; gap: 4px; }
+.ccb-library-row .ccb-library-item { flex: 1; min-width: 0; }
+.ccb-library-star {
+  width: 28px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #94a3b8;
+  font-size: 13px;
+  cursor: pointer;
+}
+.ccb-library-star:hover { color: #b45309; border-color: #fcd34d; }
+.ccb-library-star[aria-pressed='true'] { color: #b45309; background: #fffbeb; border-color: #fcd34d; }
+.ccb-library-empty { margin: 10px 4px; color: #64748b; font-size: 12px; }
+
 /* Drop zones del drag & drop */
 .ccb-drop-zone { position: absolute; pointer-events: none; box-sizing: border-box; }
 .ccb-drop-zone--over {

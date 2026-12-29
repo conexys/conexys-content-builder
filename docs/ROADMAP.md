@@ -15,8 +15,8 @@ Objetivo: un paquete **TypeScript + React** para crear y editar contenido HTML c
 | F2 — Renderizador | ✅ Completada | DOM vanilla + reconciliación por ID + demo Vite + edición inline (40 tests; 42 tras F3) |
 | F3 — React | ✅ Completada | `<ContentBuilder />`, hooks, bloques custom React, DOMPurify, demo React (22 tests) |
 | F4 — UX de edición | ✅ Completada | Toolbar, biblioteca, ajustes, DnD, resizer, preview, atajos, e2e Playwright |
-| F5 — Biblioteca de bloques | ⏳ Siguiente | 16+ bloques y registro abierto |
-| F6 — Recursos y texto rico | ⬜ Pendiente | Asset manager desacoplado, toolbar rica, pickers |
+| F5 — Biblioteca de bloques | ✅ Completada | 19 bloques, búsqueda/categorías/favoritos, editor JSON, e2e |
+| F6 — Recursos y texto rico | ⏳ Siguiente | Asset manager desacoplado, toolbar rica, pickers |
 | F7 — Extras | ⬜ Pendiente | Plantillas, RTL, atajos, i18n, autosave, plugins, accesibilidad |
 | F8 — Paquete npm | ⬜ Pendiente | Build final, README, demo, changesets, CI + publish |
 
@@ -126,7 +126,7 @@ Objetivo: un paquete **TypeScript + React** para crear y editar contenido HTML c
 
 **Criterio de cierre:** cumplido — flujos clave cubiertos por e2e real y `pnpm check` + `pnpm e2e` en verde.
 
-### F5 — Biblioteca de bloques ⏳
+### F5 — Biblioteca de bloques ✅
 
 Bloques objetivo (además de los 7 de F1):
 
@@ -140,10 +140,13 @@ Bloques objetivo (además de los 7 de F1):
 | Avanzado | HTML libre (snapshot ya existente), embed, botón con icono |
 
 - Biblioteca con búsqueda, categorías y favoritos; registro abierto (`registerBlock`).
-- Plantillas de bloque (snippets) precargadas y serializables.
-- Cada bloque: props Zod, `defaultProps`, renderer HTML, componente React (F3), panel de ajustes declarativo.
+- Cada bloque: props Zod, `defaultProps`, renderer HTML y panel de ajustes (formulario o editor JSON).
 
-**Criterio de cierre:** biblioteca con al menos 16 bloques, todos con test unitario y uno e2e de inserción.
+**Entregado:** 19 bloques (list, quote, subtitle, video, audio, icon, form, table, cards, stats, accordion, tabs + 7 base), `ICON_NAMES`/12 SVG propios, `builtinHtmlRenderers`, `BASE_CSS`, búsqueda/categorías/favoritos persistidos, `JsonPropsEditor`, tests (schema 23, core 82, dom 42, react 61; 4 e2e), ADR-0008 y `pruebas/04-f5-demo.md`.
+
+**Desviaciones:** sin párrafo con imagen, galería/slider, embed, grid anidado ni botón con icono; se cubren con bloques propios/plugins en F7. Sin plantillas de snippet serializables (F7). Los bloques nuevos no tienen componente React propio (render canónico único); las props anidadas se editan con editor JSON hasta F6. La API pública `registerBlock` global sigue en F7.
+
+**Criterio de cierre:** cumplido — 19 bloques con tests unitarios, e2e de biblioteca e inserción real de bloque nuevo; `pnpm check` y `pnpm e2e` en verde.
 
 ### F6 — Recursos y edición rica ⬜
 

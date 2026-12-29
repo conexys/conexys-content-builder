@@ -143,14 +143,329 @@ export const rawHtmlBlock = defineBlock({
   defaultProps: { html: '' },
 });
 
-/** Bloques disponibles de serie en F1. */
+/* -------------------------------------------------------------------------- */
+/* Biblioteca F5                                                               */
+/* -------------------------------------------------------------------------- */
+
+export const ICON_NAMES = [
+  'check',
+  'arrow-right',
+  'star',
+  'heart',
+  'info',
+  'mail',
+  'phone',
+  'search',
+  'user',
+  'calendar',
+  'download',
+  'external',
+] as const;
+
+export const iconNameSchema = z.enum(ICON_NAMES);
+export type IconName = z.infer<typeof iconNameSchema>;
+
+export const listPropsSchema = z.strictObject({
+  items: z.array(z.string().max(500)).max(50),
+  ordered: z.boolean().optional(),
+  align: alignSchema.optional(),
+});
+export type ListProps = z.infer<typeof listPropsSchema>;
+
+export const quotePropsSchema = z.strictObject({
+  text: z.string().max(2000),
+  cite: z.string().max(200).optional(),
+  align: alignSchema.optional(),
+});
+export type QuoteProps = z.infer<typeof quotePropsSchema>;
+
+export const subtitlePropsSchema = z.strictObject({
+  title: z.string().max(300),
+  subtitle: z.string().max(500),
+  align: alignSchema.optional(),
+});
+export type SubtitleProps = z.infer<typeof subtitlePropsSchema>;
+
+export const videoPropsSchema = z.strictObject({
+  src: z.string().max(2048),
+  title: z.string().max(200).optional(),
+  caption: z.string().max(500).optional(),
+  aspectRatio: z.enum(['16:9', '4:3', '1:1']).optional(),
+});
+export type VideoProps = z.infer<typeof videoPropsSchema>;
+
+export const audioPropsSchema = z.strictObject({
+  src: z.string().max(2048),
+  title: z.string().max(200).optional(),
+  caption: z.string().max(500).optional(),
+});
+export type AudioProps = z.infer<typeof audioPropsSchema>;
+
+export const iconPropsSchema = z.strictObject({
+  name: iconNameSchema,
+  size: z.number().int().min(16).max(128),
+  color: cssColorSchema.optional(),
+  align: alignSchema.optional(),
+});
+export type IconProps = z.infer<typeof iconPropsSchema>;
+
+export const formFieldSchema = z.strictObject({
+  label: z.string().max(120),
+  type: z.enum(['text', 'email', 'tel', 'textarea']),
+  required: z.boolean().optional(),
+});
+export type FormField = z.infer<typeof formFieldSchema>;
+
+export const formPropsSchema = z.strictObject({
+  title: z.string().max(200).optional(),
+  fields: z.array(formFieldSchema).min(1).max(12),
+  submitLabel: z.string().max(80),
+  action: z.string().max(2048).optional(),
+});
+export type FormProps = z.infer<typeof formPropsSchema>;
+
+export const tablePropsSchema = z
+  .strictObject({
+    headers: z.array(z.string().max(200)).min(1).max(10),
+    rows: z.array(z.array(z.string().max(500)).max(10)).max(100),
+    caption: z.string().max(300).optional(),
+  })
+  .superRefine((value, ctx) => {
+    value.rows.forEach((row, index) => {
+      if (row.length !== value.headers.length) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['rows', index],
+          message: `La fila ${index + 1} debe tener ${value.headers.length} celdas`,
+        });
+      }
+    });
+  });
+export type TableProps = z.infer<typeof tablePropsSchema>;
+
+export const cardItemSchema = z.strictObject({
+  title: z.string().max(200),
+  text: z.string().max(1000),
+  image: z.string().max(2048).optional(),
+  href: z.string().max(2048).optional(),
+});
+export type CardItem = z.infer<typeof cardItemSchema>;
+
+export const cardsPropsSchema = z.strictObject({
+  columns: z.union([z.literal(2), z.literal(3), z.literal(4)]),
+  items: z.array(cardItemSchema).min(1).max(12),
+});
+export type CardsProps = z.infer<typeof cardsPropsSchema>;
+
+export const statItemSchema = z.strictObject({
+  value: z.string().max(80),
+  label: z.string().max(200),
+});
+export type StatItem = z.infer<typeof statItemSchema>;
+
+export const statsPropsSchema = z.strictObject({
+  items: z.array(statItemSchema).min(1).max(8),
+});
+export type StatsProps = z.infer<typeof statsPropsSchema>;
+
+export const accordionItemSchema = z.strictObject({
+  title: z.string().max(200),
+  content: z.string().max(2000),
+});
+export type AccordionItem = z.infer<typeof accordionItemSchema>;
+
+export const accordionPropsSchema = z.strictObject({
+  items: z.array(accordionItemSchema).min(1).max(12),
+});
+export type AccordionProps = z.infer<typeof accordionPropsSchema>;
+
+export const tabItemSchema = z.strictObject({
+  title: z.string().max(120),
+  content: z.string().max(2000),
+});
+export type TabItem = z.infer<typeof tabItemSchema>;
+
+export const tabsPropsSchema = z.strictObject({
+  tabs: z.array(tabItemSchema).min(1).max(8),
+});
+export type TabsProps = z.infer<typeof tabsPropsSchema>;
+
+export const listBlock = defineBlock({
+  type: 'list',
+  label: 'Lista',
+  category: 'basic',
+  description: 'Lista ordenada o con viñetas',
+  propsSchema: listPropsSchema,
+  defaultProps: {
+    items: ['Primer elemento', 'Segundo elemento', 'Tercer elemento'],
+    ordered: false,
+    align: 'left',
+  },
+});
+
+export const quoteBlock = defineBlock({
+  type: 'quote',
+  label: 'Cita',
+  category: 'basic',
+  description: 'Cita destacada con autor opcional',
+  propsSchema: quotePropsSchema,
+  defaultProps: { text: 'Una cita que merece destacarse.', cite: '', align: 'left' },
+});
+
+export const subtitleBlock = defineBlock({
+  type: 'subtitle',
+  label: 'Título con subtítulo',
+  category: 'basic',
+  description: 'Titular con entradilla',
+  propsSchema: subtitlePropsSchema,
+  defaultProps: {
+    title: 'Título de sección',
+    subtitle: 'Una entradilla breve que acompaña al titular.',
+    align: 'left',
+  },
+});
+
+export const videoBlock = defineBlock({
+  type: 'video',
+  label: 'Vídeo',
+  category: 'media',
+  description: 'Vídeo de YouTube, Vimeo o URL directa',
+  propsSchema: videoPropsSchema,
+  defaultProps: { src: '', title: '', caption: '', aspectRatio: '16:9' },
+});
+
+export const audioBlock = defineBlock({
+  type: 'audio',
+  label: 'Audio',
+  category: 'media',
+  description: 'Reproductor de audio',
+  propsSchema: audioPropsSchema,
+  defaultProps: { src: '', title: '', caption: '' },
+});
+
+export const iconBlock = defineBlock({
+  type: 'icon',
+  label: 'Icono',
+  category: 'media',
+  description: 'Icono SVG integrado',
+  propsSchema: iconPropsSchema,
+  defaultProps: { name: 'star', size: 48, align: 'left' },
+});
+
+export const formBlock = defineBlock({
+  type: 'form',
+  label: 'Formulario',
+  category: 'advanced',
+  description: 'Formulario HTML configurable',
+  propsSchema: formPropsSchema,
+  defaultProps: {
+    title: 'Formulario de contacto',
+    fields: [
+      { label: 'Nombre', type: 'text', required: true },
+      { label: 'Email', type: 'email', required: true },
+      { label: 'Mensaje', type: 'textarea', required: true },
+    ],
+    submitLabel: 'Enviar',
+    action: '',
+  },
+});
+
+export const tableBlock = defineBlock({
+  type: 'table',
+  label: 'Tabla',
+  category: 'layout',
+  description: 'Tabla de datos accesible',
+  propsSchema: tablePropsSchema,
+  defaultProps: {
+    headers: ['Columna 1', 'Columna 2', 'Columna 3'],
+    rows: [
+      ['Dato 1', 'Dato 2', 'Dato 3'],
+      ['Dato 4', 'Dato 5', 'Dato 6'],
+    ],
+    caption: '',
+  },
+});
+
+export const cardsBlock = defineBlock({
+  type: 'cards',
+  label: 'Tarjetas',
+  category: 'layout',
+  description: 'Rejilla de tarjetas con título, texto e imagen opcional',
+  propsSchema: cardsPropsSchema,
+  defaultProps: {
+    columns: 3,
+    items: [
+      { title: 'Primera tarjeta', text: 'Describe una idea o beneficio.' },
+      { title: 'Segunda tarjeta', text: 'Añade contexto o una característica.' },
+      { title: 'Tercera tarjeta', text: 'Cierra con una llamada a la acción.' },
+    ],
+  },
+});
+
+export const statsBlock = defineBlock({
+  type: 'stats',
+  label: 'Cifras',
+  category: 'layout',
+  description: 'Indicadores numéricos destacados',
+  propsSchema: statsPropsSchema,
+  defaultProps: {
+    items: [
+      { value: '12', label: 'Secciones' },
+      { value: '99%', label: 'Satisfacción' },
+      { value: '24/7', label: 'Soporte' },
+    ],
+  },
+});
+
+export const accordionBlock = defineBlock({
+  type: 'accordion',
+  label: 'Acordeón',
+  category: 'advanced',
+  description: 'Preguntas o secciones desplegables',
+  propsSchema: accordionPropsSchema,
+  defaultProps: {
+    items: [
+      { title: 'Primera pregunta', content: 'Respuesta breve a la primera pregunta.' },
+      { title: 'Segunda pregunta', content: 'Respuesta breve a la segunda pregunta.' },
+    ],
+  },
+});
+
+export const tabsBlock = defineBlock({
+  type: 'tabs',
+  label: 'Pestañas',
+  category: 'advanced',
+  description: 'Contenido organizado en pestañas',
+  propsSchema: tabsPropsSchema,
+  defaultProps: {
+    tabs: [
+      { title: 'Pestaña 1', content: 'Contenido de la primera pestaña.' },
+      { title: 'Pestaña 2', content: 'Contenido de la segunda pestaña.' },
+      { title: 'Pestaña 3', content: 'Contenido de la tercera pestaña.' },
+    ],
+  },
+});
+
+/** Bloques disponibles de serie (F1 + biblioteca F5). */
 export const builtinBlocks: readonly BlockDefinition<unknown>[] = [
   textBlock,
   headingBlock,
+  subtitleBlock,
   imageBlock,
   buttonBlock,
+  listBlock,
+  quoteBlock,
   dividerBlock,
   spacerBlock,
+  videoBlock,
+  audioBlock,
+  iconBlock,
+  cardsBlock,
+  statsBlock,
+  tableBlock,
+  accordionBlock,
+  tabsBlock,
+  formBlock,
   rawHtmlBlock,
 ];
 

@@ -48,6 +48,7 @@ export function cleanup(): void {
     item.container.remove();
   }
   document.body.innerHTML = '';
+  window.localStorage.clear();
   for (const style of Array.from(
     document.head.querySelectorAll('style[data-ccb-styles="editor"]'),
   )) {

@@ -1,6 +1,6 @@
 # Documentación — @conexys/content-builder
 
-_Actualizada: 29-12-2026 · estado: F0 ✅ · F1 ✅ · F2 ✅ · F3 ✅ · F4 ✅ · F5 siguiente_
+_Actualizada: 29-12-2026 · estado: F0 ✅ · F1 ✅ · F2 ✅ · F3 ✅ · F4 ✅ · F5 ✅ · F6 siguiente_
 
 Este directorio es la documentación viva del proyecto. El código de desarrollo está en [`../dev/`](../dev/).
 
@@ -27,6 +27,7 @@ Este directorio es la documentación viva del proyecto. El código de desarrollo
 | [ADR/0005](ADR/0005-renderizador-dom.md) | Renderizador DOM vanilla: HTML canónico, reconciliación por `data-ccb-id`, edición inline |
 | [ADR/0006](ADR/0006-capa-react.md) | Capa React: `ContentBuilder` controlado, hooks, portales para bloques custom, DOMPurify |
 | [ADR/0007](ADR/0007-ux-edicion-f4.md) | UX F4: toolbar, biblioteca, ajustes, resizer, preview, atajos y drag & drop con dnd-kit |
+| [ADR/0008](ADR/0008-biblioteca-bloques-f5.md) | Biblioteca F5: 19 bloques, editor JSON de props, búsqueda/categorías/favoritos |
 
 ### Documentación técnica (para desarrollar)
 
@@ -35,7 +36,7 @@ Este directorio es la documentación viva del proyecto. El código de desarrollo
 | [tecnica/schema.md](tecnica/schema.md) | Referencia completa del modelo Zod, bloques, registro, validación y migraciones |
 | [tecnica/core.md](tecnica/core.md) | Factories, comandos, `Editor`, historial, export HTML, renderers y recetas |
 | [tecnica/dom.md](tecnica/dom.md) | `DomEditor`: API, DOM contract, reconciliación, edición inline, selección, CSS y límites |
-| [tecnica/react.md](tecnica/react.md) | `@conexys/content-builder`: `ContentBuilder`, props, handle, valor controlado, hooks, bloques custom, UX F4, saneado y límites |
+| [tecnica/react.md](tecnica/react.md) | `@conexys/content-builder`: `ContentBuilder`, props, handle, valor controlado, hooks, bloques custom, UX F4/F5, saneado y límites |
 | [tecnica/calidad.md](tecnica/calidad.md) | Tooling, versiones, reglas, cobertura, build y definición de "hecho" |
 
 ### Documentación de usuario y desarrollador consumidor
@@ -53,7 +54,8 @@ Este directorio es la documentación viva del proyecto. El código de desarrollo
 | [pruebas/01-f2-demo.md](pruebas/01-f2-demo.md) | Instrucciones para probar la demo F2 en el navegador (edición inline, JSON, undo/redo) |
 | [pruebas/02-f3-demo.md](pruebas/02-f3-demo.md) | Instrucciones para probar la demo React F3 (controlado, bloque custom, handle) |
 | [pruebas/03-f4-demo.md](pruebas/03-f4-demo.md) | Instrucciones para probar la UX F4 (toolbar, biblioteca, ajustes, DnD, resizer, preview, e2e) |
-| [ejemplos/documento-ejemplo.json](ejemplos/documento-ejemplo.json) | Documento JSON de ejemplo con los 7 bloques base |
+| [pruebas/04-f5-demo.md](pruebas/04-f5-demo.md) | Instrucciones para probar F5 (19 bloques, búsqueda, categorías, favoritos, ajustes y editor JSON) |
+| [ejemplos/documento-ejemplo.json](ejemplos/documento-ejemplo.json) | Documento JSON de ejemplo con los bloques base |
 | [ejemplos/export-ejemplo.html](ejemplos/export-ejemplo.html) | Export standalone real del motor, con CSS y tema embebidos |
 
 ## Cómo se documenta el proyecto

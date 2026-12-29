@@ -1,4 +1,6 @@
+import { useState } from 'react';
 import type { ReactNode } from 'react';
+import { ICON_NAMES } from '@conexys/content-builder-schema';
 import type { Block } from '@conexys/content-builder-schema';
 
 export interface SettingsPanelProps {
@@ -225,6 +227,228 @@ function fieldsFor(block: Block, onChange: (patch: Record<string, unknown>) => v
         </label>
       );
 
+    case 'list':
+      return (
+        <>
+          <label>
+            Elementos (uno por línea)
+            <textarea
+              value={(Array.isArray(props['items']) ? (props['items'] as string[]) : []).join('\n')}
+              onChange={(event) =>
+                onChange({
+                  items: event.target.value
+                    .split(/\r?\n/)
+                    .map((line) => line.trim())
+                    .filter((line) => line.length > 0),
+                })
+              }
+            />
+          </label>
+          <label className="ccb-settings-check">
+            <input
+              type="checkbox"
+              checked={props['ordered'] === true}
+              onChange={(event) => onChange({ ordered: event.target.checked })}
+            />
+            Lista numerada
+          </label>
+          <label>
+            Alineación
+            <AlignSelect
+              value={asText(props['align']) || 'left'}
+              onChange={(value) => onChange({ align: value })}
+            />
+          </label>
+        </>
+      );
+
+    case 'quote':
+      return (
+        <>
+          <label>
+            Texto
+            <textarea
+              value={asText(props['text'])}
+              onChange={(event) => onChange({ text: event.target.value })}
+            />
+          </label>
+          <label>
+            Autor (opcional)
+            <input
+              type="text"
+              value={asText(props['cite'])}
+              onChange={(event) => onChange({ cite: event.target.value })}
+            />
+          </label>
+          <label>
+            Alineación
+            <AlignSelect
+              value={asText(props['align']) || 'left'}
+              onChange={(value) => onChange({ align: value })}
+            />
+          </label>
+        </>
+      );
+
+    case 'subtitle':
+      return (
+        <>
+          <label>
+            Título
+            <input
+              type="text"
+              value={asText(props['title'])}
+              onChange={(event) => onChange({ title: event.target.value })}
+            />
+          </label>
+          <label>
+            Subtítulo
+            <input
+              type="text"
+              value={asText(props['subtitle'])}
+              onChange={(event) => onChange({ subtitle: event.target.value })}
+            />
+          </label>
+          <label>
+            Alineación
+            <AlignSelect
+              value={asText(props['align']) || 'left'}
+              onChange={(value) => onChange({ align: value })}
+            />
+          </label>
+        </>
+      );
+
+    case 'video':
+      return (
+        <>
+          <label>
+            URL del vídeo
+            <input
+              type="text"
+              value={asText(props['src'])}
+              placeholder="YouTube, Vimeo o .mp4"
+              onChange={(event) => onChange({ src: event.target.value })}
+            />
+          </label>
+          <label>
+            Título (accesibilidad)
+            <input
+              type="text"
+              value={asText(props['title'])}
+              onChange={(event) => onChange({ title: event.target.value })}
+            />
+          </label>
+          <label>
+            Pie de vídeo
+            <input
+              type="text"
+              value={asText(props['caption'])}
+              onChange={(event) => onChange({ caption: event.target.value })}
+            />
+          </label>
+          <label>
+            Proporción
+            <select
+              value={asText(props['aspectRatio']) || '16:9'}
+              onChange={(event) => onChange({ aspectRatio: event.target.value })}
+            >
+              <option value="16:9">16:9</option>
+              <option value="4:3">4:3</option>
+              <option value="1:1">1:1</option>
+            </select>
+          </label>
+        </>
+      );
+
+    case 'audio':
+      return (
+        <>
+          <label>
+            URL del audio
+            <input
+              type="text"
+              value={asText(props['src'])}
+              placeholder="https://…/audio.mp3"
+              onChange={(event) => onChange({ src: event.target.value })}
+            />
+          </label>
+          <label>
+            Título
+            <input
+              type="text"
+              value={asText(props['title'])}
+              onChange={(event) => onChange({ title: event.target.value })}
+            />
+          </label>
+          <label>
+            Pie
+            <input
+              type="text"
+              value={asText(props['caption'])}
+              onChange={(event) => onChange({ caption: event.target.value })}
+            />
+          </label>
+        </>
+      );
+
+    case 'icon':
+      return (
+        <>
+          <label>
+            Icono
+            <select
+              value={asText(props['name']) || 'star'}
+              onChange={(event) => onChange({ name: event.target.value })}
+            >
+              {ICON_NAMES.map((name) => (
+                <option key={name} value={name}>
+                  {name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Tamaño (px)
+            <input
+              type="number"
+              min={16}
+              max={128}
+              value={asNumber(props['size'], 48)}
+              onChange={(event) => {
+                const value = Number(event.target.value);
+                if (Number.isFinite(value)) {
+                  onChange({ size: Math.min(128, Math.max(16, Math.round(value))) });
+                }
+              }}
+            />
+          </label>
+          <label>
+            Color
+            <input
+              type="color"
+              value={asHexColor(props['color'] ?? '#0f766e')}
+              onChange={(event) => onChange({ color: event.target.value })}
+            />
+          </label>
+          <label>
+            Alineación
+            <AlignSelect
+              value={asText(props['align']) || 'left'}
+              onChange={(value) => onChange({ align: value })}
+            />
+          </label>
+        </>
+      );
+
+    case 'form':
+    case 'table':
+    case 'cards':
+    case 'stats':
+    case 'accordion':
+    case 'tabs':
+      return <JsonPropsEditor key={block.id} block={block} onChange={onChange} />;
+
     case 'html':
       return (
         <>
@@ -250,6 +474,53 @@ function fieldsFor(block: Block, onChange: (patch: Record<string, unknown>) => v
         </p>
       );
   }
+}
+
+function JsonPropsEditor({
+  block,
+  onChange,
+}: {
+  block: Block;
+  onChange: (patch: Record<string, unknown>) => void;
+}) {
+  const [draft, setDraft] = useState(() => JSON.stringify(block.props, null, 2));
+  const [error, setError] = useState<string | null>(null);
+  return (
+    <div className="ccb-settings-json-editor">
+      <label>
+        Props (JSON)
+        <textarea
+          value={draft}
+          spellCheck={false}
+          onChange={(event) => setDraft(event.target.value)}
+        />
+      </label>
+      {error ? (
+        <p className="ccb-settings-warning" role="alert">
+          {error}
+        </p>
+      ) : null}
+      <button
+        type="button"
+        className="ccb-settings-apply"
+        onClick={() => {
+          try {
+            const parsed: unknown = JSON.parse(draft);
+            if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
+              setError('Las props deben ser un objeto JSON.');
+              return;
+            }
+            setError(null);
+            onChange(parsed as Record<string, unknown>);
+          } catch {
+            setError('JSON no válido.');
+          }
+        }}
+      >
+        Aplicar JSON
+      </button>
+    </div>
+  );
 }
 
 /** Panel de ajustes de las props del bloque seleccionado. */

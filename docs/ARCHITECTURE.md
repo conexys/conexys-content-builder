@@ -122,7 +122,7 @@ Detalle completo en [docs/tecnica/schema.md](tecnica/schema.md) y [ADR-0002](ADR
 
 ## Capa React (F3) y UX de edición (F4)
 
-`packages/react` publica `@conexys/content-builder` (privado hasta F8). Ver [docs/tecnica/react.md](tecnica/react.md), [ADR-0006](ADR/0006-capa-react.md) y [ADR-0007](ADR/0007-ux-edicion-f4.md).
+`packages/react` publica `@conexys/content-builder` (privado hasta F8). Ver [docs/tecnica/react.md](tecnica/react.md), [ADR-0006](ADR/0006-capa-react.md), [ADR-0007](ADR/0007-ux-edicion-f4.md) y [ADR-0008](ADR/0008-biblioteca-bloques-f5.md).
 
 - `ContentBuilder` es un envoltorio de `DomEditor`: no existe un segundo renderizador de bloques.
 - Valor controlado (`value`/`defaultValue`/`onChange`) con contrato de identidad de documento; cambios externos usan `document/replace` con `onChange` suprimido.
@@ -136,7 +136,14 @@ Detalle completo en [docs/tecnica/schema.md](tecnica/schema.md) y [ADR-0002](ADR
 - Atajos globales fuera de inputs: undo/redo, duplicar bloque, borrar, Escape.
 - `apps/demo` es una app Vite + React (F4) que ejercita todo lo anterior y un bloque custom `notice`; incluye tests Playwright en `apps/demo/e2e/`.
 
-## Límites conocidos (tras F4)
+## Biblioteca de bloques (F5)
+
+- 19 bloques incorporados en `builtinBlocks` (7 base + 12 nuevos): list, quote, subtitle, video, audio, icon, form, table, cards, stats, accordion y tabs.
+- Todos renderizan desde `core` (`builtinHtmlRenderers` + `BASE_CSS`); React no duplica markup. `tabs` usa radio+CSS (sin JS) y `accordion` usa `<details>` nativo.
+- La biblioteca (`＋ Bloque`) añade búsqueda, filtro/agrupación por categoría y favoritos en `localStorage` (`ccb-library-favorites-v1`).
+- Ajustes: formularios para los bloques simples y editor JSON de props (`JsonPropsEditor`) para form/table/cards/stats/accordion/tabs.
+
+## Límites conocidos (tras F5)
 
 - La edición inline se limita a `text` y `heading`; el formato rico con toolbar llega en F6.
 - El panel de ajustes cubre bloques incorporados; secciones/filas/columnas se manipulan con toolbar/DnD. Bloques custom solo muestran nota (cada componente gestiona sus props).
@@ -145,7 +152,7 @@ Detalle completo en [docs/tecnica/schema.md](tecnica/schema.md) y [ADR-0002](ADR
 - El commit de texto es en blur: no cambia tecla a tecla y cada edición confirmada es un paso de historial.
 - El historial guarda snapshots completos; aceptable para tamaños de página normales, a revisar con medición.
 - La reconciliación DOM regenera el HTML completo en memoria en cada cambio.
-- Los bloques incorporados son 7 + custom; la biblioteca completa y su búsqueda/categorías llegan en F5.
+- Los bloques complejos (form/table/cards/stats/accordion/tabs) se ajustan con un editor JSON; F6 los sustituirá por formularios declarativos. Los formularios emiten HTML estándar sin envío/validación JS.
 - En React, `registry` y las claves de `components` se fijan al montar; cambiarlos requiere remontar.
 - Los cambios externos de `value` añaden historial y no disparan `onChange`; no hay reset sin historial.
 - La API global de plugins (`registerBlock`/`registerAction`) llega en F7.
@@ -161,3 +168,4 @@ Detalle completo en [docs/tecnica/schema.md](tecnica/schema.md) y [ADR-0002](ADR
 - [ADR-0005 — Renderizador DOM vanilla](ADR/0005-renderizador-dom.md)
 - [ADR-0006 — Capa React](ADR/0006-capa-react.md)
 - [ADR-0007 — UX de edición F4](ADR/0007-ux-edicion-f4.md)
+- [ADR-0008 — Biblioteca de bloques F5](ADR/0008-biblioteca-bloques-f5.md)

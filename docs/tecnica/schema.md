@@ -177,9 +177,9 @@ defaultBlockRegistry; // contiene builtinBlocks
 
 - `register` falla con `El tipo de bloque "x" ya está registrado` si se duplica.
 - `defaultBlockRegistry` es un registro **mutable** exportado por conveniencia; para apps, crea el tuyo con `createBlockRegistry(...builtinBlocks, miBloque)` y pásalo a `Editor`, `createDocument` y `export` para evitar efectos laterales entre tests.
-- `builtinBlocks` contiene las 7 definiciones de F1.
+- `builtinBlocks` contiene las 19 definiciones (7 de F1 + 12 de la biblioteca F5).
 
-### 2.3 Bloques incorporados (F1)
+### 2.3 Bloques incorporados (F1 + F5)
 
 | Tipo | Label | Categoría | Props (`strictObject`) | Defaults |
 | --- | --- | --- | --- | --- |
@@ -192,6 +192,25 @@ defaultBlockRegistry; // contiene builtinBlocks
 | `html` | HTML | advanced | `html: string` (≤200 000) | `{ html: '' }` |
 
 Los esquemas de props se exportan con sus tipos: `textPropsSchema`/`TextProps`, `headingPropsSchema`/`HeadingProps`, `imagePropsSchema`/`ImageProps`, `buttonPropsSchema`/`ButtonProps`, `dividerPropsSchema`/`DividerProps`, `spacerPropsSchema`/`SpacerProps`, `rawHtmlPropsSchema`/`RawHtmlProps`.
+
+**Biblioteca F5 (12 bloques nuevos; 19 en total):**
+
+| Tipo | Label | Categoría | Props (`strictObject`) | Notas |
+| --- | --- | --- | --- | --- |
+| `list` | Lista | basic | `items: string[]` (≤50), `ordered?`, `align?` | `items` puede ser vacío (renderer omite) |
+| `quote` | Cita | basic | `text` (≤2000), `cite?` (≤200), `align?` | |
+| `subtitle` | Título con subtítulo | basic | `title` (≤300), `subtitle` (≤500), `align?` | |
+| `video` | Vídeo | media | `src` (≤2048), `title?`, `caption?`, `aspectRatio?: 16:9\|4:3\|1:1` | YouTube/Vimeo se convierten a iframe; resto `<video>` |
+| `audio` | Audio | media | `src` (≤2048), `title?`, `caption?` | `<audio controls>` |
+| `icon` | Icono | media | `name: ICON_NAMES`, `size` 16..128, `color?: CSS color`, `align?` | 12 iconos SVG propios (`ICON_NAMES`) |
+| `form` | Formulario | advanced | `title?`, `fields[]` (1..12), `submitLabel` (≤80), `action?` (≤2048) | Campo `{ label, type: text\|email\|tel\|textarea, required? }` |
+| `table` | Tabla | layout | `headers[]` (1..10), `rows[][]`, `caption?` | `superRefine`: cada fila con el mismo nº de celdas que cabeceras |
+| `cards` | Tarjetas | layout | `columns: 2\|3\|4`, `items[]` (1..12) | Item `{ title, text, image?, href? }` |
+| `stats` | Cifras | layout | `items[]` (1..8) | Item `{ value, label }` |
+| `accordion` | Acordeón | advanced | `items[]` (1..12) | Item `{ title, content }` |
+| `tabs` | Pestañas | advanced | `tabs[]` (1..8) | Item `{ title, content }` |
+
+Los esquemas y tipos de props se exportan con el nombre del bloque (`listPropsSchema`/`ListProps`, `videoPropsSchema`/`VideoProps`, `formFieldSchema`/`FormField`, `statsPropsSchema`/`StatsProps`, etc.). `ICON_NAMES`/`iconNameSchema`/`IconName` también se exportan.
 
 **Los defaults no se aplican al validar**: `validateDocument` valida lo presente. Los rellena `createBlock` (core) a partir de `defaultProps` + override. Un `props` válido puede omitir campos opcionales; los esquemas no los exigen.
 
@@ -387,12 +406,13 @@ const result = validateDocument({
 
 ## 6. Tests
 
-`test/schema.test.ts` (21 tests) cubre:
+`test/schema.test.ts` (23 tests) cubre:
 - documento válido; IDs duplicados; span 0/13; suma de spans > 12; props inválidas; claves extra; tipo desconocido; bloque custom con registro; ajustes inválidos; claves raíz extra; `className` inválida; versión ausente/inválida; documento vacío;
 - `parseDocument` / `safeParseDocument` / versión futura / sin versión / error estructural;
 - `BlockRegistry`: registro, duplicados, tamaño, `list`, `has`, `get`, registro vacío.
+- Biblioteca F5: 19 bloques con `defaultProps` válidos; rechazo de tabla con filas de distinta longitud, formulario sin campos, icono/tipo de vídeo/pestañas fuera de rango.
 
-Cobertura medida (29-12-2026): **97,3 % statements, 91,7 % ramas, 100 % funciones, 98,1 % líneas**.
+Cobertura medida (29-12-2026): **97,9 % statements, 92,1 % ramas, 100 % funciones, 98,6 % líneas**.
 
 ```bash
 pnpm --filter @conexys/content-builder-schema test

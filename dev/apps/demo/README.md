@@ -1,6 +1,6 @@
-# apps/demo — demo Vite + React (F4)
+# apps/demo — demo Vite + React (F5)
 
-Playground Vite + React que usa **`<ContentBuilder />`** del monorepo. Incluye un bloque custom React (`notice`) y ejercita la UX de edición de F4.
+Playground Vite + React que usa **`<ContentBuilder />`** del monorepo. Incluye un bloque custom React (`notice`) y ejercita la UX de edición F4 y la biblioteca de bloques F5 (19 bloques incorporados + custom, búsqueda, categorías, favoritos y editor JSON).
 
 ## Arrancar
 
@@ -28,7 +28,7 @@ Para parar: `Ctrl + C`.
 
 ## Archivos
 
-- `index.html` — página Vite (título Demo F4).
+- `index.html` — página Vite (título Demo F5).
 - `src/main.tsx` — `<DemoApp />`: estado controlado, topbar, panel, `<ContentBuilder />`.
 - `src/sample.ts` — documento de ejemplo (bloques base + `notice`).
 - `src/customBlocks.tsx` — definición `notice`, registro de la demo y componente `NoticeBlock`.
