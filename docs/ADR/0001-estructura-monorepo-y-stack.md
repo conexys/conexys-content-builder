@@ -104,3 +104,15 @@ F2 añade sin cambiar las decisiones anteriores:
 - Script raíz `pnpm demo` → `pnpm --filter @conexys/content-builder-demo dev`.
 - El resto del stack (TypeScript 6.0.3, ESLint 10, Vitest 5, tsup 9, pnpm 10.33, Zod 4) se mantiene.
 - React 19+ sigue reservado para F3; la demo de F2 es Vite vanilla, sin React.
+
+## Adenda F3 (29-12-2026)
+
+- `packages/react` pasa a ser el paquete **`@conexys/content-builder`** (privado hasta F8) con `ContentBuilder`, hooks y bloques custom React. Decisión en [ADR-0006](0006-capa-react.md).
+- React y React DOM **19.3.1** (`^19.3.1`) como `peerDependencies >=19` y `devDependencies` para tests. Tipos `@types/react` 19.3.4 y `@types/react-dom` 19.3.0.
+- `dompurify` 3.5.2 pasa a dependencia de runtime de `packages/react` (el núcleo y `dom` siguen sin incluirlo).
+- `apps/demo` pasa a Vite + React con `@vitejs/plugin-react` 6.4.0 (peer Vite `^8`); `server.host: true` se mantiene.
+- Tests de `react` en **jsdom** con `react-dom/client` + `act` (sin Testing Library, para minimizar dependencias).
+- ESLint: la excepción de `no-non-null-assertion` en tests se amplía a `.tsx` (`**/test/**/*.{ts,tsx}`, `**/*.test.{ts,tsx}`).
+- `packages/react/src/index.ts` re-exporta utilidades seleccionadas de `core`, `schema` y `dom`.
+- TypeScript/ESLint/Vitest/tsup/pnpm se mantienen en las versiones de F1.
+- El paquete sigue publicándose en un único artefacto en F8; ahora `core`, `dom` y `schema` se empaquetarán dentro.

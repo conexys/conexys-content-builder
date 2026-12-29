@@ -2,7 +2,7 @@
 
 _Última actualización: 29-12-2026_
 
-> **Estado actual (F2, 29-12-2026).** Ya hay un **editor visual básico en la demo local**: renderiza el documento, permite seleccionar nodos, editar texto y títulos en línea, deshacer/rehacer y cambiar a modo presentación. La capa React pública, la biblioteca completa, el drag & drop, las toolbars y el preview por dispositivos llegarán en F3–F6. El paquete todavía **no está en npm**. Esta guía se actualiza en cada fase.
+> **Estado actual (F3, 29-12-2026).** Ya hay **componente React** (`<ContentBuilder value onChange />`) y demo React local: renderiza el documento, permite seleccionar nodos, editar texto y títulos en línea, añadir bloques, deshacer/rehacer, cambiar a modo presentación y renderizar un **bloque custom React**. La biblioteca completa, el drag & drop, las toolbars y el preview por dispositivos llegarán en F4–F6. El paquete todavía **no está en npm** (se usa desde el monorepo); la publicación llega en F8. Esta guía se actualiza en cada fase.
 
 ## 1. ¿Qué es?
 
@@ -24,16 +24,16 @@ Está inspirado funcionalmente en un editor comercial de referencia (identidad s
 | F0 | Investigación de la referencia | ✅ |
 | F1 | Modelo de documento, comandos, historial, export HTML | ✅ Disponible para desarrolladores |
 | F2 | Render DOM, selección, edición inline de texto/títulos, demo Vite | ✅ Demo local |
-| F3 | Componente React `<ContentBuilder />` | ⏳ Siguiente |
-| F4 | Drag & drop, selección, toolbar, edición inline, preview | ⬜ |
+| F3 | Componente React `<ContentBuilder />`, hooks, bloques custom React | ✅ Disponible en el monorepo |
+| F4 | Drag & drop, selección, toolbar, edición inline, preview | ⏳ Siguiente |
 | F5 | Biblioteca completa de bloques | ⬜ |
 | F6 | Imágenes/recursos, texto rico, pickers | ⬜ |
 | F7 | Plantillas, RTL, atajos, i18n, plugins, accesibilidad | ⬜ |
 | F8 | Publicación en npm + demo pública | ⬜ |
 
-**Hoy (F2)** puedes probar la demo local: `cd dev && pnpm demo` y abrir la URL que muestra Vite (por defecto `http://localhost:5173`). Ahí se renderiza un documento de ejemplo, se seleccionan nodos, se edita texto y títulos en línea, se añaden párrafos/títulos, se deshace/rehace y se cambia a modo presentación. Instrucciones paso a paso en [docs/pruebas/01-f2-demo.md](../pruebas/01-f2-demo.md).
+**Hoy (F3)** puedes probar la demo local: `cd dev && pnpm demo` y abrir la URL que muestra Vite (por defecto `http://localhost:5173`). Ahí se renderiza un documento de ejemplo, se seleccionan nodos, se edita texto y títulos en línea, se añaden párrafos/títulos, se deshace/rehace, se cambia a modo presentación y se prueba un bloque custom React («Aviso React»). Instrucciones paso a paso en [docs/pruebas/02-f3-demo.md](../pruebas/02-f3-demo.md).
 
-Aún no existe el componente React reutilizable ni el paquete en npm; para el uso desde código hoy, consulta [la guía de integración](integracion.md).
+El componente `<ContentBuilder />` ya existe dentro del monorepo (`packages/react`), pero el paquete **no está en npm todavía**; para uso desde código, consulta [la guía de integración](integracion.md).
 
 ## 3. Conceptos básicos
 
@@ -103,9 +103,9 @@ Estos bloques ya existen en el modelo, se pueden crear con la API y se exportan 
 
 Lista, cita, texto con imagen, vídeo (YouTube/Vimeo/URL), audio, galería, icono/SVG, formulario, tabla, tarjetas, estadísticas, acordeón, tabs, grid controlado, embed.
 
-## 5. Cómo usar el editor (F2 actual y fases siguientes)
+## 5. Cómo usar el editor (F3 actual y fases siguientes)
 
-### Disponible hoy en la demo (F2)
+### Disponible hoy en la demo (F3)
 
 1. Arranca la demo: `cd /home/brauliorg/conexys-content-builder/dev && pnpm demo`.
 2. Abre la URL local en el navegador (por defecto `http://localhost:5173`).
@@ -115,10 +115,11 @@ Lista, cita, texto con imagen, vídeo (YouTube/Vimeo/URL), audio, galería, icon
 6. **Deshacer / Rehacer** con los botones de la barra superior.
 7. Cambia entre **Modo edición** y **presentación** con la casilla superior derecha (en presentación no hay contornos ni edición).
 8. Pega texto con `Ctrl/Cmd + V`: se inserta **solo texto plano** (no se interpreta HTML del portapapeles).
+9. En la segunda sección verás el bloque custom React «Aviso React»: pulsa su botón «Tono: info / warn» para cambiarlo; el JSON refleja el cambio de props.
 
-Límites de esta fase: solo se editan texto y títulos; no hay drag & drop, toolbar flotante, resizer de columnas, panel de ajustes ni preview por dispositivos. Los botones de añadir insertan al final de la columna.
+Límites de esta fase: solo se editan inline texto y títulos; no hay drag & drop, toolbar flotante, resizer de columnas, panel de ajustes ni preview por dispositivos. Los bloques custom se renderizan con componentes React, pero su edición depende de lo que implemente cada componente. Los botones de añadir insertan al final de la columna.
 
-### Flujos previstos (F3–F6)
+### Flujos previstos (F4–F6)
 
 > Se detallarán con capturas cuando la UI esté completa. Lo que sigue describe la experiencia objetivo.
 
@@ -228,7 +229,10 @@ El export acepta un tema con variables CSS. Ejemplo de claves: `--ccb-color-acce
 ## 9. Preguntas frecuentes
 
 **¿Cómo abro la demo para verlo?**
-Desde `dev/`: `pnpm demo` y abre la URL local (normalmente `http://localhost:5173`). Más pasos en [docs/pruebas/01-f2-demo.md](../pruebas/01-f2-demo.md).
+Desde `dev/`: `pnpm demo` y abre la URL local (normalmente `http://localhost:5173`). Más pasos en [docs/pruebas/02-f3-demo.md](../pruebas/02-f3-demo.md).
+
+**¿Puedo usar `<ContentBuilder />` en mi app React?**
+Sí dentro del monorepo con `@conexys/content-builder` (workspace); el paquete aún no está publicado en npm, se publicará en F8 con OK explícito. Ver [integración](integracion.md).
 
 **¿Esto es una copia de otra librería comercial?**
 No. Es una reimplementación propia inspirada en la experiencia de un editor comercial de referencia. No comparte código, CSS ni assets con esa librería.
@@ -243,10 +247,10 @@ Sí: es HTML estándar con CSS propio. Para incrustarlo, incluye el CSS base (`B
 En tu aplicación. El editor no tiene backend; el documento es un JSON que tú almacenas. El autosave adapter llegará en F7.
 
 **¿Puedo añadir mis propios bloques?**
-Sí, el motor ya tiene un registro de bloques extensible (F1) y en F7 habrá una API de plugins orientada a componentes React. Ver [integración](integracion.md).
+Sí: en F3 puedes definir un bloque con `defineBlock` (Zod + `defaultProps`), registrarlo en un `BlockRegistry` y pasar un componente React en `components`. La API global de plugins (`registerBlock`/`registerAction`) llegará en F7. Ver [integración](integracion.md).
 
 **¿Puedo usar el editor en una app que no sea React?**
-El motor `core` es independiente de framework; la capa React es la vía principal. Un adaptador DOM vanilla se plantea en F2. React es el objetivo principal del paquete.
+El motor `core` es independiente de framework y ya existe un adaptador DOM vanilla (`@conexys/content-builder-dom`) desde F2; la vía principal y empaquetada es React.
 
 **¿Se pueden usar plantillas?**
 Llegarán en F5 (bloques) y F7 (plantillas de página).

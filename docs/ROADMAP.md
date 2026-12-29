@@ -12,9 +12,9 @@ Objetivo: un paquete **TypeScript + React** para crear y editar contenido HTML c
 | --- | --- | --- |
 | F0 — Investigación | ✅ Completada | [RESEARCH.md](RESEARCH.md), [PARITY.md](PARITY.md) |
 | F1 — Motor (`schema` + `core`) | ✅ Completada | Modelo Zod, comandos, editor, export HTML (90 tests en F1) |
-| F2 — Renderizador | ✅ Completada | DOM vanilla + reconciliación por ID + demo Vite + edición inline (40 tests) |
-| F3 — React | ⏳ Siguiente | `<ContentBuilder />`, hooks, bloques React, estilo empaquetado |
-| F4 — UX de edición | ⬜ Pendiente | Drag & drop, selección, toolbar flotante, resizer, preview |
+| F2 — Renderizador | ✅ Completada | DOM vanilla + reconciliación por ID + demo Vite + edición inline (40 tests; 42 tras F3) |
+| F3 — React | ✅ Completada | `<ContentBuilder />`, hooks, bloques custom React, DOMPurify, demo React (22 tests) |
+| F4 — UX de edición | ⏳ Siguiente | Drag & drop, selección, toolbar flotante, resizer, preview |
 | F5 — Biblioteca de bloques | ⬜ Pendiente | 16+ bloques y registro abierto |
 | F6 — Recursos y texto rico | ⬜ Pendiente | Asset manager desacoplado, toolbar rica, pickers |
 | F7 — Extras | ⬜ Pendiente | Plantillas, RTL, atajos, i18n, autosave, plugins, accesibilidad |
@@ -25,7 +25,7 @@ Objetivo: un paquete **TypeScript + React** para crear y editar contenido HTML c
 - Repo local: `/home/brauliorg/conexys-content-builder`. Remoto y push público: cuando Braulio lo autorice.
 - Directorios separados: `dev/` (monorepo pnpm) y `docs/` (documentación viva).
 - Licencia **MIT**.
-- **React 19+** como peer dependency (la capa React llegará en F3).
+- **React 19+** como peer dependency (capa React disponible desde F3).
 - Dependencias mínimas. En F1 solo `zod` es dependencia de runtime (en `schema`).
 - **Clean-room estricto**: nada de código, CSS, iconos ni assets de la referencia comercial. La carpeta `ref/` (si existe) está ignorada por git.
 - Publicación como **`@conexys/content-builder`**; los paquetes internos (`-schema`, `-core`) son privados.
@@ -69,26 +69,37 @@ Objetivo: un paquete **TypeScript + React** para crear y editar contenido HTML c
 - Modos `edit` y `view`; selección por clic de bloque/columna/fila/sección; hover y borde de selección con CSS propio (`EDITOR_CSS = BASE_CSS + reglas de edición`).
 - Edición inline de `text` y `heading` con `contenteditable`; commit en blur vía `block/update`; pegado solo texto plano; Escape confirma; Enter no salta en títulos; placeholder de bloques vacíos; saneado obligatorio en modo edición.
 - Demo Vite en `apps/demo` (sin React): documento de ejemplo, JSON en vivo, Deshacer/Rehacer, Añadir párrafo/título y conmutador edición/presentación.
-- 40 tests en jsdom (DOMPurify real en las pruebas de saneado).
+- 40 tests en jsdom en F2 (42 tras añadir tema y bloques opacos en F3).
 - `pnpm check` incluye ahora `dom` y el build de la demo.
 
 **Desviación respecto al plan inicial:** en lugar de un modelo de nodos virtuales puro se reutiliza el HTML canónico del export como vista y se reconcilia por ID. Motivo: una sola implementación del marcado, paridad total con el export y menos código. Si F3 (bloques custom React) exige un VDOM, se valorará en su ADR.
 
 **Criterio de cierre:** cumplido — la demo renderiza el documento, editar un texto actualiza el JSON y `pnpm check` está en verde.
 
-### F3 — React ⬜
+### F3 — React ✅
 
-- Paquete `packages/react` como **`@conexys/content-builder`** (público), peer `react >= 19`, `react-dom >= 19`.
-- `<ContentBuilder value onChange editable theme locale ... />` controlado; el documento es la fuente de verdad.
-- Hooks: `useContentBuilder`, `useEditorState`, `useEditorSnapshot`; integración con `useSyncExternalStore`.
-- Bloques personalizados como componentes React (`registerBlock` o prop `blocks`), con contexto y errores aislados.
-- Estilos por CSS variables; soporte de `className` / `style` y `theme`.
-- Integración de **DOMPurify** como saneador por defecto en navegador.
-- Tests de componentes y primer e2e del flujo valor ↔ edición.
+**Objetivo:** `<ContentBuilder />` controlado, hooks, bloques custom React y DOMPurify por defecto sobre el renderizador DOM de F2.
 
-**Criterio de cierre:** `<ContentBuilder />` renderiza y edita un documento controlado en `apps/demo`; cambios de `value` externos se reflejan sin perder historial cuando corresponda.
+**Entregado:**
 
-### F4 — UX de edición ⬜
+- `packages/react` como **`@conexys/content-builder`** (privado hasta F8), peer `react >= 19`, `react-dom >= 19`; dependencias `core`, `dom`, `schema` y `dompurify` 3.5.2.
+- `<ContentBuilder value onChange editable theme className style registry components sanitizeHtml onSelect onEditorReady injectStyles />` controlado, con handle imperativo (`editor`, `domEditor`, `getSelection`, `select`).
+- `value` controlado + `defaultValue`; sincronización externa mediante `document/replace` con `onChange` suprimido; contrato de identidad del documento documentado.
+- Hooks `useContentBuilder`, `useEditorState`, `useEditorSnapshot` sobre `useSyncExternalStore` y `Editor.getSnapshot/subscribe`.
+- **Bloques custom React**: placeholder HTML + `opaqueBlockTypes` en `DomEditor` + portales React por `data-ccb-react-root`; props `{ block, updateProps, selected, editable }`; `BlockErrorBoundary` por bloque; estado local preservado al reconciliar.
+- **DOMPurify** por defecto en navegador (`defaultSanitizeHtml`), con fallback de escape en SSR; `sanitizeHtml` sustituible.
+- Tema por variables CSS aplicado inline al `.ccb-document` (`DomEditor.theme/setTheme`); `EDITOR_CSS` se inyecta una vez (`injectStyles`).
+- Re-exportes de conveniencia de `core`/`schema`/`dom` desde el entry público.
+- `apps/demo` convertida a Vite + React + `<ContentBuilder />`, con bloque custom `notice` y botón que usa `updateProps`.
+- **22 tests React** en jsdom (componente, valor controlado, edición/undo/redo, tema, saneado, hooks, bloques custom y error boundary).
+- Cobertura React: 94,6 % statements, 86,4 % ramas, 97,6 % funciones, 98,4 % líneas. Total del monorepo: **154 tests** (21 + 69 + 42 + 22).
+- ADR-0006, `docs/tecnica/react.md` y `docs/pruebas/02-f3-demo.md`.
+
+**Desviación respecto al plan:** no hay Playwright e2e todavía; la integración valor ↔ edición se prueba en jsdom (`react-dom/client` + `act`). El e2e real queda para F4/F8. Los bloques custom se registran con `components` + `registry` (no hay `registerBlock` global todavía; API de plugins en F7).
+
+**Criterio de cierre:** cumplido — `<ContentBuilder />` renderiza y edita un documento controlado en la demo; `pnpm check` está en verde.
+
+### F4 — UX de edición ⏳
 
 - Drag & drop con `dnd-kit`: desde biblioteca, y reordenar secciones, filas, columnas y bloques (incluido mover entre columnas).
 - Selección con borde y toolbar contextual; diferenciar bloque de texto, elemento y columna.

@@ -1,13 +1,13 @@
 # Guía de integración — @conexys/content-builder
 
-_Actualizada: 29-12-2026 · estado F2_
+_Actualizada: 29-12-2026 · estado F3_
 
 ## 0. Estado de publicación
 
 - **Todavía no hay paquete en npm.** F8 es la fase de publicación; hasta entonces se trabaja desde el monorepo local `/home/brauliorg/conexys-content-builder`.
+- Paquete **`@conexys/content-builder`** ya existe en `packages/react` (privado hasta F8), con `<ContentBuilder />`, hooks y bloques custom React. Peer dependencies: `react >= 19` y `react-dom >= 19`.
 - Paquetes internos (privados): `@conexys/content-builder-schema`, `@conexys/content-builder-core` y `@conexys/content-builder-dom`.
-- Paquete público previsto: **`@conexys/content-builder`** (React ≥ 19), con `core` y `schema` incluidos.
-- En F1 está el **motor** (`core` + `schema`); en F2 se añade el **renderizador DOM vanilla** (`dom`) para navegador. La capa React (`<ContentBuilder />`, hooks) se implementa en F3.
+- En F1 está el **motor** (`core` + `schema`); en F2 el **renderizador DOM vanilla** (`dom`); en F3 la **capa React** (`react`).
 
 Cuando llegue F8, el cambio en tu código será principalmente de import:
 
@@ -22,6 +22,7 @@ Cuando llegue F8, el cambio en tu código será principalmente de import:
 
 - Node ≥ 20 (probado con 24.22.0).
 - pnpm 10 para el monorepo.
+- Para la capa React: `react >= 19` y `react-dom >= 19` en la app consumidora (peer dependencies; en el monorepo se usan 19.3.1).
 - En el monorepo, los paquetes se enlazan con `workspace:*`; no hay que publicarlos.
 
 ```bash
@@ -363,9 +364,9 @@ Los estilos `.ccb-callout--info`/`--warn` los aportas tú (CSS de tu app) o los 
 
 ---
 
-## 7. Integración con UI (F2 DOM y F3 React)
+## 7. Integración con UI (F3 React y F2 DOM vanilla)
 
-### 7.1 Hoy (F2): render DOM vanilla con `DomEditor`
+### 7.1 Alternativa sin React (F2): `DomEditor`
 
 > Solo navegador. En modo edición `sanitizeHtml` es **obligatorio** (DOMPurify). `@conexys/content-builder-dom` es un paquete privado del monorepo; aún no está en npm.
 
@@ -400,65 +401,124 @@ dom.subscribeSelection((selection) => {
 - Registro custom: pásalo a `Editor` y, si difiere, a `DomEditor` (`registry`); los renderers HTML custom van en `renderers`.
 - La edición inline cubre `text` y `heading`; el resto de bloques se muestran pero no se editan en F2.
 - La API completa (reconciliación, eventos, atributos, CSS, límites) está en [docs/tecnica/dom.md](../tecnica/dom.md).
-- La demo `apps/demo` es el ejemplo de integración real; ver `apps/demo/src/main.ts`.
+- La demo actual `apps/demo` usa React (`<ContentBuilder />`); para un uso directo de `DomEditor`, mira los tests de `packages/dom` y [docs/tecnica/dom.md](../tecnica/dom.md).
 
-### 7.2 Conectar el `Editor` con `useSyncExternalStore`
+### 7.2 React: `<ContentBuilder />` (F3, disponible en el monorepo)
+
+> El paquete `@conexys/content-builder` ya existe en `packages/react`, pero sigue privado hasta F8 (no está en npm). En la app consumidora deben estar `react >= 19` y `react-dom >= 19`.
 
 ```tsx
-import { useCallback, useSyncExternalStore } from 'react';
-import { Editor } from '@conexys/content-builder-core';
+import { useRef, useState } from 'react';
+import {
+  ContentBuilder,
+  createDocument,
+  type ContentBuilderHandle,
+  type Document,
+} from '@conexys/content-builder';
 
-export function useEditor(editor: Editor) {
-  const subscribe = useCallback(
-    (onStoreChange: () => void) => editor.subscribe(onStoreChange),
-    [editor],
+export function PageEditor() {
+  const [document, setDocument] = useState<Document>(() => createDocument());
+  const ref = useRef<ContentBuilderHandle>(null);
+
+  return (
+    <>
+      <ContentBuilder
+        ref={ref}
+        value={document}
+        onChange={(next, event) => {
+          setDocument(next);
+          console.log(event.source, event.revision, event.canUndo, event.canRedo);
+        }}
+        editable
+        theme={{ '--ccb-color-accent': '#0f766e' }}
+        className="mi-editor"
+        onSelect={(selection) => console.log('selección', selection)}
+      />
+      {/* ref.current?.editor permite undo(), redo(), dispatch(), insertBlock()… */}
+    </>
   );
-  const getSnapshot = useCallback(() => editor.getSnapshot(), [editor]);
-  return useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
+}
+```
+
+Puntos clave:
+
+- **Controlado**: `value` + `onChange`. `defaultValue` existe para uso no controlado. Mantén la identidad del documento (`onChange` ya entrega el objeto nuevo).
+- **Cambios externos de `value`**: se aplican con `document/replace`, **sin** disparar `onChange`, y añaden un paso de historial.
+- **`editable`**: alterna modo edición/presentación.
+- **`theme`**: variables CSS aplicadas inline a `.ccb-document`; `className`/`style` van al wrapper externo.
+- **Estilos**: `ContentBuilder` inyecta `EDITOR_CSS` una vez (`injectStyles`, por defecto `true`); puedes pasar `injectStyles={false}` si gestionas el CSS.
+- **Saneado**: DOMPurify por defecto en navegador; puedes sustituirlo con `sanitizeHtml`.
+- **Handle por `ref`**: `{ editor, domEditor, getSelection(), select() }`.
+- **SSR**: el componente renderiza un wrapper vacío en servidor y monta el editor en cliente.
+- El ejemplo real de integración es [`apps/demo/src/main.tsx`](../../dev/apps/demo/src/main.tsx).
+
+#### Bloque custom en React
+
+```tsx
+import { z } from 'zod';
+import {
+  ContentBuilder,
+  builtinBlocks,
+  createBlockRegistry,
+  defineBlock,
+  type BlockComponentProps,
+} from '@conexys/content-builder';
+
+const notice = defineBlock({
+  type: 'notice',
+  label: 'Aviso',
+  category: 'advanced',
+  propsSchema: z.strictObject({ text: z.string(), tone: z.enum(['info', 'warn']) }),
+  defaultProps: { text: '', tone: 'info' },
+});
+
+const registry = createBlockRegistry(...builtinBlocks, notice);
+
+function NoticeBlock({ block, updateProps, selected }: BlockComponentProps) {
+  const tone = block.props['tone'] === 'warn' ? 'warn' : 'info';
+  return (
+    <aside className={selected ? 'notice is-selected' : 'notice'}>
+      {String(block.props['text'] ?? '')}
+      <button onClick={() => updateProps({ tone: tone === 'warn' ? 'info' : 'warn' })}>
+        Cambiar tono
+      </button>
+    </aside>
+  );
 }
 
-export function EditorStatus({ editor }: { editor: Editor }) {
-  const snapshot = useEditor(editor);
+<ContentBuilder
+  value={document}
+  onChange={setDocument}
+  registry={registry}
+  components={{ notice: NoticeBlock }}
+/>;
+```
+
+- El componente recibe `{ block, updateProps, selected, editable }`.
+- Cada bloque va en un **error boundary** con fallback `.ccb-react-block-error`.
+- `registry` y las claves de `components` se fijan al montar; para cambiarlos, remonta el componente.
+- Detalle completo (portales, bloques opacos, estado local, límites) en [docs/tecnica/react.md](../tecnica/react.md).
+
+### 7.3 Hooks y uso headless
+
+```tsx
+import { useContentBuilder } from '@conexys/content-builder';
+
+function MyToolbar() {
+  const builder = useContentBuilder(); // crea un Editor propio
   return (
     <div>
-      <p>Revisión: {snapshot.revision}</p>
-      <button disabled={!snapshot.canUndo} onClick={() => editor.undo()}>
-        Deshacer
-      </button>
-      <button disabled={!snapshot.canRedo} onClick={() => editor.redo()}>
-        Rehacer
-      </button>
+      <button disabled={!builder.canUndo} onClick={builder.undo}>Deshacer</button>
+      <span>{builder.revision}</span>
     </div>
   );
 }
 ```
 
-- `getSnapshot()` devuelve la misma referencia mientras no hay cambios; es seguro para `useSyncExternalStore`.
-- `snapshot.document` es inmutable: puedes renderizarlo o compararlo por referencia.
-- No mutéis el documento a mano; despacha comandos.
-
-### 7.3 API prevista en F3 (no disponible todavía)
-
-> Sujeta a cambios; se documentará la API definitiva cuando exista el paquete.
-
-```tsx
-import { ContentBuilder } from '@conexys/content-builder';
-
-<ContentBuilder
-  value={document}
-  onChange={setDocument}
-  theme={{ '--ccb-color-accent': '#0f766e' }}
-  editable
-  onSelect={(ref) => console.log(ref)}
-/>
-```
-
-Previsto:
-- Componente controlado (`value` / `onChange`); `defaultValue` para no controlado.
-- Hooks `useContentBuilder` y `useEditorState`.
-- `sanitizeHtml` con DOMPurify por defecto en navegador.
-- Bloque custom como componente React.
-- Estilos del editor y del modo presentación incluidos (CSS + variables).
+- `useContentBuilder(options?)` devuelve `{ editor, snapshot, document, revision, canUndo, canRedo, dispatch, undo, redo, replaceDocument, createBlock, insertBlock }`.
+- `useEditorState(editor)` y `useEditorSnapshot(editor)` suscriben un componente a un `Editor` existente mediante `useSyncExternalStore`.
+- `editor.getSnapshot()` devuelve la misma referencia mientras no haya cambios y `editor.subscribe` notifica dispatch/undo/redo.
+- `snapshot.document` es inmutable: no lo mutéis a mano; despacha comandos.
 
 ---
 

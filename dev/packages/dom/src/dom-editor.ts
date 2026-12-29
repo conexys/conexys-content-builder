@@ -26,6 +26,13 @@ export interface DomEditorOptions {
    * presentación (mismo comportamiento que el export).
    */
   sanitizeHtml?: (html: string) => string;
+  /** Variables CSS de tema aplicadas inline al elemento raíz `.ccb-document`. */
+  theme?: Readonly<Record<string, string>>;
+  /**
+   * Tipos de bloque cuyo contenido gestiona un adaptador externo (p. ej. React):
+   * la reconciliación actualiza sus atributos pero no su `innerHTML`.
+   */
+  opaqueBlockTypes?: ReadonlySet<string>;
 }
 
 /** Atributos que gestiona el editor y no se copian del HTML canónico. */
@@ -183,6 +190,9 @@ export class DomEditor {
   #editableDirty = false;
   #committingBlockId: string | null = null;
   #destroyed = false;
+  #theme: Readonly<Record<string, string>> | undefined;
+  readonly #opaqueBlockTypes: ReadonlySet<string>;
+  readonly #themeKeys = new Set<string>();
 
   constructor(container: HTMLElement, editor: Editor, options: DomEditorOptions = {}) {
     const mode = options.mode ?? 'edit';
@@ -197,6 +207,8 @@ export class DomEditor {
     this.#registry = options.registry ?? editor.registry;
     this.#renderers = options.renderers;
     this.#sanitizeHtml = options.sanitizeHtml;
+    this.#theme = options.theme;
+    this.#opaqueBlockTypes = options.opaqueBlockTypes ?? new Set();
     this.#mode = mode;
 
     this.#container.replaceChildren();
@@ -243,6 +255,13 @@ export class DomEditor {
   refresh(): void {
     if (this.#destroyed) return;
     this.#reconcile();
+  }
+
+  /** Actualiza las variables CSS de tema aplicadas a la raíz. */
+  setTheme(theme?: Readonly<Record<string, string>>): void {
+    if (this.#destroyed) return;
+    this.#theme = theme;
+    this.#applyTheme();
   }
 
   /** Selecciona un nodo (solo en modo edición). */
@@ -382,6 +401,7 @@ export class DomEditor {
   #syncBlock(live: Element, next: Element, _context: SyncContext): void {
     syncAttributes(live, next);
     const type = next.getAttribute('data-ccb-type');
+    if (type && this.#opaqueBlockTypes.has(type)) return;
     const id = live.getAttribute('data-ccb-id');
     const active = this.#container.ownerDocument.activeElement;
     const isEditing =
@@ -403,6 +423,7 @@ export class DomEditor {
 
     if (!edit) {
       this.#stripEditorAttributes(root);
+      this.#applyTheme();
       return;
     }
 
@@ -443,6 +464,22 @@ export class DomEditor {
       root.querySelectorAll<HTMLElement>('.ccb-editable--empty:not([data-ccb-editable])'),
     )) {
       stale.classList.remove('ccb-editable--empty');
+    }
+
+    this.#applyTheme();
+  }
+
+  #applyTheme(): void {
+    const root = this.#root;
+    if (!root) return;
+    for (const key of this.#themeKeys) root.style.removeProperty(key);
+    this.#themeKeys.clear();
+    if (!this.#theme) return;
+    for (const [key, value] of Object.entries(this.#theme)) {
+      if (!/^--[a-z0-9-]+$/i.test(key)) continue;
+      if (/[;{}<>]/.test(value)) continue;
+      root.style.setProperty(key, value.trim());
+      this.#themeKeys.add(key);
     }
   }
 

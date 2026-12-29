@@ -20,10 +20,11 @@ flowchart TD
   core["packages/core<br/>factories · comandos · Editor · export HTML"]
   dom["packages/dom (F2)<br/>DomEditor · reconciliación · edición inline"]
   react["packages/react (F3)<br/>&lt;ContentBuilder /&gt; · hooks · DOMPurify"]
-  demo["apps/demo<br/>Vite (F2) · Playwright (F4/F8)"]
+  demo["apps/demo<br/>Vite + React (F3) · Playwright (F4/F8)"]
   schema --> core
   core --> dom --> demo
-  core --> react --> demo
+  dom --> react --> demo
+  core --> react
   schema -. "tipos y validación" .-> react
 ```
 
@@ -32,10 +33,10 @@ flowchart TD
 | `dev/packages/schema` | `@conexys/content-builder-schema` | privado | Modelo de documento, esquemas Zod, registro de bloques, migraciones |
 | `dev/packages/core` | `@conexys/content-builder-core` | privado | Factories, comandos, `Editor`, historial, export HTML |
 | `dev/packages/dom` | `@conexys/content-builder-dom` | privado | `DomEditor`: render DOM vanilla, reconciliación por ID, selección y edición inline |
-| `dev/packages/react` | `@conexys/content-builder` | público (F8) | Componente React, hooks, estilos, bloques custom React |
-| `dev/apps/demo` | — | privado | Demo Vite (F2) + e2e Playwright (F4/F8) |
+| `dev/packages/react` | `@conexys/content-builder` | público (F8) | `ContentBuilder` controlado, hooks, portales de bloques custom React, DOMPurify y estilos |
+| `dev/apps/demo` | — | privado | Demo Vite + React (F3) + e2e Playwright (F4/F8) |
 
-> **Nota F2/F8:** los paquetes privados exponen `exports` hacia `src/index.ts` para que typecheck, tests y bundlers funcionen sin build previo. En F8 se cambiará a `dist/` y el paquete público empaquetará `core` y `schema`. Ver [ADR-0001](ADR/0001-estructura-monorepo-y-stack.md).
+> **Nota F3/F8:** los paquetes privados exponen `exports` hacia `src/index.ts` para que typecheck, tests y bundlers funcionen sin build previo. En F8 se cambiará a `dist/` y el paquete público empaquetará `core`, `dom` y `schema`. Ver [ADR-0001](ADR/0001-estructura-monorepo-y-stack.md).
 
 ## Flujo de datos
 
@@ -48,9 +49,11 @@ flowchart LR
   Next --> Snap["getSnapshot()<br/>document · canUndo · canRedo · revision"]
   Next --> Export["renderDocumentToHtml / Standalone<br/>(HTML canónico)"]
   Snap --> Dom["DomEditor (F2)<br/>reconciliación por data-ccb-id<br/>+ edición inline"]
-  Snap --> ReactUI["Adaptador React (F3)"]
+  Snap --> ReactUI["ContentBuilder (F3)<br/>valor controlado · hooks · ref"]
+  ReactUI --> Dom
+  ReactUI --> Custom["Bloques custom React<br/>(portales + error boundary)"]
   Export --> Dom
-  Export --> Sanit["Puerto sanitizeHtml<br/>(DOMPurify en demo/tests; React lo conecta en F3)"]
+  Export --> Sanit["Puerto sanitizeHtml<br/>(DOMPurify por defecto en React; demo/tests)"]
   Dom --> Sanit
   Sanit --> HTML["HTML renderizado / exportado"]
 ```
@@ -61,6 +64,7 @@ flowchart LR
 4. Los suscriptores reciben un evento con el snapshot nuevo; `getSnapshot()` mantiene la misma referencia entre cambios.
 5. Al exportar, se valida el documento y se recorren secciones/filas/columnas/bloques generando HTML con clases `ccb-*` y CSS propio.
 6. En F2, `DomEditor` usa ese mismo HTML canónico como vista: lo parsea en un contenedor desconectado y **reconcilia por `data-ccb-id`** con el DOM vivo (reutiliza, mueve, inserta y elimina). La edición inline confirma con `block/update` al salir del bloque.
+7. En F3, `ContentBuilder` monta `DomEditor` en un `useLayoutEffect`, traduce `value`/`onChange` al `Editor`, aplica `editable`/`theme` y renderiza bloques custom con portales React (marcando esos tipos como opacos en `DomEditor`).
 
 ## Modelo del documento
 
@@ -116,9 +120,20 @@ Detalle completo en [docs/tecnica/schema.md](tecnica/schema.md) y [ADR-0002](ADR
 - Demo Vite + Playwright en `apps/demo`; CI en GitHub Actions con `pnpm check`; changesets; publish con provenance y **OK explícito de Braulio**.
 - Presupuesto de bundle pendiente de definir en F8; punto de partida: el paquete no debe arrastrar jQuery ni librerías de UI pesadas.
 
-## Límites conocidos (tras F2)
+## Capa React (F3)
 
-- No hay capa React todavía (F3).
+`packages/react` publica `@conexys/content-builder` (privado hasta F8). Ver [docs/tecnica/react.md](tecnica/react.md) y [ADR-0006](ADR/0006-capa-react.md).
+
+- `ContentBuilder` es un envoltorio fino de `DomEditor`: no existe un segundo renderizador de bloques.
+- Valor controlado (`value`/`defaultValue`/`onChange`) con contrato de identidad de documento; cambios externos usan `document/replace` con `onChange` suprimido.
+- Hooks `useContentBuilder`, `useEditorState`, `useEditorSnapshot` con `useSyncExternalStore`.
+- Bloques custom: renderer placeholder + `opaqueBlockTypes` + portales React por `data-ccb-react-root` + `BlockErrorBoundary`; el componente recibe `{ block, updateProps, selected, editable }`.
+- `defaultSanitizeHtml` con DOMPurify en navegador (fallback de escape en SSR); `sanitizeHtml` sustituible.
+- Tema por variables CSS inline en `.ccb-document`; `EDITOR_CSS` inyectado una vez (`injectStyles`).
+- `apps/demo` es una app Vite + React que ejercita el componente y un bloque custom `notice`.
+
+## Límites conocidos (tras F3)
+
 - La edición inline se limita a `text` y `heading`; el resto de bloques necesita panel de ajustes/toolbar (F4–F6).
 - No hay drag & drop, toolbar flotante, resizer ni preview por dispositivo (F4).
 - El commit de texto es en blur: no cambia tecla a tecla y cada edición confirmada es un paso de historial.
@@ -126,9 +141,12 @@ Detalle completo en [docs/tecnica/schema.md](tecnica/schema.md) y [ADR-0002](ADR
 - El historial guarda snapshots completos; aceptable para tamaños de página normales, a revisar con medición.
 - `block/duplicate` exige `newId` en el comando (el `Editor` aún no tiene atajo de duplicar).
 - Los bloques incorporados son 7; la biblioteca completa llega en F5.
-- Los bloques custom se renderizan si tienen renderer HTML, pero no se editan inline (F3/F5).
+- En React, `registry` y las claves de `components` se fijan al montar; cambiarlos requiere remontar.
+- Los cambios externos de `value` añaden historial y no disparan `onChange`; no hay reset sin historial.
+- La API global de plugins (`registerBlock`/`registerAction`) llega en F7; hoy los bloques custom se pasan por props.
 - La reconciliación DOM regenera el HTML completo en memoria en cada cambio; medir en F4.
-- Los paquetes internos (`schema`, `core`, `dom`) exportan `src/` mientras son privados; no consumir desde npm todavía.
+- Sin e2e de navegador real todavía (los tests de F3 son jsdom).
+- Los paquetes internos (`schema`, `core`, `dom`, `react`) exportan `src/` mientras son privados; no consumir desde npm todavía.
 
 ## Decisiones registradas
 
@@ -137,3 +155,4 @@ Detalle completo en [docs/tecnica/schema.md](tecnica/schema.md) y [ADR-0002](ADR
 - [ADR-0003 — Comandos e historial](ADR/0003-comandos-e-historial.md)
 - [ADR-0004 — Export HTML y sanitización](ADR/0004-export-html-y-sanitizacion.md)
 - [ADR-0005 — Renderizador DOM vanilla](ADR/0005-renderizador-dom.md)
+- [ADR-0006 — Capa React](ADR/0006-capa-react.md)

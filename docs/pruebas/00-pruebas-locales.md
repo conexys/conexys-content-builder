@@ -4,7 +4,7 @@ _Última actualización: 29-12-2026_
 
 Instrucciones para que Braulio (o cualquier desarrollador) reproduzca el estado verde y pruebe el motor y el export a mano.
 
-> **F2 añadida:** el `pnpm check` actual ejecuta también los 40 tests de `dom` y el build de la demo Vite. Las instrucciones de la demo (edición inline, JSON, undo/redo) están en [01-f2-demo.md](01-f2-demo.md). Este documento mantiene el detalle de la base F0/F1 y los recuentos actualizados del monorepo.
+> **F2 y F3 añadidas:** el `pnpm check` actual ejecuta también los tests de `dom` (42) y `react` (22) y el build de la demo React. La demo actual (React) se prueba con [02-f3-demo.md](02-f3-demo.md); [01-f2-demo.md](01-f2-demo.md) conserva el checklist del renderizador F2. Este documento mantiene el detalle de la base F0/F1 y los recuentos actualizados del monorepo.
 
 ## 1. Requisitos
 
@@ -39,10 +39,10 @@ pnpm check
 
 | Paso | Esperado |
 | --- | --- |
-| `typecheck` | `schema`, `core`, `dom` y `demo`: `Done` |
+| `typecheck` | `schema`, `core`, `dom`, `react` y `demo`: `Done` |
 | `lint` | termina sin errores ni warnings (`eslint .` sin salida) |
-| `test` | schema: **21 passed**; core: **69 passed**; dom: **40 passed**; total **130** |
-| `build` | `schema`, `core` y `dom`: `Build success` (ESM + DTS); `demo`: `vite build` correcto |
+| `test` | schema: **21**; core: **69**; dom: **42**; react: **22**; total **154** |
+| `build` | `schema`, `core`, `dom` y `react`: `Build success` (ESM + DTS); `demo`: `vite build` correcto |
 | código de salida | `0` |
 
 Puedes comprobar el código con:
@@ -63,6 +63,9 @@ pnpm --filter @conexys/content-builder-core test
 # Solo dom (F2, jsdom)
 pnpm --filter @conexys/content-builder-dom test
 
+# Solo react (F3, jsdom)
+pnpm --filter @conexys/content-builder test
+
 # Un archivo concreto (ejemplos)
 pnpm --filter @conexys/content-builder-core exec vitest run test/commands.test.ts
 pnpm --filter @conexys/content-builder-core exec vitest run test/editor.test.ts
@@ -71,7 +74,7 @@ pnpm --filter @conexys/content-builder-core exec vitest run test/escape.test.ts
 pnpm --filter @conexys/content-builder-core exec vitest run test/factories.test.ts
 ```
 
-**Esperado por archivo (core):** editor 12, html-export 11, commands 22, escape 5, factories 19. **Schema:** 21. **Dom:** `dom-editor.test.ts` con 40 tests.
+**Esperado por archivo (core):** editor 12, html-export 11, commands 22, escape 5, factories 19. **Schema:** 21. **Dom:** `dom-editor.test.ts` con 42 tests. **React:** `content-builder.test.tsx` 12, `custom-blocks.test.tsx` 7, `hooks.test.tsx` 3.
 
 ## 5. Cobertura
 
@@ -80,7 +83,7 @@ cd /home/brauliorg/conexys-content-builder/dev
 pnpm test:coverage
 ```
 
-**Umbrales que deben pasar:** 85 % statements/funciones/líneas y 80 % ramas en `schema`, `core` y `dom`.
+**Umbrales que deben pasar:** 85 % statements/funciones/líneas y 80 % ramas en `schema`, `core`, `dom` y `react`.
 
 **Medición de referencia (29-12-2026):**
 
@@ -88,7 +91,8 @@ pnpm test:coverage
 | --- | --- | --- | --- | --- |
 | schema | 97,32 % | 91,66 % | 100 % | 98,13 % |
 | core | 96,62 % | 93,95 % | 98,41 % | 97,95 % |
-| dom | 91,70 % | 82,19 % | 98,07 % | 96,24 % |
+| dom | 91,94 % | 83,76 % | 98,14 % | 96,68 % |
+| react | 94,55 % | 86,36 % | 97,61 % | 98,43 % |
 
 Se genera un informe HTML en `packages/<paquete>/coverage/index.html` (ignorado por git). Puedes abrirlo en el navegador para ver líneas sin cubrir.
 
@@ -108,9 +112,10 @@ pnpm build
 
 - `packages/schema/dist/index.js` (~12,6 KB) + `index.js.map` + `index.d.ts` (~21 KB).
 - `packages/core/dist/index.js` (~46,2 KB) + `index.js.map` + `index.d.ts` (~14,4 KB).
-- `packages/dom/dist/index.js` (~22,5 KB) + `index.js.map` + `index.d.ts` (~8,2 KB).
-- `apps/demo/dist/` con `index.html` y assets (Vite).
-- `Build success` en ESM y DTS para los tres paquetes; `vite build` correcto para la demo.
+- `packages/dom/dist/index.js` (~23,4 KB) + `index.js.map` + `index.d.ts` (~8,7 KB).
+- `packages/react/dist/index.js` (~10,5 KB) + `index.js.map` + `index.d.ts` (~4,9 KB).
+- `apps/demo/dist/` con `index.html` y assets (Vite + React: ~3,6 KB CSS y ~390,9 KB JS antes de gzip, ~120,9 KB gzip).
+- `Build success` en ESM y DTS para los cuatro paquetes; `vite build` correcto para la demo.
 
 Los tamaños son orientativos; pueden variar unas décimas al cambiar el código. No son aún el tamaño del paquete público (F8).
 
@@ -262,12 +267,12 @@ Debe imprimir los mensajes `OK`.
 
 ## 13. Qué todavía no se puede probar
 
-- Render DOM ya está en F2: usa [01-f2-demo.md](01-f2-demo.md) para la demo; aquí quedan las pruebas de motor/export.
-- Componente React `<ContentBuilder />` y hooks (F3).
+- Render DOM y React ya están disponibles: usa [02-f3-demo.md](02-f3-demo.md) para la demo actual; aquí quedan las pruebas de motor/export.
 - Drag & drop, toolbar flotante, resizer de columnas, panel de ajustes y preview por dispositivo (F4).
 - Biblioteca completa de bloques (F5).
 - Subida de imágenes/texto rico/pickers (F6).
 - Plantillas, RTL, i18n, atajos completos, plugins, accesibilidad (F7).
 - Instalación desde npm (F8).
+- E2E con navegador real / Playwright (F4/F8); los tests de UI actuales son jsdom.
 
-Cuando esas fases estén implementadas, se añadirán aquí sus instrucciones (y e2e Playwright en el repo).
+Cuando esas fases estén implementadas, se añadirán aquí sus instrucciones.

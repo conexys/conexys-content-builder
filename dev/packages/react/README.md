@@ -1,16 +1,45 @@
-# packages/react — pendiente (F3)
+# packages/react — `@conexys/content-builder` (F3)
 
-Este paquete será **`@conexys/content-builder`**, el paquete público con la capa React:
+Capa React del editor: componente controlado, hooks y bloques custom con componentes React. Paquete **privado** hasta F8 (npm).
 
-- `<ContentBuilder value onChange ... />` controlado (React ≥ 19).
-- Hooks `useContentBuilder`, `useEditorState`, etc.
-- Bloques custom como componentes React.
-- DOMPurify integrado como `sanitizeHtml` por defecto.
-- Estilos por CSS variables.
+## API principal
 
-Estado actual: sin código todavía. El motor está en [`../core`](../core) y el esquema en [`../schema`](../schema).
+```tsx
+import { ContentBuilder } from '@conexys/content-builder';
 
-Ver:
-- [Roadmap F3](../../../docs/ROADMAP.md)
-- [ADR-0001](../../../docs/ADR/0001-estructura-monorepo-y-stack.md)
-- [Guía de integración](../../../docs/usuario/integracion.md)
+<ContentBuilder
+  value={document}
+  onChange={setDocument}
+  editable
+  theme={{ '--ccb-color-accent': '#0f766e' }}
+/>;
+```
+
+- `ContentBuilder` (controlado con `value` / `onChange`; `defaultValue` opcional).
+- Hooks: `useContentBuilder`, `useEditorState`, `useEditorSnapshot`.
+- Bloques custom: `components={{ notice: NoticeBlock }}` + `registry` con la definición.
+- Saneado por defecto con **DOMPurify** (navegador); `sanitizeHtml` sustituible.
+- Estilos: inyecta `EDITOR_CSS` una vez (`injectStyles`, por defecto `true`).
+- Handle por `ref`: `{ editor, domEditor, getSelection(), select() }`.
+- Re-exporta utilidades de `core` y `schema` (`Editor`, factories, `defineBlock`, `createBlockRegistry`, `builtinBlocks`, tipos `Document`, `Block`, etc.).
+
+## Peer dependencies
+
+- `react >= 19.0.0`
+- `react-dom >= 19.0.0`
+
+## Scripts
+
+```bash
+pnpm --filter @conexys/content-builder typecheck
+pnpm --filter @conexys/content-builder test
+pnpm --filter @conexys/content-builder test:coverage
+pnpm --filter @conexys/content-builder build
+```
+
+## Documentación
+
+- [docs/tecnica/react.md](../../../docs/tecnica/react.md) — API, valor controlado, portales custom, límites.
+- [docs/ADR/0006-capa-react.md](../../../docs/ADR/0006-capa-react.md) — decisión de arquitectura.
+- [docs/usuario/integracion.md](../../../docs/usuario/integracion.md) — guía de uso.
+- [docs/pruebas/02-f3-demo.md](../../../docs/pruebas/02-f3-demo.md) — prueba manual de la demo.

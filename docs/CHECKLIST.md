@@ -6,13 +6,13 @@ Regla: una casilla se marca solo cuando hay **evidencia** (test, comando verde o
 
 ## Puerta de calidad (siempre)
 
-- [x] `pnpm typecheck` en verde (schema + core)
-- [x] `pnpm lint` en verde (ESLint 10 + typescript-eslint strict)
-- [x] `pnpm test` en verde (130 tests: 21 schema + 69 core + 40 dom)
-- [x] `pnpm build` en verde (schema + core + dom + demo Vite)
-- [x] `pnpm test:coverage` por encima del umbral (schema 98,1 % líneas; core 97,9 % líneas; dom 96,2 % líneas y 82,2 % ramas)
+- [x] `pnpm typecheck` en verde (schema, core, dom, react y demo)
+- [x] `pnpm lint` en verde (ESLint 10 + typescript-eslint strict; excepción `!` en tests `.ts`/`.tsx`)
+- [x] `pnpm test` en verde (**154 tests**: 21 schema + 69 core + 42 dom + 22 react)
+- [x] `pnpm build` en verde (schema + core + dom + react + demo Vite)
+- [x] `pnpm test:coverage` por encima del umbral (schema 98,1 % líneas; core 97,9 %; dom 96,7 % líneas / 83,8 % ramas; react 98,4 % líneas / 86,4 % ramas)
 - [x] `pnpm ejemplo` genera `docs/ejemplos/` sin errores
-- [x] `pnpm demo` arranca Vite (build de la demo verificado; instrucciones de smoke en `pruebas/01-f2-demo.md`)
+- [x] `pnpm demo` arranca Vite + React (build de la demo verificado; instrucciones en `pruebas/02-f3-demo.md`)
 - [ ] CI en GitHub Actions (F8)
 - [ ] e2e Playwright (F4 / F8)
 
@@ -128,26 +128,36 @@ Regla: una casilla se marca solo cuando hay **evidencia** (test, comando verde o
 - [x] Saneado obligatorio en modo edición (`sanitizeHtml`); DOMPurify en demo y tests; bloque `html` seguro
 - [x] Renderers personalizados pasados al render de core
 - [x] `apps/demo` Vite (sin React): documento de ejemplo, JSON en vivo, Deshacer/Rehacer, Añadir párrafo/título, conmutador edición/presentación
-- [x] 40 tests en jsdom (montaje, modos, selección, edición inline, seguridad, reconciliación, casos límite)
-- [x] Cobertura dom: 91,7 % statements, 82,2 % ramas, 98,1 % funciones, 96,2 % líneas
+- [x] 40 tests en jsdom en F2 (42 tras añadir tema/bloques opacos en F3): montaje, modos, selección, edición inline, seguridad, reconciliación, casos límite
+- [x] Cobertura dom actual: 91,9 % statements, 83,8 % ramas, 98,1 % funciones, 96,7 % líneas
 - [x] `pnpm check` incluye typecheck/lint/test/build de dom y build de la demo
 - [x] Documentación: `tecnica/dom.md`, ampliación de `usuario/guia-usuario.md` e `usuario/integracion.md`, `pruebas/01-f2-demo.md`
 - [ ] Smoke visual en navegador por Braulio (instrucciones en `pruebas/01-f2-demo.md`)
 - [ ] e2e Playwright (F4/F8)
 
-## F3 — React ⬜
+## F3 — React ✅
 
-- [ ] `packages/react` como `@conexys/content-builder` (privado hasta F8)
-- [ ] `<ContentBuilder value onChange editable />` controlado
-- [ ] Hooks `useContentBuilder`, `useEditorState`, `useEditorSnapshot`
-- [ ] `useSyncExternalStore` sobre `Editor.getSnapshot/subscribe`
-- [ ] Bloques custom como componentes React
-- [ ] DOMPurify integrado como `sanitizeHtml` por defecto
-- [ ] Tema por CSS variables y clases personalizables
-- [ ] Tests de componente + primer test de integración
-- [ ] Actualizar guía de usuario e integración con API real
+- [x] ADR-0006: capa React sobre `DomEditor`, valor controlado, portales custom y saneado
+- [x] `packages/react` como `@conexys/content-builder` (privado hasta F8), peer `react`/`react-dom` ≥ 19; React 19.3.1 en dev
+- [x] `DomEditor` ampliado: `theme`, `setTheme`, `opaqueBlockTypes` + 2 tests nuevos
+- [x] `<ContentBuilder value onChange editable theme className style registry components sanitizeHtml onSelect onEditorReady injectStyles />`
+- [x] `defaultValue` y documento vacío por defecto; handle `ref` con `editor`, `domEditor`, `getSelection`, `select`
+- [x] Sincronización de `value` externo con `document/replace` y `onChange` suprimido; contrato de identidad documentado
+- [x] Hooks `useContentBuilder`, `useEditorState`, `useEditorSnapshot` con `useSyncExternalStore`
+- [x] Bloques custom React: placeholder HTML, `opaqueBlockTypes`, portales por `data-ccb-react-root`, `updateProps`, `selected`, `editable` y `BlockErrorBoundary`
+- [x] Estado local del componente custom preservado al reconciliar otros bloques
+- [x] DOMPurify por defecto en navegador (`defaultSanitizeHtml`) con fallback SSR y `sanitizeHtml` sustituible
+- [x] Tema por variables CSS inline en `.ccb-document`; `EDITOR_CSS` inyectado una vez (`injectStyles`)
+- [x] Re-exportes de conveniencia de `core`/`schema`/`dom` desde el entry
+- [x] `apps/demo` convertida a Vite + React con `<ContentBuilder />` y bloque custom `notice`
+- [x] 22 tests React en jsdom (componente, controlado, undo/redo, tema, saneado, hooks, custom, error boundary)
+- [x] Cobertura react: 94,6 % statements, 86,4 % ramas, 97,6 % funciones, 98,4 % líneas
+- [x] `pnpm check` incluye typecheck/lint/test/build de react y build de la demo
+- [x] Documentación: ADR-0006, `tecnica/react.md`, `pruebas/02-f3-demo.md` y actualización de guías/checklist/parity
+- [ ] Playwright/e2e de navegador real (F4/F8)
+- [ ] API de plugins global (`registerBlock`/`registerAction`) (F7)
 
-## F4 — UX de edición ⬜
+## F4 — UX de edición ⏳
 
 - [ ] Dependencia `@dnd-kit/*` aprobada y añadida
 - [ ] Drag & drop desde biblioteca

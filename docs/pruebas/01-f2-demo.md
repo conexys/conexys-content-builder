@@ -2,7 +2,9 @@
 
 _Actualizada: 29-12-2026_
 
-Esta guía permite comprobar a mano el renderizador DOM (`packages/dom`), la edición inline y la demo `apps/demo`. Para la base F0/F1 (motor y export) y las comprobaciones automáticas generales, ver [00-pruebas-locales.md](00-pruebas-locales.md).
+> **Nota F3:** la demo `apps/demo` ahora usa React (`<ContentBuilder />`) y añade un bloque custom `notice`. El checklist visual de este documento sigue siendo válido en su mayoría, pero para el estado actual usa [02-f3-demo.md](02-f3-demo.md). Para la base F0/F1 y las comprobaciones automáticas generales, ver [00-pruebas-locales.md](00-pruebas-locales.md).
+
+Esta guía permite comprobar a mano el renderizador DOM (`packages/dom`), la edición inline y la demo `apps/demo`.
 
 ## 1. Arrancar la demo
 
@@ -88,7 +90,7 @@ pnpm --filter @conexys/content-builder-demo preview
 
 - [ ] Con el lienzo ancho, las columnas de cada fila se ven lado a lado.
 - [ ] Estrecha la ventana (o usa el modo móvil de DevTools) por debajo de ~768 px: las columnas se apilan; el panel derecho pasa debajo en pantallas estrechas.
-- [ ] La hoja de estilos del editor está presente: en DevTools busca un `<style data-demo="editor-styles">` en `<head>`.
+- [ ] La hoja de estilos del editor está presente: en DevTools busca un `<style data-ccb-styles="editor">` en `<head>`.
 - [ ] El bloque HTML del ejemplo (recuadro verde) se ve estilizado; si inspeccionas el DOM no aparece `<script>` ni atributos `on*`.
 
 ### 3.6 Seguridad (opcional, consola)
@@ -100,7 +102,7 @@ Con la demo abierta, en la consola del navegador puedes inspeccionar el document
 ```bash
 cd /home/brauliorg/conexys-content-builder/dev
 
-# Solo el paquete dom (40 tests, jsdom)
+# Solo el paquete dom (42 tests, jsdom)
 pnpm --filter @conexys/content-builder-dom test
 
 # Cobertura del paquete dom
@@ -114,11 +116,11 @@ pnpm check
 
 | Paso | Esperado |
 | --- | --- |
-| typecheck | schema, core, dom y demo: `Done` |
+| typecheck | schema, core, dom, react y demo: `Done` |
 | lint | sin errores ni warnings |
-| test | schema 21 + core 69 + dom **40** = **130** |
-| build | schema, core, dom (ESM + d.ts) y demo (`vite build`) |
-| cobertura dom | 91,7 % statements · 82,2 % ramas · 98,1 % funciones · 96,2 % líneas |
+| test | schema 21 + core 69 + dom 42 + react 22 = **154** |
+| build | schema, core, dom, react (ESM + d.ts) y demo (`vite build`) |
+| cobertura dom | 91,9 % statements · 83,8 % ramas · 98,1 % funciones · 96,7 % líneas |
 | código de salida | `0` |
 
 Tests concretos de `dom`:

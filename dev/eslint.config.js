@@ -20,7 +20,7 @@ export default tseslint.config(
   {
     // En tests los fixtures tienen forma conocida; permitimos `!` para acceder
     // a nodos anidados sin ruido.
-    files: ['**/test/**/*.ts', '**/*.test.ts'],
+    files: ['**/test/**/*.{ts,tsx}', '**/*.test.{ts,tsx}'],
     rules: {
       '@typescript-eslint/no-non-null-assertion': 'off',
     },

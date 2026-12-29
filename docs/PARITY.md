@@ -55,11 +55,11 @@ Prioridades: **P0** imprescindible para v0.1/paridad básica; **P1** paridad rel
 | --- | --- | --- | --- | --- | --- |
 | Renderer DOM sin framework | JS vanilla + jQuery/ES6 | P0 | F2 | ✅ | `packages/dom` (`DomEditor`), HTML canónico + reconciliación por ID |
 | Modo edición y modo presentación | Editing / viewing | P0 | F2 | ✅ | `edit`/`view`; cambiar a `view` confirma edición activa |
-| `<ContentBuilder value onChange />` controlado | Clase JS + React examples | P0 | F3 | ⬜ | React 19+ |
-| Hooks `useContentBuilder`, `useEditorState` | — | P0 | F3 | ⬜ | `getSnapshot`/`subscribe` ya listos |
-| Bloques custom con componentes React | Plugins | P1 | F3/F5 | ⬜ | Registro de bloques ya extensible |
-| Estilos del editor por CSS variables | CSS propio + temas | P0 | F3 | ⬜ | Mismo lenguaje visual que export |
-| SSR / Next.js seguro | Ejemplos Next.js | P2 | F8 | ⬜ | El core es isomorfo; DOM solo en cliente |
+| `<ContentBuilder value onChange />` controlado | Clase JS + React examples | P0 | F3 | ✅ | React 19+; `defaultValue`, handle por ref, sincronización externa |
+| Hooks `useContentBuilder`, `useEditorState`, `useEditorSnapshot` | — | P0 | F3 | ✅ | `useSyncExternalStore` sobre `getSnapshot`/`subscribe` |
+| Bloques custom con componentes React | Plugins | P1 | F3/F5 | 🟡 | `components` + `registry` con portales y error boundary; API global de plugins F7 |
+| Estilos del editor por CSS variables | CSS propio + temas | P0 | F3 | ✅ | `EDITOR_CSS` inyectado + `theme` por instancia |
+| SSR / Next.js seguro | Ejemplos Next.js | P2 | F8 | 🟡 | Renderiza wrapper vacío en servidor y monta en cliente; validar hidratación en F8 |
 
 ## 4. UX de edición
 
@@ -147,12 +147,12 @@ Prioridades: **P0** imprescindible para v0.1/paridad básica; **P1** paridad rel
 
 | Funcionalidad | Referencia | Prio | Fase | Estado | Notas |
 | --- | --- | --- | --- | --- | --- |
-| Tests unitarios | — | P0 | F1/F2 | ✅ | 130 tests (21 schema + 69 core + 40 dom); cobertura > 96 % en schema/core y 96,2 % líneas en dom |
-| Lint + typecheck estrictos | — | P0 | F1/F2 | ✅ | `pnpm check` |
-| Build ESM + `.d.ts` (paquetes internos) | — | P0 | F1/F2 | ✅ | `schema` + `core` + `dom`; build de la demo Vite |
+| Tests unitarios/de integración | — | P0 | F1–F3 | ✅ | 154 tests (21 schema + 69 core + 42 dom + 22 react); cobertura > 96 % líneas en schema/core/dom y 98,4 % en react |
+| Lint + typecheck estrictos | — | P0 | F1–F3 | ✅ | `pnpm check` |
+| Build ESM + `.d.ts` (paquetes internos) | — | P0 | F1–F3 | ✅ | `schema` + `core` + `dom` + `react`; build de la demo Vite |
 | Build del paquete público único | Paquete npm | P0 | F8 | ⬜ | Pendiente empaquetar core/schema |
 | README + docs de usuario | Docs | P0 | F1/F8 | 🟡 | Docs internas y guías ✅; README público final F8 |
-| Demo Vite | Demo pública | P0 | F2+ | ✅ | `apps/demo` sin React: JSON en vivo, undo/redo, añadir bloques, modo presentación |
+| Demo Vite | Demo pública | P0 | F2+ | ✅ | `apps/demo` React (F3): JSON en vivo, undo/redo, añadir bloques, modo presentación y bloque custom `notice` |
 | e2e Playwright | — | P0 | F4/F8 | ⬜ | — |
 | Changesets + semver | — | P0 | F8 | ⬜ | — |
 | CI + publish con provenance | — | P0 | F8 | ⬜ | — |
@@ -163,6 +163,7 @@ Prioridades: **P0** imprescindible para v0.1/paridad básica; **P1** paridad rel
 ## Resumen
 
 - **F1 (motor + export):** base P0 de documento, comandos, historial, validación y export seguro. Los bloques base existen a nivel de datos/HTML.
-- **F2 (render DOM):** `DomEditor` con modos edición/presentación, selección básica, edición inline de texto/títulos, placeholders, reconciliación incremental y demo Vite. Los bloques base ya se ven y editan (texto/título) en el navegador.
-- **Pendiente crítico para v0.1:** F3 (`<ContentBuilder />` y hooks), F4 (drag & drop + toolbar + resizer + preview) y F5 (biblioteca completa).
+- **F2 (render DOM):** `DomEditor` con modos edición/presentación, selección básica, edición inline de texto/títulos, placeholders, reconciliación incremental y demo Vite.
+- **F3 (React):** `@conexys/content-builder` con `<ContentBuilder />` controlado, hooks, bloques custom por componentes React, DOMPurify por defecto, tema por CSS variables y demo React. Los bloques custom funcionan con `components` + `registry` (API global de plugins en F7).
+- **Pendiente crítico para v0.1:** F4 (drag & drop + toolbar + resizer + preview + e2e) y F5 (biblioteca completa); F8 para npm.
 - **Paridad visual con la demo:** la base visual ya se puede comparar en `apps/demo`; la paridad de UX se evaluará en F4 y se irá marcando aquí sin copiar estilos de la referencia.

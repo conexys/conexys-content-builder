@@ -107,3 +107,12 @@ Todo lo demás (clases `ccb-*`, `style`, `data-ccb-id`, `data-ccb-type`, etc.) v
   - Los bloques custom se renderizan si su renderer HTML está registrado, pero no se editan inline.
   - El modo presentación no incorpora comportamiento interactivo (F5/F7).
 - **Revisión:** F3 (renderizador React, bloques custom) y F4 (selección compartida, drag & drop, rendimiento).
+
+## Adenda F3 (29-12-2026)
+
+F3 añade a `DomEditor` sin cambiar las decisiones de F2:
+
+- `theme?: Record<string, string>` y `setTheme(theme?)`: variables CSS aplicadas inline a `.ccb-document`, reaplicadas tras cada reconciliación y eliminadas al quitar el tema. Claves `--*`; valores sin `;{}<>`. Usado por `ContentBuilder` para el tema por instancia.
+- `opaqueBlockTypes?: ReadonlySet<string>`: tipos cuyo `innerHTML` no se sincroniza (solo atributos). Lo usa la capa React para renderizar bloques custom con portales sin que la reconciliación pise el árbol React.
+- Tests de `dom` ampliados a 42; cobertura 96,7 % líneas y 83,8 % ramas.
+- El renderer por defecto de bloques incorporados sigue igual; los bloques custom React usan un renderer placeholder en el paquete `react`.

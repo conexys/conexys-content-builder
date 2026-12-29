@@ -716,3 +716,39 @@ describe('DomEditor: casos límite de cobertura funcional', () => {
     expect(editor.revision).toBe(1);
   });
 });
+
+describe('DomEditor: tema y bloques opacos', () => {
+  it('aplica theme al root, lo conserva al reconciliar y setTheme lo actualiza o limpia', () => {
+    const dom = mount({
+      theme: {
+        '--ccb-color-accent': '#0f766e',
+        'bad key': 'x',
+        '--ccb-break': 'red; } body { color: red',
+      },
+    });
+    const root = el('.ccb-document');
+    expect(root.style.getPropertyValue('--ccb-color-accent')).toBe('#0f766e');
+    expect(root.style.getPropertyValue('--ccb-break')).toBe('');
+
+    editor.dispatch({ type: 'section/update', sectionId: 's1', settings: { background: '#fff' } });
+    expect(block('s1').getAttribute('style')).toContain('background');
+    expect(root.style.getPropertyValue('--ccb-color-accent')).toBe('#0f766e');
+
+    dom.setTheme({ '--ccb-color-accent': '#ff0000' });
+    expect(root.style.getPropertyValue('--ccb-color-accent')).toBe('#ff0000');
+    dom.setTheme(undefined);
+    expect(root.style.getPropertyValue('--ccb-color-accent')).toBe('');
+  });
+
+  it('no sincroniza el innerHTML de los tipos declarados opacos', () => {
+    mount({ opaqueBlockTypes: new Set(['heading']) });
+    const heading = el('.ccb-block--heading h2');
+    expect(heading.textContent).toBe('Título');
+
+    editor.dispatch({ type: 'block/update', blockId: 'b-heading', props: { text: 'Otro' } });
+    expect(
+      editor.document.sections[0]!.rows[0]!.columns[0]!.blocks[1]!.props['text'],
+    ).toBe('Otro');
+    expect(el('.ccb-block--heading h2').textContent).toBe('Título');
+  });
+});

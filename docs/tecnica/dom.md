@@ -1,6 +1,6 @@
 # Documentación técnica — `@conexys/content-builder-dom`
 
-_Paquete interno · versión 0.1.0 · estado F2_
+_Paquete interno · versión 0.1.0 · estado F2 (ampliado en F3 con tema y bloques opacos)_
 
 `packages/dom` es el **renderizador DOM vanilla** del editor. Se usó primero en `apps/demo` y será la base sobre la que se apoye la capa React (F3). Es un paquete pensado para navegador (usa `HTMLElement`, `document`, eventos DOM); sus pruebas corren en Vitest con entorno **jsdom**.
 
@@ -38,6 +38,8 @@ const dom = new DomEditor(container, editor, {
 | `sanitizeHtml` | `(html: string) => string` | **Obligatorio en modo edición**; en `view` es opcional (mismo comportamiento que el export: texto escapado y bloque `html` omitido). |
 | `registry` | `BlockRegistry` | Registro para validar/renderizar; por defecto `editor.registry`. |
 | `renderers` | `Record<string, BlockHtmlRenderer>` | Renderers HTML extra/override; se pasan a `renderDocumentToHtml`. |
+| `theme` | `Record<string, string>` | Variables CSS de tema aplicadas inline a `.ccb-document` (claves `--*`, valores sin `;{}<>`). |
+| `opaqueBlockTypes` | `ReadonlySet<string>` | Tipos cuyo `innerHTML` no se sincroniza (los gestiona un adaptador externo, p. ej. React). |
 
 Si se intenta construir en modo edición sin `sanitizeHtml` (o cambiar a edición desde presentación sin él), lanza:
 
@@ -55,6 +57,7 @@ DomEditor: sanitizeHtml es obligatorio en modo edición (inyecta DOMPurify)
 | `dom.setMode(mode)` | Cambia de modo. Antes de pasar a `view` confirma la edición activa si la hay. |
 | `dom.refresh()` | Fuerza una reconciliación con `editor.document`. |
 | `dom.select(selection \| null)` | Selección programática (solo en `edit`; en `view` o si el ID no existe, limpia). |
+| `dom.setTheme(theme \| undefined)` | Actualiza las variables CSS de tema aplicadas a la raíz. |
 | `dom.subscribeSelection(listener)` | Escucha cambios de selección; devuelve función de baja. |
 | `dom.destroy()` | Confirma edición activa, quita listeners (del DOM y del editor), limpia la selección y vacía el contenedor. |
 
@@ -110,7 +113,7 @@ En cada cambio del `Editor`:
    - **sección** → `.ccb-section__inner` → filas;
    - **fila** → columnas;
    - **columna** → bloques;
-   - **bloque** → atributos + `innerHTML` (salvo si es un bloque de texto/título que está editándose).
+   - **bloque** → atributos + `innerHTML` (salvo si es un bloque de texto/título que está editándose, o si su tipo está en `opaqueBlockTypes`: en ese caso solo se sincronizan los atributos).
 4. Se eliminan los nodos que ya no están y se **clonan** los nuevos.
 5. Un nodo que se ha movido a otro contenedor se **reutiliza** desde el índice global (no se recrea si estaba en el árbol al inicio de la reconciliación).
 6. Se vuelven a aplicar decoraciones, se poda la selección si el nodo desapareció y se repinta la clase `.ccb-selected`.
@@ -122,6 +125,8 @@ Consecuencias prácticas:
 - **Auto-commit**: si el cambio viene de `block/update` emitido por el propio `DomEditor` al confirmar una edición, no se reconcilia (el DOM ya tiene el contenido) para no perder foco ni parpadear.
 - Si el contenedor fue vaciado por fuera, el siguiente cambio hace un montaje completo.
 - Si un bloque con foco recibe un cambio **externo** de `props`, su contenido no se pisa mientras dure la edición (ver límites).
+- **Tema**: las variables de `theme` se aplican inline al `.ccb-document` después de cada reconciliación/decoración (el atributo `style` del root se sincroniza con el HTML, así que se reaplican). `setTheme(undefined)` las elimina. Los valores con `;{}<>` o claves que no empiecen por `--` se ignoran.
+- **Bloques opacos**: los tipos de `opaqueBlockTypes` conservan su contenido interno; el adaptador externo es responsable de mantenerlo (React lo usa para portales de bloques custom).
 
 > Nota de alcance: el roadmap hablaba de un "modelo de vista puro" con nodos. En F2 se ha adaptado a "HTML canónico + reconciliación keyed": una sola implementación de marcado (la del export), menos código y paridad garantizada. Ver ADR-0005.
 
@@ -250,7 +255,7 @@ const dom = new DomEditor(container, editor, { sanitizeHtml, renderers: { miBloq
 
 ## 9. Tests
 
-`packages/dom/test/` (40 tests, entorno jsdom, DOMPurify real para el saneado):
+`packages/dom/test/` (42 tests, entorno jsdom, DOMPurify real para el saneado):
 
 | Bloque de pruebas | Qué cubre |
 | --- | --- |
@@ -259,8 +264,9 @@ const dom = new DomEditor(container, editor, { sanitizeHtml, renderers: { miBloq
 | Edición inline | Placeholders, commit de texto y título, normalización, vacío, saneado, pegado solo texto, Enter/Escape, cambio de modo y `destroy` con edición activa |
 | Reconciliación | Reutilización de nodos por ID, insertar/mover/eliminar, foco preservado en edición, refresh, remontaje si se vacía el contenedor |
 | Casos límite | Atributos `style` al añadir/quitar ajustes, limpieza de atributos de edición corruptos, bloque eliminado mientras se edita, pegado vacío/fuera/sin selección, renderers personalizados |
+| Tema y bloques opacos | Variables CSS aplicadas, persistencia tras reconciliar, `setTheme` actualiza/limpia, validación de claves/valores, `opaqueBlockTypes` no sincroniza `innerHTML` |
 
-Cobertura medida (29-12-2026): **91,7 % statements, 82,2 % ramas, 98,1 % funciones, 96,2 % líneas**.
+Cobertura medida (29-12-2026): **91,9 % statements, 83,8 % ramas, 98,1 % funciones, 96,7 % líneas**.
 
 ```bash
 pnpm --filter @conexys/content-builder-dom test
