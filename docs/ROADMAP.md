@@ -18,7 +18,7 @@ Objetivo: un paquete **TypeScript + React** para crear y editar contenido HTML c
 | F5 — Biblioteca de bloques | ✅ Completada | 19 bloques, búsqueda/categorías/favoritos; ajustes declarativos desde F6 |
 | F6 — Recursos y texto rico | ✅ Completada | Assets desacoplados, toolbar rica, pickers, modal, formularios declarativos, XSS |
 | F7 — Extras | ✅ Completada (grid anidado diferido y documentado) | i18n, RTL, autosave, plantillas, plugins y accesibilidad |
-| F8 — Paquete npm | ⏳ En preparación (bloqueado por accesos) | Build final, README, demo, changesets, CI + publish |
+| F8 — Paquete npm | ⏳ Preparada para publicar (dry-run OK; falta OK final y demo pública) | Paquete único, CI/release, changesets y bundle listos |
 
 ## Decisiones de arranque (29-12-2026)
 
@@ -208,7 +208,9 @@ Bloques objetivo (además de los 7 de F1):
 
 ### F8 — Paquete npm ⏳
 
-> Estado (29-12-2026): preparación iniciada; ver [F8-PREP.md](F8-PREP.md). Bloqueado por acceso al repo `conexys/conexys-content-builder` y token npm.
+> Estado (29-12-2026): acceso a GitHub y token npm verificados; paquete `@conexys/content-builder@0.1.0` empaquetado en un único paquete público, `npm publish --dry-run` OK y consumidor externo probado. Pendiente `npm publish` real (OK final) y demo pública. Ver [ADR-0014](ADR/0014-paquete-npm-f8.md) y [F8-PREP.md](F8-PREP.md).
+
+**Entregado:** `private: false`, exports a `dist`, `tsup` con `noExternal` de `core`/`dom`/`schema`, declaraciones reescritas a `dist/internal/*.d.ts`, README público, `LICENSE`/`CHANGELOG`, changesets + changeset vacío, workflows `ci.yml`/`release.yml`, `scripts/check-bundle.mjs` (322.9 KB raw / 63.3 KB gzip; límite 360/100), tarball ~218 KB verificado con consumidor externo, push de `main` a GitHub.
 
 - `tsup` para el paquete público; **empaquetar `core` y `schema`** en `@conexys/content-builder` (o subpaths documentados) con `.d.ts`.
 - Reemplazar la exportación interna a `src/` por `dist/` y validar publicación con `pnpm pack` / `npm publish --dry-run`.

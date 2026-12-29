@@ -1,56 +1,134 @@
-# packages/react — `@conexys/content-builder` (F3–F7-C)
+# @conexys/content-builder
 
-Capa React del editor: componente controlado, hooks, bloques custom React y UX de edición (toolbar, biblioteca, ajustes, resizer, preview, atajos, drag & drop). Paquete **privado** hasta F8 (npm).
+Editor de contenido HTML con bloques y **drag & drop** para React. Construye y edita páginas o secciones como un árbol **Documento → Sección → Fila → Columna → Bloque**, guarda el documento como JSON y exporta HTML limpio y autocontenido.
 
-## API principal
+- TypeScript estricto, ESM, React 19+.
+- Sin jQuery. Solo dependencias ligeras (`@dnd-kit/core`, `dompurify`, `zod`).
+- 20 bloques incorporados (texto, títulos, imagen, botón, lista, cita, vídeo, audio, embed, icono/SVG, formulario, tabla, tarjetas, cifras, acordeón, pestañas, HTML…).
+- Texto rico, gestión de recursos desacoplada, plantillas y snippets, plugins, i18n es/en, RTL, autosave, accesibilidad con teclado/ARIA y auditoría axe en la demo.
 
-```tsx
-import { ContentBuilder } from '@conexys/content-builder';
-
-<ContentBuilder
-  value={document}
-  onChange={setDocument}
-  editable
-  preview="desktop"
-  theme={{ '--ccb-color-accent': '#0f766e' }}
-  registry={registry}
-  components={{ notice: NoticeBlock }}
-/>;
-```
-
-- `ContentBuilder` controlado (`value` / `onChange`; `defaultValue` opcional).
-- `preview`: `'desktop' | 'tablet' | 'mobile'` (ancho simulado + apilado móvil).
-- Hooks: `useContentBuilder`, `useEditorState`, `useEditorSnapshot`.
-- Bloques custom: `components` + `registry` (portales React + error boundary).
-- Saneado por defecto con **DOMPurify** (navegador); `sanitizeHtml` sustituible.
-- Estilos: inyecta `CONTENT_BUILDER_CSS` (`EDITOR_CSS` + `REACT_UI_CSS`) con `injectStyles`.
-- Handle por `ref`: `{ editor, domEditor, getSelection(), select() }`.
-- Re-exporta utilidades de `core`/`schema`/`dom` (`Editor`, factories, `defineBlock`, `createBlockRegistry`, `renderDocumentToStandaloneHtml`, `defaultSanitizeHtml`, tipos `Document`, `Block`, `PreviewMode`…).
-- UX F4/F5: toolbar flotante, biblioteca (`＋ Bloque`, 19 bloques, búsqueda/categorías/favoritos), panel de ajustes, resizer, preview, atajos y drag & drop con `@dnd-kit/core`.
-- F6: `uploadAdapter`/`mediaLibrary` (interfaces `UploadAdapter`, `MediaLibrary`, `AssetItem`), toolbar de texto rico (`RichTextToolbar`), pickers de color/icono, `Modal` reutilizable, formularios declarativos y saneado DOMPurify con tests XSS.
-- F7-A: `locale`/`messages` (i18n es/en), `dir` RTL, `autosaveAdapter`/`onAutosaveStatus`, `Modal` con focus trap y `shortcuts` configurables.
-- F7-B: plantillas (`BUILTIN_TEMPLATES`, `templateAdapter`), snippets (`snippetAdapter`, `loadSnippets`), modal `Plantillas` y API de plugins (`definePlugin`, `PluginRegistry`, `registerBlock`/`registerAction`/`registerPlugin`/`resetPlugins`, `plugins`).
-- F7-C: `KeyboardSensor`/navegación por teclado, `aria-live`, búsqueda/reemplazo (`findDocumentText`/`replaceDocumentText`), bloque `embed`, `icon.src`, pegado HTML limpio (en `dom`) y auditoría axe en e2e.
-
-## Peer dependencies
-
-- `react >= 19.0.0`
-- `react-dom >= 19.0.0`
-
-## Scripts
+## Instalación
 
 ```bash
-pnpm --filter @conexys/content-builder typecheck
-pnpm --filter @conexys/content-builder test
-pnpm --filter @conexys/content-builder test:coverage
-pnpm --filter @conexys/content-builder build
+npm install @conexys/content-builder react react-dom
+# solo si vas a declarar bloques custom con Zod:
+npm install zod
 ```
 
-E2E (desde `dev/`): `pnpm e2e` (Playwright/Chromium, 9 tests, incluida auditoría axe).
+Peer dependencies: `react >= 19` y `react-dom >= 19`.
+
+## Uso mínimo
+
+```tsx
+import { useState } from 'react';
+import { ContentBuilder, createDocument } from '@conexys/content-builder';
+import type { Document } from '@conexys/content-builder';
+
+export function App() {
+  const [document, setDocument] = useState<Document>(() => createDocument());
+  return <ContentBuilder value={document} onChange={setDocument} />;
+}
+```
+
+- `value` / `onChange` es el modo controlado; `defaultValue` existe para uso no controlado.
+- `editable` (por defecto `true`) alterna edición/presentación; con `false` es **modo solo lectura**.
+- `preview` acepta `'desktop' | 'tablet' | 'mobile'`.
+- `theme` aplica variables CSS al documento; `className` / `style` van al wrapper.
+- `locale` (`'es' | 'en'`) y `messages` traducen o sobrescriben la UI.
+- `dir` (`'ltr' | 'rtl'`) o `document.meta.direction` activan RTL.
+- `autosaveAdapter` + `onAutosaveStatus` añaden autoguardado con debounce.
+- `uploadAdapter` / `mediaLibrary` conectan subida y biblioteca de medios.
+- `templateAdapter` / `snippetAdapter` sustituyen el almacenamiento local por tu backend.
+- `shortcuts` permite remapear o desactivar atajos.
+
+## Exportar HTML
+
+```ts
+import {
+  defaultSanitizeHtml,
+  renderDocumentToStandaloneHtml,
+} from '@conexys/content-builder';
+
+const html = renderDocumentToStandaloneHtml(document, {
+  sanitizeHtml: defaultSanitizeHtml,
+  title: 'Mi página',
+});
+```
+
+El HTML de bloques de texto se sanea con DOMPurify por defecto; puedes sustituirlo con `sanitizeHtml`.
+
+## Bloques custom
+
+```tsx
+import { z } from 'zod';
+import {
+  ContentBuilder,
+  builtinBlocks,
+  createBlockRegistry,
+  defineBlock,
+} from '@conexys/content-builder';
+import type { BlockComponentProps } from '@conexys/content-builder';
+
+const notice = defineBlock({
+  type: 'notice',
+  label: 'Aviso',
+  category: 'advanced',
+  propsSchema: z.strictObject({ tone: z.enum(['info', 'warn']).optional(), text: z.string() }),
+  defaultProps: { tone: 'info', text: '' },
+});
+
+function Notice({ block, updateProps, selected, editable }: BlockComponentProps) {
+  const text = typeof block.props.text === 'string' ? block.props.text : '';
+  return (
+    <aside className={selected ? 'notice is-selected' : 'notice'}>
+      {text}
+      <button disabled={!editable} onClick={() => updateProps({ tone: 'warn' })}>
+        Cambiar tono
+      </button>
+    </aside>
+  );
+}
+
+const registry = createBlockRegistry(...builtinBlocks, notice);
+<ContentBuilder value={document} onChange={setDocument} registry={registry} components={{ notice: Notice }} />;
+```
+
+Los componentes custom se renderizan por portal dentro del bloque, con error boundary aislado. El export HTML usa el renderer que pases a `renderDocumentToHtml` (o un placeholder si no hay renderer).
+
+## Plugins
+
+```ts
+import { definePlugin, registerAction, registerBlock } from '@conexys/content-builder';
+
+registerAction({
+  id: 'count-sections',
+  label: 'Contar secciones',
+  icon: '★',
+  run: ({ document }) => console.log(document.sections.length),
+});
+
+// También: registerBlock(definición, componente), plugins={[definePlugin(...)]},
+// PluginRegistry, registerPlugin y resetPlugins.
+```
+
+Las acciones reciben `{ editor, document, selection }` y aparecen en la toolbar contextual cuando hay selección. Ver la guía de plugins en el repositorio.
+
+## Recursos, plantillas y snippets
+
+- `uploadAdapter: { upload(file, { kind }) => Promise<string | AssetItem>; accept?; maxSizeBytes? }`
+- `mediaLibrary: { list({ kind }?) => Promise<AssetItem[]> }`
+- Plantillas incorporadas (`BUILTIN_TEMPLATES`) y propias con `templateAdapter`; por defecto `localStorage` (`ccb-user-templates-v1`).
+- Snippets con `snippetAdapter` (`ccb-user-snippets-v1`); `loadSnippets` acepta array, JSON o URL.
+- El botón **Plantillas** abre el modal de plantillas y snippets; **Buscar** abre búsqueda/reemplazo.
 
 ## Documentación
 
-- [docs/tecnica/react.md](../../../docs/tecnica/react.md) — API, valor controlado, UX F4/F5/F6, assets, texto rico, portales custom y límites.
-- [docs/ADR/0006-capa-react.md](../../../docs/ADR/0006-capa-react.md), [ADR-0007](../../../docs/ADR/0007-ux-edicion-f4.md), [ADR-0008](../../../docs/ADR/0008-biblioteca-bloques-f5.md) y [ADR-0009](../../../docs/ADR/0009-recursos-texto-rico-f6.md).
-- [docs/usuario/integracion.md](../../../docs/usuario/integracion.md) — guía de uso.
-- [docs/pruebas/09-f7c-demo.md](../../../docs/pruebas/09-f7c-demo.md) — prueba manual y e2e (F7-B en [08-f7b-demo.md](../../../docs/pruebas/08-f7b-demo.md); F4 en [03-f4-demo.md](../../../docs/pruebas/03-f4-demo.md)).
+- [Repositorio y guías](https://github.com/conexys/conexys-content-builder)
+- [Guía de integración](https://github.com/conexys/conexys-content-builder/blob/main/docs/usuario/integracion.md)
+- [Guía de plugins](https://github.com/conexys/conexys-content-builder/blob/main/docs/tecnica/plugins.md)
+- [Accesibilidad](https://github.com/conexys/conexys-content-builder/blob/main/docs/tecnica/accesibilidad.md)
+- [Roadmap](https://github.com/conexys/conexys-content-builder/blob/main/docs/ROADMAP.md)
+
+## Licencia
+
+MIT © Conexys.

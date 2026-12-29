@@ -1,0 +1,42 @@
+name: Publish package
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: npm dist-tag
+        required: true
+        default: latest
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.33.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: dev/pnpm-lock.yaml
+          registry-url: https://registry.npmjs.org
+      - name: Install dependencies
+        working-directory: dev
+        run: pnpm install --frozen-lockfile
+      - name: Verify
+        working-directory: dev
+        run: pnpm check && pnpm check:bundle
+      - name: Build public package
+        working-directory: dev
+        run: pnpm --filter @conexys/content-builder build
+      - name: Publish to npm
+        working-directory: dev/packages/react
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: npm publish --access public --provenance --tag "${{ inputs.tag }}"

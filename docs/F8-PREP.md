@@ -1,8 +1,8 @@
 # Preparación F8 — Paquete npm, CI y publicación
 
-_Estado: 29-12-2026 · F8 en preparación · **bloqueada por accesos**_
+_Estado: 29-12-2026 · F8 preparada para publicar · accesos verificados · pendiente OK final de `npm publish` y demo pública_
 
-Este documento recoge el estado de preparación de F8, los huecos detectados en el empaquetado y lo que falta para empezar a publicar. No se ha hecho push ni `npm publish`.
+Este documento recoge el diagnóstico inicial de F8 (accesos y huecos). **Actualización:** Braulio dio acceso al repo e invitó a `brauliorg`; `main` está pusheado (`6552962` + commits F8); el token npm de `~/.npmrc` funciona como usuario `conexys`; el paquete único `@conexys/content-builder@0.1.0` está empaquetado, con CI/release/changesets y `npm publish --dry-run` correcto. Ver [ADR-0014](ADR/0014-paquete-npm-f8.md) y CHECKLIST. No se ha ejecutado el `npm publish` real ni la demo pública.
 
 ## 1. Verificación de acceso al repositorio de GitHub
 

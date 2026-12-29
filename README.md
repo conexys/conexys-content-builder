@@ -2,7 +2,7 @@
 
 Editor de contenido HTML con drag & drop (**Documento → Sección → Fila → Columna → Bloque**), escrito desde cero en TypeScript y React, sin jQuery.
 
-> **Estado (29-12-2026):** F0 (investigación), F1 (motor `schema` + `core` + export HTML), F2 (renderizador DOM vanilla), F3 (capa React), F4 (UX de edición), F5 (biblioteca de 19 bloques), F6 (recursos, texto rico, pickers, modal, formularios declarativos), F6.1 (nueva sección), F7-A (i18n, RTL, autosave, foco y atajos), F7-B (plantillas, snippets, plugins) y **F7-C (accesibilidad completa con teclado/ARIA/axe, pegado HTML limpio, SVG, embed y búsqueda/reemplazo)** completadas. F8 (paquete npm y CI) es el siguiente paso. El paquete aún **no está en npm**; se usa desde el monorepo.
+> **Estado (29-12-2026):** F0 (investigación), F1 (motor `schema` + `core` + export HTML), F2 (renderizador DOM vanilla), F3 (capa React), F4 (UX de edición), F5 (biblioteca de 19 bloques), F6 (recursos, texto rico, pickers, modal, formularios declarativos), F6.1 (nueva sección), F7-A (i18n, RTL, autosave, foco y atajos), F7-B (plantillas, snippets, plugins) y F7-C (accesibilidad, pegado HTML limpio, SVG, embed y búsqueda/reemplazo) completadas. **F8 está preparada para publicar**: paquete único `@conexys/content-builder@0.1.0` empaquetado, `npm publish --dry-run` y consumidor externo verificados, CI/release/changesets listos. Falta el OK final para `npm publish` y la demo pública.
 >
 > Este repositorio es una **reimplementación clean-room** inspirada funcionalmente en un editor comercial de terceros (referencia solo en memoria interna). No se copia código, CSS, iconos ni assets.
 
@@ -63,6 +63,10 @@ export function App() {
 ```
 
 > Ejemplo completo con bloques, bloque custom y toolbar en `apps/demo/src/main.tsx`. El paquete todavía no está en npm (F8).
+
+## Publicación npm (preparada)
+
+El paquete público se construye con `pnpm --filter @conexys/content-builder build` y se empaqueta con `pnpm --filter @conexys/content-builder pack`. Incluye `core`, `dom` y `schema` dentro del bundle; las declaraciones internas se copian a `dist/internal/`. `npm publish` se ejecuta solo con OK explícito de Braulio.
 
 ## Licencia
 

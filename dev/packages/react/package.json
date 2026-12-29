@@ -1,14 +1,15 @@
 {
   "name": "@conexys/content-builder",
   "version": "0.1.0",
-  "private": true,
+  "private": false,
   "type": "module",
-  "description": "Editor de contenido HTML con layout de bloques para React (@conexys/content-builder)",
+  "description": "Editor de contenido HTML con bloques y drag & drop para React",
   "license": "MIT",
   "exports": {
     ".": {
-      "types": "./src/index.ts",
-      "import": "./src/index.ts"
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
     },
     "./package.json": "./package.json"
   },
@@ -16,25 +17,56 @@
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
-    "build": "tsup src/index.ts --format esm --dts --clean --sourcemap"
+    "build": "tsup && node scripts/package-dts.mjs"
   },
   "dependencies": {
-    "@conexys/content-builder-core": "workspace:*",
-    "@conexys/content-builder-dom": "workspace:*",
-    "@conexys/content-builder-schema": "workspace:*",
     "@dnd-kit/core": "^6.3.1",
-    "dompurify": "^3.5.2"
+    "dompurify": "^3.5.2",
+    "zod": "^4.6.7"
   },
   "peerDependencies": {
     "react": ">=19.0.0",
     "react-dom": ">=19.0.0"
   },
   "devDependencies": {
+    "@conexys/content-builder-core": "workspace:*",
+    "@conexys/content-builder-dom": "workspace:*",
+    "@conexys/content-builder-schema": "workspace:*",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "jsdom": "^31.3.0",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1",
-    "zod": "^4.6.7"
+    "react-dom": "^19.3.1"
+  },
+  "author": "Conexys",
+  "homepage": "https://github.com/conexys/conexys-content-builder#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/conexys/conexys-content-builder.git",
+    "directory": "dev/packages/react"
+  },
+  "bugs": {
+    "url": "https://github.com/conexys/conexys-content-builder/issues"
+  },
+  "keywords": [
+    "content-builder",
+    "editor",
+    "react",
+    "typescript",
+    "drag-and-drop",
+    "rich-text",
+    "html"
+  ],
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "publishConfig": {
+    "access": "public"
   }
 }

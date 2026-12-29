@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Renderizador DOM vanilla y edición inline de @conexys/content-builder",
+  "description": "Renderizador DOM vanilla y edici\u00f3n inline de @conexys/content-builder",
   "license": "MIT",
   "exports": {
     ".": {
@@ -25,5 +25,7 @@
   "devDependencies": {
     "dompurify": "^3.5.2",
     "jsdom": "^31.3.0"
-  }
+  },
+  "main": "./src/index.ts",
+  "types": "./src/index.ts"
 }

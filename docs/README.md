@@ -1,6 +1,6 @@
 # Documentación — @conexys/content-builder
 
-_Actualizada: 29-12-2026 · estado: F0 ✅ · F1 ✅ · F2 ✅ · F3 ✅ · F4 ✅ · F5 ✅ · F6 ✅ · F6.1 ✅ · F7-A ✅ · F7-B ✅ · F7-C ✅ · F8 siguiente_
+_Actualizada: 29-12-2026 · estado: F0 ✅ · F1 ✅ · F2 ✅ · F3 ✅ · F4 ✅ · F5 ✅ · F6 ✅ · F6.1 ✅ · F7-A ✅ · F7-B ✅ · F7-C ✅ · F8 preparada para publicar_
 
 Este directorio es la documentación viva del proyecto. El código de desarrollo está en [`../dev/`](../dev/).
 
@@ -34,6 +34,7 @@ Este directorio es la documentación viva del proyecto. El código de desarrollo
 | [ADR/0011](ADR/0011-base-f7-a-i18n-rtl-autosave.md) | F7-A: i18n es/en, RTL, autosave adapter, foco en modales y atajos configurables |
 | [ADR/0012](ADR/0012-plantillas-snippets-plugins-f7-b.md) | F7-B: plantillas de página/propias, snippets, API de plugins y `loadSnippets` |
 | [ADR/0013](ADR/0013-f7-c-accesibilidad-extras.md) | F7-C: teclado/ARIA/axe, pegado HTML limpio, SVG, embed, búsqueda/reemplazo y grid diferido |
+| [ADR/0014](ADR/0014-paquete-npm-f8.md) | F8: paquete único `@conexys/content-builder`, declaraciones internas, changesets, CI/release y bundle |
 
 ### Documentación técnica (para desarrollar)
 

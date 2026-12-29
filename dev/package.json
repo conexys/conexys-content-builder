@@ -16,9 +16,13 @@
     "ejemplo": "tsup scripts/generate-example.ts --format esm --out-dir .tmp --clean && node .tmp/generate-example.js",
     "demo": "pnpm --filter @conexys/content-builder-demo dev",
     "e2e": "playwright test",
-    "check": "pnpm typecheck && pnpm lint && pnpm test && pnpm build"
+    "check": "pnpm typecheck && pnpm lint && pnpm test && pnpm build",
+    "check:bundle": "node scripts/check-bundle.mjs",
+    "changeset": "changeset",
+    "changeset:version": "changeset version"
   },
   "devDependencies": {
+    "@changesets/cli": "^3.2.0",
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.66.1",
     "@types/node": "^24.0.0",

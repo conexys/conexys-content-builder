@@ -266,19 +266,20 @@ Regla: una casilla se marca solo cuando hay **evidencia** (test, comando verde o
 - [x] `pnpm check`, `pnpm test:coverage` y `pnpm e2e` (9 tests) en verde; cobertura react 88,69 % / 80,89 % ramas
 - [x] Documentación: ADR-0013, `pruebas/09-f7c-demo.md`, README/ROADMAP/PARITY/ARCHITECTURE/técnica/guías
 
-## F8 — Paquete npm ⬜
+## F8 — Paquete npm ⏳ (preparada para publicar)
 
-- [ ] `tsup` final del paquete público; `dist/` en `exports`
-- [ ] Empaquetado de `core`/`schema` (o subpaths) y `.d.ts` correctos
-- [ ] `pnpm pack` / `npm publish --dry-run` revisado
-- [ ] README público con ejemplos e instalación
-- [ ] Demo Vite publicada
-- [ ] Changesets + CHANGELOG + semver
-- [ ] GitHub Actions CI (`check`) y publish con provenance
-- [ ] Playwright e2e en CI
-- [ ] Presupuesto de bundle
-- [ ] Revisión clean-room final
-- [ ] OK explícito de Braulio antes de `npm publish`
+- [x] `tsup` final del paquete público; `dist/` en `exports` (`types`/`import`/`default`)
+- [x] Empaquetado de `core`/`dom`/`schema` dentro de `@conexys/content-builder` y `.d.ts` internos reescritos (`dist/internal/*.d.ts`)
+- [x] `pnpm pack` / `npm publish --dry-run` revisado (tarball ~218 KB; consumidor externo runtime + `tsc` OK)
+- [x] README público con ejemplos e instalación + `CHANGELOG.md` + `LICENSE`
+- [ ] Demo Vite publicada (pendiente de hosting; build local listo)
+- [x] Changesets + CHANGELOG + semver (`dev/.changeset`, changeset vacío, scripts)
+- [x] GitHub Actions CI (`check` + bundle + e2e) y release manual con provenance (`ci.yml`/`release.yml`)
+- [x] Playwright e2e en CI (workflow listo; ejecución en GitHub pendiente)
+- [x] Presupuesto de bundle (`scripts/check-bundle.mjs`, 322.9 KB raw / 63.3 KB gzip; límite 360/100)
+- [x] Revisión clean-room final (sin referencias comerciales)
+- [ ] OK explícito de Braulio antes de `npm publish` (dry-run realizado; falta el OK final)
+- [x] Push a `main` en `https://github.com/conexys/conexys-content-builder`
 
 ## Hitos de aceptación
 

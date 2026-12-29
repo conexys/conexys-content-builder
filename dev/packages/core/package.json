@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Motor puro de @conexys/content-builder: comandos, edición, historial y export HTML",
+  "description": "Motor puro de @conexys/content-builder: comandos, edici\u00f3n, historial y export HTML",
   "license": "MIT",
   "exports": {
     ".": {
@@ -23,5 +23,7 @@
   },
   "devDependencies": {
     "zod": "^4.6.7"
-  }
+  },
+  "main": "./src/index.ts",
+  "types": "./src/index.ts"
 }
