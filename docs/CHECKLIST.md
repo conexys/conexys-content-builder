@@ -8,12 +8,13 @@ Regla: una casilla se marca solo cuando hay **evidencia** (test, comando verde o
 
 - [x] `pnpm typecheck` en verde (schema + core)
 - [x] `pnpm lint` en verde (ESLint 10 + typescript-eslint strict)
-- [x] `pnpm test` en verde (90 tests: 21 schema + 69 core)
-- [x] `pnpm build` en verde (schema + core, ESM + `.d.ts`)
-- [x] `pnpm test:coverage` por encima del umbral (schema 98,1 % líneas; core 97,9 % líneas)
+- [x] `pnpm test` en verde (130 tests: 21 schema + 69 core + 40 dom)
+- [x] `pnpm build` en verde (schema + core + dom + demo Vite)
+- [x] `pnpm test:coverage` por encima del umbral (schema 98,1 % líneas; core 97,9 % líneas; dom 96,2 % líneas y 82,2 % ramas)
 - [x] `pnpm ejemplo` genera `docs/ejemplos/` sin errores
+- [x] `pnpm demo` arranca Vite (build de la demo verificado; instrucciones de smoke en `pruebas/01-f2-demo.md`)
 - [ ] CI en GitHub Actions (F8)
-- [ ] e2e Playwright (F2+ / F4 / F8)
+- [ ] e2e Playwright (F4 / F8)
 
 ---
 
@@ -111,17 +112,28 @@ Regla: una casilla se marca solo cuando hay **evidencia** (test, comando verde o
 
 ---
 
-## F2 — Renderizador ⬜
+## F2 — Renderizador ✅
 
-- [ ] Decidir y documentar en ADR la separación modelo de vista / adaptador DOM
-- [ ] Modelo de vista puro (sin DOM) con tests
-- [ ] Adaptador DOM vanilla: montar documento, actualizar por diff por `data-ccb-id`
-- [ ] Modo presentación y modo edición
-- [ ] `contenteditable` por bloque de texto con commit a comandos
-- [ ] Placeholder de bloques vacíos
-- [ ] Estilos base del editor con CSS variables
-- [ ] Primer `apps/demo` Vite con documento de ejemplo
-- [ ] Tests unitarios del modelo de vista + smoke manual documentado
+- [x] Decisión y ADR del renderizador ([ADR-0005](ADR/0005-renderizador-dom.md)): HTML canónico + reconciliación por `data-ccb-id` (sin VDOM propio)
+- [x] Paquete `packages/dom` (`@conexys/content-builder-dom`, privado) con `DomEditor`
+- [x] Render del documento con el HTML canónico de `core` (mismos estilos/clases que el export)
+- [x] Reconciliación incremental: reutiliza nodos, mueve entre contenedores, inserta/elimina/clona y conserva el bloque en edición
+- [x] Modos `edit` y `view`; cambio de modo confirma edición activa
+- [x] Selección por clic (bloque/columna/fila/sección), `select`, `subscribeSelection` y `.ccb-selected`
+- [x] Edición inline de `text` y `heading` con `contenteditable`
+- [x] Commit en blur vía `block/update`; sin dispatch si no hay cambios; `#committingBlockId` evita reconciliación propia
+- [x] Pegado solo texto plano; Escape confirma; Enter no salta en títulos
+- [x] Placeholder de bloques vacíos (`data-placeholder` + `ccb-editable--empty`)
+- [x] Estilos del editor (`EDITOR_CSS = BASE_CSS + EDITOR_ONLY_CSS`) con variables CSS
+- [x] Saneado obligatorio en modo edición (`sanitizeHtml`); DOMPurify en demo y tests; bloque `html` seguro
+- [x] Renderers personalizados pasados al render de core
+- [x] `apps/demo` Vite (sin React): documento de ejemplo, JSON en vivo, Deshacer/Rehacer, Añadir párrafo/título, conmutador edición/presentación
+- [x] 40 tests en jsdom (montaje, modos, selección, edición inline, seguridad, reconciliación, casos límite)
+- [x] Cobertura dom: 91,7 % statements, 82,2 % ramas, 98,1 % funciones, 96,2 % líneas
+- [x] `pnpm check` incluye typecheck/lint/test/build de dom y build de la demo
+- [x] Documentación: `tecnica/dom.md`, ampliación de `usuario/guia-usuario.md` e `usuario/integracion.md`, `pruebas/01-f2-demo.md`
+- [ ] Smoke visual en navegador por Braulio (instrucciones en `pruebas/01-f2-demo.md`)
+- [ ] e2e Playwright (F4/F8)
 
 ## F3 — React ⬜
 

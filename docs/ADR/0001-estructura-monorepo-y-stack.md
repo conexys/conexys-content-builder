@@ -90,3 +90,17 @@ En **F8**:
   - TypeScript 6.0.3 no es la última versión; actualizar cuando `typescript-eslint` lo permita.
   - Snapshots de historial y tamaño de zod impactarán el bundle final; se medirá en F8.
 - **Revisión:** F8 (empaquetado) y cuando cambie la versión mayor de TS o React.
+
+## Adenda F2 (29-12-2026)
+
+F2 añade sin cambiar las decisiones anteriores:
+
+- Nuevo paquete privado `dev/packages/dom` (`@conexys/content-builder-dom`): renderizador DOM vanilla + edición inline. No se toca `schema`/`core`; `dom` depende de `core` y `schema` (tipos). Decisión en [ADR-0005](0005-renderizador-dom.md).
+- Dependencias nuevas, todas fuera del runtime de los paquetes publicables:
+  - `vite` 8.4.6 en `apps/demo` (dev/build de la demo; requiere Node `^20.19 || >=22.12`, compatible con Node 24).
+  - `jsdom` 31.3.0 como devDependency de `packages/dom` (entorno de tests).
+  - `dompurify` 3.5.2 en `apps/demo` y como devDependency de `packages/dom` (tests); el núcleo y `dom` no lo incluyen en runtime: se inyecta como puerto `sanitizeHtml`.
+- Nueva hoja `EDITOR_CSS` (`BASE_CSS` + reglas de edición) exportada por `dom`.
+- Script raíz `pnpm demo` → `pnpm --filter @conexys/content-builder-demo dev`.
+- El resto del stack (TypeScript 6.0.3, ESLint 10, Vitest 5, tsup 9, pnpm 10.33, Zod 4) se mantiene.
+- React 19+ sigue reservado para F3; la demo de F2 es Vite vanilla, sin React.

@@ -11,9 +11,9 @@ Objetivo: un paquete **TypeScript + React** para crear y editar contenido HTML c
 | Fase | Estado | Entregable principal |
 | --- | --- | --- |
 | F0 — Investigación | ✅ Completada | [RESEARCH.md](RESEARCH.md), [PARITY.md](PARITY.md) |
-| F1 — Motor (`schema` + `core`) | ✅ Completada | Modelo Zod, comandos, editor, export HTML, 90 tests |
-| F2 — Renderizador | ⏳ Siguiente | Modelo de vista puro + adaptador DOM vanilla |
-| F3 — React | ⬜ Pendiente | `<ContentBuilder />`, hooks, bloques React, estilo empaquetado |
+| F1 — Motor (`schema` + `core`) | ✅ Completada | Modelo Zod, comandos, editor, export HTML (90 tests en F1) |
+| F2 — Renderizador | ✅ Completada | DOM vanilla + reconciliación por ID + demo Vite + edición inline (40 tests) |
+| F3 — React | ⏳ Siguiente | `<ContentBuilder />`, hooks, bloques React, estilo empaquetado |
 | F4 — UX de edición | ⬜ Pendiente | Drag & drop, selección, toolbar flotante, resizer, preview |
 | F5 — Biblioteca de bloques | ⬜ Pendiente | 16+ bloques y registro abierto |
 | F6 — Recursos y texto rico | ⬜ Pendiente | Asset manager desacoplado, toolbar rica, pickers |
@@ -58,18 +58,23 @@ Objetivo: un paquete **TypeScript + React** para crear y editar contenido HTML c
 3. **`getSnapshot()` estable + `subscribe()`** pensados para `useSyncExternalStore`: F3 será un envoltorio fino.
 4. **`core` sin DOM**: puede correr en Node, workers o tests; el renderizado se separa en F2/F3.
 
-### F2 — Renderizador ⏳
+### F2 — Renderizador ✅
 
 **Objetivo:** render fiel del documento y edición de texto sin depender de React, para poder reutilizarlo desde cualquier adaptador.
 
-- Modelo de vista puro (nodos de vista derivados del documento) en `core` o paquete propio, sin tocar el DOM desde el motor.
-- Adaptador DOM vanilla: montaje, actualización incremental por `data-ccb-id`, modo edición y modo presentación.
-- Edición inline (`contenteditable`) por bloque de texto, con commit al motor mediante comandos.
-- Placeholder de bloque vacío, estados hover/seleccionados básicos.
-- Estilos base de editor (no solo de export) con CSS variables.
-- Tests de render (sincronización documento → DOM) y smoke manual en `apps/demo`.
+**Entregado:**
 
-**Criterio de cierre:** un documento de ejemplo se renderiza en `apps/demo` y editar un texto actualiza el JSON; `pnpm check` en verde.
+- Paquete `packages/dom` (`@conexys/content-builder-dom`, privado) con `DomEditor`.
+- Vista canónica = HTML de `renderDocumentToHtml`; **reconciliación incremental por `data-ccb-id`** (reutiliza nodos, los mueve entre contenedores, inserta, elimina y clona solo lo nuevo). Sin VDOM propio en F2 (ver [ADR-0005](ADR/0005-renderizador-dom.md)).
+- Modos `edit` y `view`; selección por clic de bloque/columna/fila/sección; hover y borde de selección con CSS propio (`EDITOR_CSS = BASE_CSS + reglas de edición`).
+- Edición inline de `text` y `heading` con `contenteditable`; commit en blur vía `block/update`; pegado solo texto plano; Escape confirma; Enter no salta en títulos; placeholder de bloques vacíos; saneado obligatorio en modo edición.
+- Demo Vite en `apps/demo` (sin React): documento de ejemplo, JSON en vivo, Deshacer/Rehacer, Añadir párrafo/título y conmutador edición/presentación.
+- 40 tests en jsdom (DOMPurify real en las pruebas de saneado).
+- `pnpm check` incluye ahora `dom` y el build de la demo.
+
+**Desviación respecto al plan inicial:** en lugar de un modelo de nodos virtuales puro se reutiliza el HTML canónico del export como vista y se reconcilia por ID. Motivo: una sola implementación del marcado, paridad total con el export y menos código. Si F3 (bloques custom React) exige un VDOM, se valorará en su ADR.
+
+**Criterio de cierre:** cumplido — la demo renderiza el documento, editar un texto actualiza el JSON y `pnpm check` está en verde.
 
 ### F3 — React ⬜
 

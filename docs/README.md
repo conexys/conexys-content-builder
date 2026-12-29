@@ -1,6 +1,6 @@
 # Documentación — @conexys/content-builder
 
-_Actualizada: 29-12-2026 · estado: F0 ✅ · F1 ✅ · F2 siguiente_
+_Actualizada: 29-12-2026 · estado: F0 ✅ · F1 ✅ · F2 ✅ · F3 siguiente_
 
 Este directorio es la documentación viva del proyecto. El código de desarrollo está en [`../dev/`](../dev/).
 
@@ -24,6 +24,7 @@ Este directorio es la documentación viva del proyecto. El código de desarrollo
 | [ADR/0002](ADR/0002-modelo-del-documento.md) | Modelo Documento → Sección → Fila → Columna → Bloque, 12 columnas, migraciones |
 | [ADR/0003](ADR/0003-comandos-e-historial.md) | Comandos puros, inmutabilidad, Editor, historial y eventos |
 | [ADR/0004](ADR/0004-export-html-y-sanitizacion.md) | Export HTML, CSS propio, puerto de saneamiento y URLs seguras |
+| [ADR/0005](ADR/0005-renderizador-dom.md) | Renderizador DOM vanilla: HTML canónico, reconciliación por `data-ccb-id`, edición inline |
 
 ### Documentación técnica (para desarrollar)
 
@@ -31,6 +32,7 @@ Este directorio es la documentación viva del proyecto. El código de desarrollo
 | --- | --- |
 | [tecnica/schema.md](tecnica/schema.md) | Referencia completa del modelo Zod, bloques, registro, validación y migraciones |
 | [tecnica/core.md](tecnica/core.md) | Factories, comandos, `Editor`, historial, export HTML, renderers y recetas |
+| [tecnica/dom.md](tecnica/dom.md) | `DomEditor`: API, DOM contract, reconciliación, edición inline, selección, CSS y límites |
 | [tecnica/calidad.md](tecnica/calidad.md) | Tooling, versiones, reglas, cobertura, build y definición de "hecho" |
 
 ### Documentación de usuario y desarrollador consumidor
@@ -45,6 +47,7 @@ Este directorio es la documentación viva del proyecto. El código de desarrollo
 | Documento / archivo | Para qué sirve |
 | --- | --- |
 | [pruebas/00-pruebas-locales.md](pruebas/00-pruebas-locales.md) | Instrucciones paso a paso para reproducir el estado verde y probar el ejemplo |
+| [pruebas/01-f2-demo.md](pruebas/01-f2-demo.md) | Instrucciones para probar la demo F2 en el navegador (edición inline, JSON, undo/redo) |
 | [ejemplos/documento-ejemplo.json](ejemplos/documento-ejemplo.json) | Documento JSON de ejemplo con los 7 bloques base |
 | [ejemplos/export-ejemplo.html](ejemplos/export-ejemplo.html) | Export standalone real del motor, con CSS y tema embebidos |
 
@@ -72,10 +75,11 @@ Este directorio es la documentación viva del proyecto. El código de desarrollo
 
 Los números de versión de herramientas, recuentos de tests y porcentajes de cobertura tienen fecha de medición; si cambian, se actualizan.
 
-## Siguientes pasos (F2)
+## Siguientes pasos (F3)
 
-- [ ] ADR sobre modelo de vista + adaptador DOM.
-- [ ] Renderer vanilla y primer `apps/demo`.
-- [ ] Edición inline de texto y commit por comandos.
-- [ ] Estilos de editor + modo presentación.
-- [ ] Instrucciones de prueba manual de la demo.
+- [ ] Paquete `packages/react` como `@conexys/content-builder` (privado hasta F8).
+- [ ] `<ContentBuilder value onChange editable />` y hooks (`useContentBuilder`, `useEditorState`).
+- [ ] Integración con `getSnapshot`/`subscribe` (`useSyncExternalStore`).
+- [ ] DOMPurify por defecto en navegador.
+- [ ] Bloques custom como componentes React y estilos empaquetados.
+- [ ] ADR de F3 y actualización de docs/pruebas.

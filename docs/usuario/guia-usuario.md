@@ -2,7 +2,7 @@
 
 _Última actualización: 29-12-2026_
 
-> **Estado actual (F1).** El motor de documento y la exportación HTML ya funcionan, pero **la interfaz visual de edición todavía no está disponible** (se construye en F2–F4). Esta guía describe cómo funcionará el editor y qué puedes hacer hoy. Se actualizará en cada fase con capturas y pasos exactos.
+> **Estado actual (F2, 29-12-2026).** Ya hay un **editor visual básico en la demo local**: renderiza el documento, permite seleccionar nodos, editar texto y títulos en línea, deshacer/rehacer y cambiar a modo presentación. La capa React pública, la biblioteca completa, el drag & drop, las toolbars y el preview por dispositivos llegarán en F3–F6. El paquete todavía **no está en npm**. Esta guía se actualiza en cada fase.
 
 ## 1. ¿Qué es?
 
@@ -23,15 +23,17 @@ Está inspirado funcionalmente en un editor comercial de referencia (identidad s
 | --- | --- | --- |
 | F0 | Investigación de la referencia | ✅ |
 | F1 | Modelo de documento, comandos, historial, export HTML | ✅ Disponible para desarrolladores |
-| F2 | Render del documento (modo presentación y edición) | ⏳ Siguiente |
-| F3 | Componente React `<ContentBuilder />` | ⬜ |
+| F2 | Render DOM, selección, edición inline de texto/títulos, demo Vite | ✅ Demo local |
+| F3 | Componente React `<ContentBuilder />` | ⏳ Siguiente |
 | F4 | Drag & drop, selección, toolbar, edición inline, preview | ⬜ |
 | F5 | Biblioteca completa de bloques | ⬜ |
 | F6 | Imágenes/recursos, texto rico, pickers | ⬜ |
 | F7 | Plantillas, RTL, atajos, i18n, plugins, accesibilidad | ⬜ |
 | F8 | Publicación en npm + demo pública | ⬜ |
 
-**Hoy (F1)** puedes: definir un documento en JSON, manipularlo con comandos (insertar, mover, duplicar, eliminar), deshacer/rehacer y exportar HTML con CSS propio. No hay aún pantalla de edición ni componente React publicado. Para integrarlo hoy, consulta [la guía de integración](integracion.md).
+**Hoy (F2)** puedes probar la demo local: `cd dev && pnpm demo` y abrir la URL que muestra Vite (por defecto `http://localhost:5173`). Ahí se renderiza un documento de ejemplo, se seleccionan nodos, se edita texto y títulos en línea, se añaden párrafos/títulos, se deshace/rehace y se cambia a modo presentación. Instrucciones paso a paso en [docs/pruebas/01-f2-demo.md](../pruebas/01-f2-demo.md).
+
+Aún no existe el componente React reutilizable ni el paquete en npm; para el uso desde código hoy, consulta [la guía de integración](integracion.md).
 
 ## 3. Conceptos básicos
 
@@ -101,9 +103,24 @@ Estos bloques ya existen en el modelo, se pueden crear con la API y se exportan 
 
 Lista, cita, texto con imagen, vídeo (YouTube/Vimeo/URL), audio, galería, icono/SVG, formulario, tabla, tarjetas, estadísticas, acordeón, tabs, grid controlado, embed.
 
-## 5. Cómo se usará el editor (F2–F6)
+## 5. Cómo usar el editor (F2 actual y fases siguientes)
 
-> Flujos previstos, pendientes de implementar. Se detallarán con capturas cuando la UI esté disponible.
+### Disponible hoy en la demo (F2)
+
+1. Arranca la demo: `cd /home/brauliorg/conexys-content-builder/dev && pnpm demo`.
+2. Abre la URL local en el navegador (por defecto `http://localhost:5173`).
+3. **Selecciona** un bloque, columna, fila o sección con un clic: verás el contorno azul y el estado en el panel derecho.
+4. **Edita un texto o un título**: haz clic dentro y escribe. Mientras escribes no se pierde el foco ni el cursor. Al hacer clic fuera (o pulsar `Escape`), el cambio se **confirma**: el panel «Documento JSON» se actualiza y se crea un paso de historial.
+5. **Añade** un párrafo o un título con los botones de la barra superior: se insertan en la columna seleccionada (o en la primera si no hay selección) y el bloque nuevo queda listo para escribir.
+6. **Deshacer / Rehacer** con los botones de la barra superior.
+7. Cambia entre **Modo edición** y **presentación** con la casilla superior derecha (en presentación no hay contornos ni edición).
+8. Pega texto con `Ctrl/Cmd + V`: se inserta **solo texto plano** (no se interpreta HTML del portapapeles).
+
+Límites de esta fase: solo se editan texto y títulos; no hay drag & drop, toolbar flotante, resizer de columnas, panel de ajustes ni preview por dispositivos. Los botones de añadir insertan al final de la columna.
+
+### Flujos previstos (F3–F6)
+
+> Se detallarán con capturas cuando la UI esté completa. Lo que sigue describe la experiencia objetivo.
 
 ### Abrir un documento
 
@@ -210,6 +227,9 @@ El export acepta un tema con variables CSS. Ejemplo de claves: `--ccb-color-acce
 
 ## 9. Preguntas frecuentes
 
+**¿Cómo abro la demo para verlo?**
+Desde `dev/`: `pnpm demo` y abre la URL local (normalmente `http://localhost:5173`). Más pasos en [docs/pruebas/01-f2-demo.md](../pruebas/01-f2-demo.md).
+
 **¿Esto es una copia de otra librería comercial?**
 No. Es una reimplementación propia inspirada en la experiencia de un editor comercial de referencia. No comparte código, CSS ni assets con esa librería.
 
@@ -246,4 +266,4 @@ El HTML exportado es responsive. La edición en pantallas pequeñas se contempla
 - **Tema**: conjunto de variables CSS que cambian colores/fuentes/radios del export.
 - **Standalone**: export HTML completo con CSS embebido.
 
-¿Falta algo en esta guía? Se irá ampliando con cada fase; las instrucciones exactas de la UI se añadirán cuando existan las pantallas (F2–F4).
+¿Falta algo en esta guía? Se irá ampliando con cada fase; las instrucciones exactas de la UI completa se añadirán cuando existan las pantallas (F3–F4).

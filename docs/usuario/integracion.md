@@ -1,13 +1,13 @@
 # Guía de integración — @conexys/content-builder
 
-_Actualizada: 29-12-2026 · estado F1_
+_Actualizada: 29-12-2026 · estado F2_
 
 ## 0. Estado de publicación
 
 - **Todavía no hay paquete en npm.** F8 es la fase de publicación; hasta entonces se trabaja desde el monorepo local `/home/brauliorg/conexys-content-builder`.
-- Paquetes internos (privados): `@conexys/content-builder-schema` y `@conexys/content-builder-core`.
+- Paquetes internos (privados): `@conexys/content-builder-schema`, `@conexys/content-builder-core` y `@conexys/content-builder-dom`.
 - Paquete público previsto: **`@conexys/content-builder`** (React ≥ 19), con `core` y `schema` incluidos.
-- La capa React (`<ContentBuilder />`, hooks) se implementa en F3. En F1 solo está el **motor** (`core` + `schema`), que ya es usable desde TypeScript/JavaScript y desde React con `useSyncExternalStore`.
+- En F1 está el **motor** (`core` + `schema`); en F2 se añade el **renderizador DOM vanilla** (`dom`) para navegador. La capa React (`<ContentBuilder />`, hooks) se implementa en F3.
 
 Cuando llegue F8, el cambio en tu código será principalmente de import:
 
@@ -363,12 +363,49 @@ Los estilos `.ccb-callout--info`/`--warn` los aportas tú (CSS de tu app) o los 
 
 ---
 
-## 7. Integración con React (estado F1 y F3)
+## 7. Integración con UI (F2 DOM y F3 React)
 
-### 7.1 Hoy: conectar el `Editor` con `useSyncExternalStore`
+### 7.1 Hoy (F2): render DOM vanilla con `DomEditor`
+
+> Solo navegador. En modo edición `sanitizeHtml` es **obligatorio** (DOMPurify). `@conexys/content-builder-dom` es un paquete privado del monorepo; aún no está en npm.
+
+```ts
+import DOMPurify from 'dompurify';
+import { Editor } from '@conexys/content-builder-core';
+import { DomEditor, EDITOR_CSS } from '@conexys/content-builder-dom';
+
+// Hoja de estilos completa: BASE_CSS + estados de edición
+const style = document.createElement('style');
+style.textContent = EDITOR_CSS;
+document.head.append(style);
+
+const editor = new Editor();
+const container = document.querySelector<HTMLDivElement>('#editor')!;
+
+const dom = new DomEditor(container, editor, {
+  mode: 'edit', // o 'view'
+  sanitizeHtml: (html) =>
+    DOMPurify.sanitize(html, { USE_PROFILES: { html: true } }),
+});
+
+dom.subscribeSelection((selection) => {
+  console.log('selección:', selection); // { id, kind, blockType? } | null
+});
+
+// editor.subscribe(...) sigue disponible para JSON/autosave/UI
+// dom.setMode('view');  // presentación (confirma edición activa)
+// dom.destroy();        // desmonta y limpia listeners
+```
+
+- Registro custom: pásalo a `Editor` y, si difiere, a `DomEditor` (`registry`); los renderers HTML custom van en `renderers`.
+- La edición inline cubre `text` y `heading`; el resto de bloques se muestran pero no se editan en F2.
+- La API completa (reconciliación, eventos, atributos, CSS, límites) está en [docs/tecnica/dom.md](../tecnica/dom.md).
+- La demo `apps/demo` es el ejemplo de integración real; ver `apps/demo/src/main.ts`.
+
+### 7.2 Conectar el `Editor` con `useSyncExternalStore`
 
 ```tsx
-import { useCallback, useMemo, useSyncExternalStore } from 'react';
+import { useCallback, useSyncExternalStore } from 'react';
 import { Editor } from '@conexys/content-builder-core';
 
 export function useEditor(editor: Editor) {
@@ -400,7 +437,7 @@ export function EditorStatus({ editor }: { editor: Editor }) {
 - `snapshot.document` es inmutable: puedes renderizarlo o compararlo por referencia.
 - No mutéis el documento a mano; despacha comandos.
 
-### 7.2 API prevista en F3 (no disponible todavía)
+### 7.3 API prevista en F3 (no disponible todavía)
 
 > Sujeta a cambios; se documentará la API definitiva cuando exista el paquete.
 
@@ -429,7 +466,7 @@ Previsto:
 
 - Guarda `JSON.stringify(editor.document)`; recarga con `parseDocument`.
 - Versión actual del esquema: **1**. Cuando se publique la 2, `parseDocument` aplicará la migración automáticamente.
-- Conserva el `id` del documento y los IDs de nodos: la selección/scroll de F2+ los usará.
+- Conserva el `id` del documento y los IDs de nodos: la reconciliación y la selección de F2 ya los usan; el scroll/foco de F4 también lo hará.
 - `meta` es un buen sitio para `updatedAt`, `title`, `language` y datos de CMS en `meta.custom`.
 - No guardes HTML como fuente de verdad; si necesitas HTML, genéralo al vuelo con el export (o guárdalo como caché derivada).
 
@@ -437,7 +474,7 @@ Previsto:
 
 ## 9. Lista de seguridad para integradores
 
-- [ ] En navegador, pasa `sanitizeHtml: (html) => DOMPurify.sanitize(html, { USE_PROFILES: { html: true } })` al exportar (y en F3 usa el componente, que lo hará por defecto).
+- [ ] En navegador, pasa `sanitizeHtml: (html) => DOMPurify.sanitize(html, { USE_PROFILES: { html: true } })` al exportar y a `DomEditor` en modo edición (en F3 el componente lo hará por defecto).
 - [ ] En Node, inyecta un saneador con DOM (JSDOM/isomorphic-dompurify) si el contenido puede venir de usuarios.
 - [ ] No uses `allowRawHtml: true` con contenido no confiable.
 - [ ] No confíes en URLs antes de exportar: deja que `sanitizeUrl` filtre; si validas en servidor, aplica tu propia allowlist.
@@ -467,7 +504,7 @@ Previsto:
 
 **¿Por qué desaparece mi bloque HTML en el export?** Misma razón: sin `sanitizeHtml` ni `allowRawHtml`, el bloque `html` se omite con un comentario. Es deliberado.
 
-**¿Dónde están los estilos del editor?** El export usa `BASE_CSS`; los estilos del editor (selección, toolbars, etc.) llegarán con F2/F3.
+**¿Dónde están los estilos del editor?** El export usa `BASE_CSS`. El renderizador DOM de F2 exporta `EDITOR_CSS` (= `BASE_CSS` + reglas de edición: selección, hover, placeholders); la demo lo inyecta en un `<style>`. La hoja empaquetada para React llegará en F3.
 
 **¿Cómo añado un bloque al registro por defecto?** Mejor crea tu registro con `createBlockRegistry(...builtinBlocks, miBloque)` y pásalo a todas las APIs. `defaultBlockRegistry` es mutable, pero un registro propio evita efectos laterales entre tests y apps.
 

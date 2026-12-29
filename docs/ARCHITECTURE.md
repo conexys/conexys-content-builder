@@ -18,9 +18,12 @@ _Última actualización: 29-12-2026 (tras F1)_
 flowchart TD
   schema["packages/schema<br/>Zod · tipos · registro de bloques · migraciones"]
   core["packages/core<br/>factories · comandos · Editor · export HTML"]
+  dom["packages/dom (F2)<br/>DomEditor · reconciliación · edición inline"]
   react["packages/react (F3)<br/>&lt;ContentBuilder /&gt; · hooks · DOMPurify"]
-  demo["apps/demo (F2+)<br/>Vite · Playwright"]
-  schema --> core --> react --> demo
+  demo["apps/demo<br/>Vite (F2) · Playwright (F4/F8)"]
+  schema --> core
+  core --> dom --> demo
+  core --> react --> demo
   schema -. "tipos y validación" .-> react
 ```
 
@@ -28,10 +31,11 @@ flowchart TD
 | --- | --- | --- | --- |
 | `dev/packages/schema` | `@conexys/content-builder-schema` | privado | Modelo de documento, esquemas Zod, registro de bloques, migraciones |
 | `dev/packages/core` | `@conexys/content-builder-core` | privado | Factories, comandos, `Editor`, historial, export HTML |
+| `dev/packages/dom` | `@conexys/content-builder-dom` | privado | `DomEditor`: render DOM vanilla, reconciliación por ID, selección y edición inline |
 | `dev/packages/react` | `@conexys/content-builder` | público (F8) | Componente React, hooks, estilos, bloques custom React |
-| `dev/apps/demo` | — | privado | Playground Vite + e2e Playwright |
+| `dev/apps/demo` | — | privado | Demo Vite (F2) + e2e Playwright (F4/F8) |
 
-> **Nota F1/F8:** los paquetes privados exponen `exports` hacia `src/index.ts` para que typecheck, tests y bundlers funcionen sin build previo. En F8 se cambiará a `dist/` y el paquete público empaquetará `core` y `schema`. Ver [ADR-0001](ADR/0001-estructura-monorepo-y-stack.md).
+> **Nota F2/F8:** los paquetes privados exponen `exports` hacia `src/index.ts` para que typecheck, tests y bundlers funcionen sin build previo. En F8 se cambiará a `dist/` y el paquete público empaquetará `core` y `schema`. Ver [ADR-0001](ADR/0001-estructura-monorepo-y-stack.md).
 
 ## Flujo de datos
 
@@ -42,10 +46,13 @@ flowchart LR
   Editor -->|applyCommand puro| Next["Documento nuevo<br/>(inmutable)"]
   Next --> Hist["Historial<br/>snapshot anterior/siguiente"]
   Next --> Snap["getSnapshot()<br/>document · canUndo · canRedo · revision"]
-  Snap --> UI["Adaptador UI<br/>vanilla (F2) / React (F3)"]
-  Next --> Export["renderDocumentToHtml / Standalone"]
-  Export --> Sanit["Puerto sanitizeHtml<br/>(DOMPurify en React)"]
-  Sanit --> HTML["HTML exportado"]
+  Next --> Export["renderDocumentToHtml / Standalone<br/>(HTML canónico)"]
+  Snap --> Dom["DomEditor (F2)<br/>reconciliación por data-ccb-id<br/>+ edición inline"]
+  Snap --> ReactUI["Adaptador React (F3)"]
+  Export --> Dom
+  Export --> Sanit["Puerto sanitizeHtml<br/>(DOMPurify en demo/tests; React lo conecta en F3)"]
+  Dom --> Sanit
+  Sanit --> HTML["HTML renderizado / exportado"]
 ```
 
 1. El consumidor crea o carga un documento (`parseDocument` migra y valida).
@@ -53,6 +60,7 @@ flowchart LR
 3. Cada `dispatch(command)` ejecuta un comando puro: valida lo necesario, devuelve un documento nuevo o lanza `CommandError`.
 4. Los suscriptores reciben un evento con el snapshot nuevo; `getSnapshot()` mantiene la misma referencia entre cambios.
 5. Al exportar, se valida el documento y se recorren secciones/filas/columnas/bloques generando HTML con clases `ccb-*` y CSS propio.
+6. En F2, `DomEditor` usa ese mismo HTML canónico como vista: lo parsea en un contenedor desconectado y **reconcilia por `data-ccb-id`** con el DOM vivo (reutiliza, mueve, inserta y elimina). La edición inline confirma con `block/update` al salir del bloque.
 
 ## Modelo del documento
 
@@ -74,9 +82,20 @@ Detalle completo en [docs/tecnica/schema.md](tecnica/schema.md) y [ADR-0002](ADR
 ## Motor de edición
 
 - **Comandos puros** (`applyCommand(document, command, { registry })`) para todo el árbol; ver [docs/tecnica/core.md](tecnica/core.md) y [ADR-0003](ADR/0003-comandos-e-historial.md).
-- **`Editor`** aporta estado, historial (límite 100 por defecto), eventos y atajos (`insertBlock`, `createBlock`, `replaceDocument`). No incluye selección ni UI: se añadirá en F2–F4.
+- **`Editor`** aporta estado, historial (límite 100 por defecto), eventos y atajos (`insertBlock`, `createBlock`, `replaceDocument`). No incluye selección ni UI: la UI vive en los adaptadores.
 - **Historial por snapshots**: sencillo y fiable. Si el rendimiento en documentos grandes lo exige, se valorará parche inverso o parches estructurales.
 - **Comandos serializables** (objetos planos): base para plugins, teletipo/telemetría o colaboración futura.
+
+## Renderizador DOM (F2)
+
+`packages/dom` aporta `DomEditor`, un adaptador **sin React** pensado para navegador. Ver [docs/tecnica/dom.md](tecnica/dom.md) y [ADR-0005](ADR/0005-renderizador-dom.md).
+
+- La vista canónica es el HTML de `renderDocumentToHtml`; no hay un segundo renderizador de bloques ni un VDOM propio en F2.
+- La reconciliación es incremental por `data-ccb-id` (secciones → filas → columnas → bloques): reutiliza nodos vivos, los mueve entre contenedores y solo clona lo nuevo.
+- Modos `edit` y `view`; en `edit` se marca la raíz con `ccb-editor--edit`. La selección (`ccb-selected`) y la edición activa son estado del adaptador, no del `Editor`.
+- Edición inline de `text` y `heading` con `contenteditable`; commit en blur con `block/update`; pegado solo texto; **sanitizeHtml obligatorio en modo edición**.
+- `EDITOR_CSS` = `BASE_CSS` + reglas propias de edición (hover, selección, placeholders, bloqueo de enlaces/imágenes).
+- La demo `apps/demo` cablea `Editor` + `DomEditor` + DOMPurify y muestra el JSON en vivo.
 
 ## Export HTML y seguridad
 
@@ -97,14 +116,19 @@ Detalle completo en [docs/tecnica/schema.md](tecnica/schema.md) y [ADR-0002](ADR
 - Demo Vite + Playwright en `apps/demo`; CI en GitHub Actions con `pnpm check`; changesets; publish con provenance y **OK explícito de Braulio**.
 - Presupuesto de bundle pendiente de definir en F8; punto de partida: el paquete no debe arrastrar jQuery ni librerías de UI pesadas.
 
-## Límites conocidos de F1
+## Límites conocidos (tras F2)
 
-- No hay renderizador ni UI todavía (F2/F3).
-- No hay selección, drag & drop ni edición inline (F4).
+- No hay capa React todavía (F3).
+- La edición inline se limita a `text` y `heading`; el resto de bloques necesita panel de ajustes/toolbar (F4–F6).
+- No hay drag & drop, toolbar flotante, resizer ni preview por dispositivo (F4).
+- El commit de texto es en blur: no cambia tecla a tecla y cada edición confirmada es un paso de historial.
+- La selección es estado del adaptador DOM; no está en el snapshot del `Editor` ni se comparte entre adaptadores (se decidirá en F4).
 - El historial guarda snapshots completos; aceptable para tamaños de página normales, a revisar con medición.
-- `block/duplicate` exige `newId` en el comando (el editor aún no tiene atajo de duplicar).
+- `block/duplicate` exige `newId` en el comando (el `Editor` aún no tiene atajo de duplicar).
 - Los bloques incorporados son 7; la biblioteca completa llega en F5.
-- Las exportaciones de `schema` y `core` apuntan a `src/` mientras son privados; no consumir desde npm todavía.
+- Los bloques custom se renderizan si tienen renderer HTML, pero no se editan inline (F3/F5).
+- La reconciliación DOM regenera el HTML completo en memoria en cada cambio; medir en F4.
+- Los paquetes internos (`schema`, `core`, `dom`) exportan `src/` mientras son privados; no consumir desde npm todavía.
 
 ## Decisiones registradas
 
@@ -112,3 +136,4 @@ Detalle completo en [docs/tecnica/schema.md](tecnica/schema.md) y [ADR-0002](ADR
 - [ADR-0002 — Modelo del documento](ADR/0002-modelo-del-documento.md)
 - [ADR-0003 — Comandos e historial](ADR/0003-comandos-e-historial.md)
 - [ADR-0004 — Export HTML y sanitización](ADR/0004-export-html-y-sanitizacion.md)
+- [ADR-0005 — Renderizador DOM vanilla](ADR/0005-renderizador-dom.md)

@@ -53,8 +53,8 @@ Prioridades: **P0** imprescindible para v0.1/paridad básica; **P1** paridad rel
 
 | Funcionalidad | Referencia | Prio | Fase | Estado | Notas |
 | --- | --- | --- | --- | --- | --- |
-| Renderer DOM sin framework | JS vanilla + jQuery/ES6 | P0 | F2 | ⬜ | Adaptador DOM propio |
-| Modo edición y modo presentación | Editing / viewing | P0 | F2 | ⬜ | — |
+| Renderer DOM sin framework | JS vanilla + jQuery/ES6 | P0 | F2 | ✅ | `packages/dom` (`DomEditor`), HTML canónico + reconciliación por ID |
+| Modo edición y modo presentación | Editing / viewing | P0 | F2 | ✅ | `edit`/`view`; cambiar a `view` confirma edición activa |
 | `<ContentBuilder value onChange />` controlado | Clase JS + React examples | P0 | F3 | ⬜ | React 19+ |
 | Hooks `useContentBuilder`, `useEditorState` | — | P0 | F3 | ⬜ | `getSnapshot`/`subscribe` ya listos |
 | Bloques custom con componentes React | Plugins | P1 | F3/F5 | ⬜ | Registro de bloques ya extensible |
@@ -69,9 +69,11 @@ Prioridades: **P0** imprescindible para v0.1/paridad básica; **P1** paridad rel
 | Drag & drop de bloques | Drag & drop | P0 | F4 | ⬜ | `dnd-kit` |
 | Reordenar secciones / filas / columnas / bloques | Sí | P0 | F4 | ⬜ | Comandos de movimiento ya listos |
 | Mover bloques entre columnas | Sí | P0 | F4 | ⬜ | `block/move` ya soporta destino |
-| Selección con borde | Sí | P0 | F4 | ⬜ | — |
+| Selección con borde | Sí | P0 | F2/F4 | 🟡 | Básica por clic en F2; toolbar y acciones en F4 |
 | Toolbar flotante contextual | Toolbar principal/elemento/icono | P0 | F4 | ⬜ | Dos filas configurables |
-| Edición inline de texto | `contenteditable` | P0 | F2/F4 | ⬜ | — |
+| Edición inline de texto | `contenteditable` | P0 | F2/F4 | 🟡 | Texto y títulos editables (commit en blur); toolbar rica F6 |
+| Placeholders de bloques vacíos | Sí | P1 | F2 | ✅ | `data-placeholder` + `ccb-editable--empty` |
+| Reconciliación incremental por `data-ccb-id` | — | P0 | F2 | ✅ | Reutiliza/mueve nodos; no pisa el bloque en edición |
 | Toolbar de texto rico | Negrita, enlace, color, alineación, listas… | P0 | F6 | ⬜ | — |
 | Controles tipográficos avanzados (tamaño, interlineado, letter-spacing) | Sí | P1 | F6 | ⬜ | — |
 | Resizer de columnas | Sí | P0 | F4 | 🟡 | Comando `column/update` listo; UI pendiente |
@@ -90,8 +92,8 @@ Prioridades: **P0** imprescindible para v0.1/paridad básica; **P1** paridad rel
 
 | Bloque | Referencia | Prio | Fase | Estado | Notas |
 | --- | --- | --- | --- | --- | --- |
-| Texto | Sí | P0 | F1 | 🟡 | Motor + export HTML ✅; UI de edición F2/F4 |
-| Título (h1–h6) | Sí | P0 | F1 | 🟡 | Motor + export HTML ✅ |
+| Texto | Sí | P0 | F1/F2 | 🟡 | Motor + export + edición inline ✅; toolbar rica F6 |
+| Título (h1–h6) | Sí | P0 | F1/F2 | 🟡 | Motor + export + edición inline ✅; toolbar/panel F4/F6 |
 | Imagen | Sí | P0 | F1 | 🟡 | Motor + export HTML ✅ (alt, pie, enlace, alineación) |
 | Botón | Sí | P0 | F1 | 🟡 | Motor + export HTML ✅ (variantes, enlace, newTab) |
 | Separador | Sí | P0 | F1 | ✅ | Motor + export HTML |
@@ -145,12 +147,12 @@ Prioridades: **P0** imprescindible para v0.1/paridad básica; **P1** paridad rel
 
 | Funcionalidad | Referencia | Prio | Fase | Estado | Notas |
 | --- | --- | --- | --- | --- | --- |
-| Tests unitarios del motor | — | P0 | F1 | ✅ | 90 tests; cobertura > 96 % |
-| Lint + typecheck estrictos | — | P0 | F1 | ✅ | `pnpm check` |
-| Build ESM + `.d.ts` (paquetes internos) | — | P0 | F1 | ✅ | `schema` + `core` |
+| Tests unitarios | — | P0 | F1/F2 | ✅ | 130 tests (21 schema + 69 core + 40 dom); cobertura > 96 % en schema/core y 96,2 % líneas en dom |
+| Lint + typecheck estrictos | — | P0 | F1/F2 | ✅ | `pnpm check` |
+| Build ESM + `.d.ts` (paquetes internos) | — | P0 | F1/F2 | ✅ | `schema` + `core` + `dom`; build de la demo Vite |
 | Build del paquete público único | Paquete npm | P0 | F8 | ⬜ | Pendiente empaquetar core/schema |
 | README + docs de usuario | Docs | P0 | F1/F8 | 🟡 | Docs internas y guías ✅; README público final F8 |
-| Demo Vite | Demo pública | P0 | F2+ | ⬜ | — |
+| Demo Vite | Demo pública | P0 | F2+ | ✅ | `apps/demo` sin React: JSON en vivo, undo/redo, añadir bloques, modo presentación |
 | e2e Playwright | — | P0 | F4/F8 | ⬜ | — |
 | Changesets + semver | — | P0 | F8 | ⬜ | — |
 | CI + publish con provenance | — | P0 | F8 | ⬜ | — |
@@ -160,6 +162,7 @@ Prioridades: **P0** imprescindible para v0.1/paridad básica; **P1** paridad rel
 
 ## Resumen
 
-- **F1 (motor + export):** cubre la base P0 de documento, comandos, historial, validación y export seguro. Los bloques base existen a nivel de datos/HTML; su UI y edición inline llegan con F2/F4.
-- **Pendiente crítico para v0.1:** F2 (render), F3 (`<ContentBuilder />`), F4 (drag & drop + selección + texto), F5 (biblioteca).
-- **Paridad visual con la demo:** se evaluará en F4 con `apps/demo` y se irá marcando aquí; no se copian estilos de la referencia.
+- **F1 (motor + export):** base P0 de documento, comandos, historial, validación y export seguro. Los bloques base existen a nivel de datos/HTML.
+- **F2 (render DOM):** `DomEditor` con modos edición/presentación, selección básica, edición inline de texto/títulos, placeholders, reconciliación incremental y demo Vite. Los bloques base ya se ven y editan (texto/título) en el navegador.
+- **Pendiente crítico para v0.1:** F3 (`<ContentBuilder />` y hooks), F4 (drag & drop + toolbar + resizer + preview) y F5 (biblioteca completa).
+- **Paridad visual con la demo:** la base visual ya se puede comparar en `apps/demo`; la paridad de UX se evaluará en F4 y se irá marcando aquí sin copiar estilos de la referencia.
