@@ -52,7 +52,7 @@ cd /home/brauliorg/conexys-content-builder/dev
 pnpm e2e
 ```
 
-**Esperado:** **8 tests** en verde (Chromium). El nuevo (F7-B) ejecuta la acción de plugin, aplica la plantilla «Página de contacto», deshace, guarda un snippet y lo inserta. Si falta el navegador: `pnpm exec playwright install chromium`.
+**Esperado:** **9 tests** en verde (Chromium; el 9.º es F7-C, ver [09-f7c-demo.md](09-f7c-demo.md)). El de F7-B ejecuta la acción de plugin, aplica la plantilla «Página de contacto», deshace, guarda un snippet y lo inserta. Si falta el navegador: `pnpm exec playwright install chromium`.
 
 ## 4. Comprobación completa
 
@@ -61,4 +61,4 @@ pnpm check
 pnpm test:coverage
 ```
 
-**Esperado (29-12-2026):** `typecheck`/`lint` Ok, **271 tests** (25 schema + 86 core + 46 dom + 114 react), build de los 4 paquetes y la demo, salida `0`. Cobertura: schema 98,58 % líneas · core 98,32 % · dom 96,93 % · react 92,86 % / 80,22 % ramas.
+**Esperado (29-12-2026):** `typecheck`/`lint` Ok, **289 tests** (26 schema + 88 core + 48 dom + 127 react), build de los 4 paquetes y la demo, salida `0`. Cobertura: schema 98,6 % líneas · core 98,34 % · dom 94,88 % · react 92,89 % / 80,89 % ramas.

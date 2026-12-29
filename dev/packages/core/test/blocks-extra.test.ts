@@ -315,3 +315,37 @@ describe('bloques F6: estilos de texto enriquecido', () => {
     expect(html).not.toContain('style=');
   });
 });
+
+
+describe('bloques F7-C: embed e icono SVG', () => {
+  it('renderiza embed con iframe, título, proporción y omite URLs inseguras', () => {
+    const html = renderWith(
+      createBlock('embed', {
+        id: 'e1',
+        props: { src: 'https://example.com/embed?id=1', title: 'Demo', aspectRatio: '4:3' },
+      }),
+    );
+    expect(html).toContain('ccb-block--embed');
+    expect(html).toContain('aspect-ratio:4 / 3');
+    expect(html).toContain('<iframe src="https://example.com/embed?id=1" title="Demo"');
+    expect(html).toContain('allowfullscreen');
+    const unsafe = renderWith(createBlock('embed', { id: 'e2', props: { src: 'javascript:alert(1)' } }));
+    expect(unsafe).not.toContain('iframe');
+    const empty = renderWith(createBlock('embed', { id: 'e3', props: { src: '' } }));
+    expect(empty).not.toContain('ccb-block--embed');
+  });
+
+  it('renderiza icono SVG subido y cae al icono integrado si la URL es insegura', () => {
+    const custom = renderWith(
+      createBlock('icon', { id: 'i1', props: { name: 'star', size: 32, src: '/icono.svg' } }),
+    );
+    expect(custom).toContain('ccb-icon--custom');
+    expect(custom).toContain('src="/icono.svg"');
+    expect(custom).toContain('width="32"');
+    const unsafe = renderWith(
+      createBlock('icon', { id: 'i2', props: { name: 'star', size: 32, src: 'javascript:alert(1)' } }),
+    );
+    expect(unsafe).not.toContain('ccb-icon--custom');
+    expect(unsafe).toContain('<svg class="ccb-icon"');
+  });
+});

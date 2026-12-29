@@ -213,6 +213,83 @@ export function equalColumnSpans(count: number): number[] {
   return Array.from({ length: count }, (_, index) => base + (index < remainder ? 1 : 0));
 }
 
+/**
+ * Navegación con flechas entre nodos hermanos (Arriba/Abajo) y padre/hijo
+ * (Izquierda/Derecha). Devuelve `null` si no hay movimiento posible.
+ */
+export function keyboardSelection(
+  document: Document,
+  selection: DomSelection | null,
+  key: string,
+): DomSelection | null {
+  if (!selection) {
+    const first = document.sections[0];
+    const last = document.sections[document.sections.length - 1];
+    if (!first || !last) return null;
+    if (key === 'ArrowDown' || key === 'ArrowRight') {
+      return { id: first.id, kind: 'section' };
+    }
+    if (key === 'ArrowUp' || key === 'ArrowLeft') {
+      return { id: last.id, kind: 'section' };
+    }
+    return null;
+  }
+  const info = getSelectionInfo(document, selection);
+  if (!info) return null;
+
+  if (key === 'ArrowDown' || key === 'ArrowUp') {
+    const nextIndex = info.index + (key === 'ArrowDown' ? 1 : -1);
+    if (nextIndex < 0 || nextIndex >= info.count) return null;
+    if (selection.kind === 'section') {
+      const next = document.sections[nextIndex];
+      return next ? { id: next.id, kind: 'section' } : null;
+    }
+    if (selection.kind === 'row' && info.sectionId) {
+      const section = document.sections.find((item) => item.id === info.sectionId);
+      const next = section?.rows[nextIndex];
+      return next ? { id: next.id, kind: 'row' } : null;
+    }
+    if (selection.kind === 'column' && info.rowId) {
+      const loc = findRow(document, info.rowId);
+      const next = loc?.row.columns[nextIndex];
+      return next ? { id: next.id, kind: 'column' } : null;
+    }
+    if (selection.kind === 'block' && info.columnId) {
+      const loc = findColumn(document, info.columnId);
+      const next = loc?.column.blocks[nextIndex];
+      return next ? { id: next.id, kind: 'block', blockType: next.type } : null;
+    }
+    return null;
+  }
+
+  if (key === 'ArrowLeft') {
+    if (selection.kind === 'block' && info.columnId) return { id: info.columnId, kind: 'column' };
+    if (selection.kind === 'column' && info.rowId) return { id: info.rowId, kind: 'row' };
+    if (selection.kind === 'row' && info.sectionId) return { id: info.sectionId, kind: 'section' };
+    return null;
+  }
+
+  if (key === 'ArrowRight') {
+    if (selection.kind === 'section') {
+      const section = document.sections.find((item) => item.id === selection.id);
+      const row = section?.rows[0];
+      return row ? { id: row.id, kind: 'row' } : null;
+    }
+    if (selection.kind === 'row') {
+      const loc = findRow(document, selection.id);
+      const column = loc?.row.columns[0];
+      return column ? { id: column.id, kind: 'column' } : null;
+    }
+    if (selection.kind === 'column') {
+      const loc = findColumn(document, selection.id);
+      const block = loc?.column.blocks[0];
+      return block ? { id: block.id, kind: 'block', blockType: block.type } : null;
+    }
+    return null;
+  }
+  return null;
+}
+
 export interface RectLike {
   top: number;
   left: number;

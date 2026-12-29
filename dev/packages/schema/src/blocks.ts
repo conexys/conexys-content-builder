@@ -214,8 +214,17 @@ export const iconPropsSchema = z.strictObject({
   size: z.number().int().min(16).max(128),
   color: cssColorSchema.optional(),
   align: alignSchema.optional(),
+  /** URL opcional de un SVG/imagen subido; si existe sustituye al icono integrado. */
+  src: z.string().max(2048).optional(),
 });
 export type IconProps = z.infer<typeof iconPropsSchema>;
+
+export const embedPropsSchema = z.strictObject({
+  src: z.string().max(2048),
+  title: z.string().max(200).optional(),
+  aspectRatio: z.enum(['16:9', '4:3', '1:1', '21:9']).optional(),
+});
+export type EmbedProps = z.infer<typeof embedPropsSchema>;
 
 export const formFieldSchema = z.strictObject({
   label: z.string().max(120),
@@ -351,6 +360,15 @@ export const audioBlock = defineBlock({
   defaultProps: { src: '', title: '', caption: '' },
 });
 
+export const embedBlock = defineBlock({
+  type: 'embed',
+  label: 'Embed',
+  category: 'advanced',
+  description: 'Contenido externo incrustado mediante iframe',
+  propsSchema: embedPropsSchema,
+  defaultProps: { src: '', title: '', aspectRatio: '16:9' },
+});
+
 export const iconBlock = defineBlock({
   type: 'icon',
   label: 'Icono',
@@ -467,6 +485,7 @@ export const builtinBlocks: readonly BlockDefinition<unknown>[] = [
   spacerBlock,
   videoBlock,
   audioBlock,
+  embedBlock,
   iconBlock,
   cardsBlock,
   statsBlock,

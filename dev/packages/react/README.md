@@ -1,4 +1,4 @@
-# packages/react — `@conexys/content-builder` (F3–F7-B)
+# packages/react — `@conexys/content-builder` (F3–F7-C)
 
 Capa React del editor: componente controlado, hooks, bloques custom React y UX de edición (toolbar, biblioteca, ajustes, resizer, preview, atajos, drag & drop). Paquete **privado** hasta F8 (npm).
 
@@ -30,6 +30,7 @@ import { ContentBuilder } from '@conexys/content-builder';
 - F6: `uploadAdapter`/`mediaLibrary` (interfaces `UploadAdapter`, `MediaLibrary`, `AssetItem`), toolbar de texto rico (`RichTextToolbar`), pickers de color/icono, `Modal` reutilizable, formularios declarativos y saneado DOMPurify con tests XSS.
 - F7-A: `locale`/`messages` (i18n es/en), `dir` RTL, `autosaveAdapter`/`onAutosaveStatus`, `Modal` con focus trap y `shortcuts` configurables.
 - F7-B: plantillas (`BUILTIN_TEMPLATES`, `templateAdapter`), snippets (`snippetAdapter`, `loadSnippets`), modal `Plantillas` y API de plugins (`definePlugin`, `PluginRegistry`, `registerBlock`/`registerAction`/`registerPlugin`/`resetPlugins`, `plugins`).
+- F7-C: `KeyboardSensor`/navegación por teclado, `aria-live`, búsqueda/reemplazo (`findDocumentText`/`replaceDocumentText`), bloque `embed`, `icon.src`, pegado HTML limpio (en `dom`) y auditoría axe en e2e.
 
 ## Peer dependencies
 
@@ -45,11 +46,11 @@ pnpm --filter @conexys/content-builder test:coverage
 pnpm --filter @conexys/content-builder build
 ```
 
-E2E (desde `dev/`): `pnpm e2e` (Playwright/Chromium, 8 tests).
+E2E (desde `dev/`): `pnpm e2e` (Playwright/Chromium, 9 tests, incluida auditoría axe).
 
 ## Documentación
 
 - [docs/tecnica/react.md](../../../docs/tecnica/react.md) — API, valor controlado, UX F4/F5/F6, assets, texto rico, portales custom y límites.
 - [docs/ADR/0006-capa-react.md](../../../docs/ADR/0006-capa-react.md), [ADR-0007](../../../docs/ADR/0007-ux-edicion-f4.md), [ADR-0008](../../../docs/ADR/0008-biblioteca-bloques-f5.md) y [ADR-0009](../../../docs/ADR/0009-recursos-texto-rico-f6.md).
 - [docs/usuario/integracion.md](../../../docs/usuario/integracion.md) — guía de uso.
-- [docs/pruebas/08-f7b-demo.md](../../../docs/pruebas/08-f7b-demo.md) — prueba manual y e2e (F7-A en [07-f7a-demo.md](../../../docs/pruebas/07-f7a-demo.md); F4 en [03-f4-demo.md](../../../docs/pruebas/03-f4-demo.md)).
+- [docs/pruebas/09-f7c-demo.md](../../../docs/pruebas/09-f7c-demo.md) — prueba manual y e2e (F7-B en [08-f7b-demo.md](../../../docs/pruebas/08-f7b-demo.md); F4 en [03-f4-demo.md](../../../docs/pruebas/03-f4-demo.md)).

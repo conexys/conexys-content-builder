@@ -251,17 +251,20 @@ Regla: una casilla se marca solo cuando hay **evidencia** (test, comando verde o
 - [x] `pnpm check`, `pnpm test:coverage` y `pnpm e2e` (8 tests) en verde; cobertura react 88,45 % / 80,22 % ramas
 - [x] Documentación: ADR-0012, `pruebas/08-f7b-demo.md`, README/ROADMAP/PARITY/ARCHITECTURE/técnica/guías
 
-### F7-C — Accesibilidad completa y extras ⬜
+### F7-C — Accesibilidad completa y extras ✅ (grid anidado diferido y documentado)
 
-- [ ] Drag & drop por teclado (`KeyboardSensor`), navegación/selección con teclado y foco visible
-- [ ] ARIA completa, anuncios de cambios y contraste; auditoría con axe sin errores críticos
-- [ ] Pegado de HTML limpio (limpieza de markup)
-- [ ] Picker de SVG subido; bloque `embed`
-- [ ] Grid/columnas anidadas controladas
-- [ ] Búsqueda y reemplazo (si se decide)
-- [ ] Modo lectura documentado (ya existe `editable={false}` desde F2)
-- [ ] Documentar referencias de teclado y accesibilidad
-- [ ] Tests y documentación (ADR-0013)
+- [x] Drag & drop por teclado (`KeyboardSensor` + `keyboardCoordinateGetter`), navegación con flechas (`keyboardSelection`) y foco visible
+- [x] ARIA básica/completa: viewport `tabIndex`/`aria-label`, `aria-live` de selección, roles y `aria-*` en controles
+- [x] Auditoría axe (`axe-core` en demo, e2e `wcag2a/aa`, 0 serious/critical) y correcciones de contraste/foco
+- [x] Pegado de HTML limpio: `text/html` saneado con DOMPurify/`sanitizeHtml`, títulos solo texto; tests XSS
+- [x] Icono SVG subido (`icon.src` + `AssetField` accept SVG); bloque `embed` (20.º bloque incorporado)
+- [x] Grid/columnas anidadas: decisión documentada de modelo plano (sin anidar; rejillas con secciones/filas/columnas/cards); diferido a F8+
+- [x] Búsqueda y reemplazo (`findDocumentText`/`replaceDocumentText`, modal `Buscar`, un paso de undo)
+- [x] Modo lectura documentado (`editable={false}` desde F2)
+- [x] `docs/tecnica/accesibilidad.md` y referencias de teclado/accesibilidad
+- [x] Tests: schema 26, core 88, dom 48, react 127; total **289**; e2e 9.º (axe + teclado + búsqueda)
+- [x] `pnpm check`, `pnpm test:coverage` y `pnpm e2e` (9 tests) en verde; cobertura react 88,69 % / 80,89 % ramas
+- [x] Documentación: ADR-0013, `pruebas/09-f7c-demo.md`, README/ROADMAP/PARITY/ARCHITECTURE/técnica/guías
 
 ## F8 — Paquete npm ⬜
 

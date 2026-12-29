@@ -2,7 +2,7 @@
 
 Editor de contenido HTML con drag & drop (**Documento → Sección → Fila → Columna → Bloque**), escrito desde cero en TypeScript y React, sin jQuery.
 
-> **Estado (29-12-2026):** F0 (investigación), F1 (motor `schema` + `core` + export HTML), F2 (renderizador DOM vanilla), F3 (capa React), F4 (UX de edición), F5 (biblioteca de 19 bloques), F6 (recursos, texto rico, pickers, modal, formularios declarativos), F6.1 (nueva sección), F7-A (i18n es/en, RTL, autosave adapter, foco en modales y atajos) y **F7-B (plantillas de página y propias, snippets, API de plugins)** completadas. F7-C (accesibilidad completa y extras) es el siguiente paso. El paquete aún **no está en npm**; se usa desde el monorepo.
+> **Estado (29-12-2026):** F0 (investigación), F1 (motor `schema` + `core` + export HTML), F2 (renderizador DOM vanilla), F3 (capa React), F4 (UX de edición), F5 (biblioteca de 19 bloques), F6 (recursos, texto rico, pickers, modal, formularios declarativos), F6.1 (nueva sección), F7-A (i18n, RTL, autosave, foco y atajos), F7-B (plantillas, snippets, plugins) y **F7-C (accesibilidad completa con teclado/ARIA/axe, pegado HTML limpio, SVG, embed y búsqueda/reemplazo)** completadas. F8 (paquete npm y CI) es el siguiente paso. El paquete aún **no está en npm**; se usa desde el monorepo.
 >
 > Este repositorio es una **reimplementación clean-room** inspirada funcionalmente en un editor comercial de terceros (referencia solo en memoria interna). No se copia código, CSS, iconos ni assets.
 
@@ -15,9 +15,9 @@ Editor de contenido HTML con drag & drop (**Documento → Sección → Fila → 
 │   │   ├── schema/            # Tipos + Zod + migraciones + registro de bloques
 │   │   ├── core/              # Motor puro: comandos, edición, historial, export HTML
 │   │   ├── dom/               # Renderizador DOM vanilla + edición inline (F2)
-│   │   └── react/             # @conexys/content-builder: <ContentBuilder />, hooks, i18n, RTL, autosave, plantillas y plugins (F3–F7-B)
+│   │   └── react/             # @conexys/content-builder: <ContentBuilder />, hooks, i18n, RTL, autosave, plantillas, plugins, búsqueda y accesibilidad (F3–F7-C)
 │   ├── apps/
-│   │   └── demo/              # Demo Vite + React F7-B (plantillas, snippets, plugin de ejemplo + e2e Playwright)
+│   │   └── demo/              # Demo Vite + React F7-C (accesibilidad, búsqueda, axe + e2e Playwright)
 │   └── scripts/               # Generador de ejemplos
 ├── docs/                      # Documentación viva (técnica, usuario, ADRs, pruebas)
 └── LICENSE                    # MIT
@@ -30,7 +30,7 @@ Editor de contenido HTML con drag & drop (**Documento → Sección → Fila → 
 - [Arquitectura](docs/ARCHITECTURE.md) · [ADRs](docs/ADR/)
 - [Modelo y bloques](docs/tecnica/schema.md) · [Motor](docs/tecnica/core.md) · [Renderizador DOM](docs/tecnica/dom.md) · [Capa React](docs/tecnica/react.md)
 - [Guía de usuario](docs/usuario/guia-usuario.md) · [Guía de integración](docs/usuario/integracion.md)
-- [Pruebas base](docs/pruebas/00-pruebas-locales.md) · [Demo F2](docs/pruebas/01-f2-demo.md) · [Demo F3](docs/pruebas/02-f3-demo.md) · [Demo F4](docs/pruebas/03-f4-demo.md) · [Demo F5](docs/pruebas/04-f5-demo.md) · [Demo F6](docs/pruebas/05-f6-demo.md) · [Nueva sección](docs/pruebas/06-nueva-seccion.md) · [Demo F7-A](docs/pruebas/07-f7a-demo.md) · [Demo F7-B](docs/pruebas/08-f7b-demo.md)
+- [Pruebas base](docs/pruebas/00-pruebas-locales.md) · [Demo F2](docs/pruebas/01-f2-demo.md) · [Demo F3](docs/pruebas/02-f3-demo.md) · [Demo F4](docs/pruebas/03-f4-demo.md) · [Demo F5](docs/pruebas/04-f5-demo.md) · [Demo F6](docs/pruebas/05-f6-demo.md) · [Nueva sección](docs/pruebas/06-nueva-seccion.md) · [Demo F7-A](docs/pruebas/07-f7a-demo.md) · [Demo F7-B](docs/pruebas/08-f7b-demo.md) · [Demo F7-C](docs/pruebas/09-f7c-demo.md)
 - [Ejemplo exportado](docs/ejemplos/export-ejemplo.html) · [JSON de ejemplo](docs/ejemplos/documento-ejemplo.json)
 
 ## Requisitos

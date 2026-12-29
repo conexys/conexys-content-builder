@@ -905,12 +905,57 @@ function fieldsFor(block: Block, ctx: FieldContext): ReactNode {
         </>
       );
 
+    case 'embed':
+      return (
+        <>
+          <AssetField
+            label={t('settings.embedUrl')}
+            kind="video"
+            value={asText(props['src'])}
+            placeholder={t('settings.embedPlaceholder')}
+            uploadAdapter={uploadAdapter}
+            mediaLibrary={mediaLibrary}
+            onChange={(value) => onChange({ src: value })}
+          />
+          <label>
+            {t('settings.embedTitle')}
+            <input
+              type="text"
+              value={asText(props['title'])}
+              onChange={(event) => onChange({ title: event.target.value })}
+            />
+          </label>
+          <label>
+            {t('settings.aspectRatio')}
+            <select
+              value={asText(props['aspectRatio']) || '16:9'}
+              onChange={(event) => onChange({ aspectRatio: event.target.value })}
+            >
+              <option value="16:9">16:9</option>
+              <option value="4:3">4:3</option>
+              <option value="1:1">1:1</option>
+              <option value="21:9">21:9</option>
+            </select>
+          </label>
+        </>
+      );
+
     case 'icon':
       return (
         <>
           <IconPicker
             value={asText(props['name']) || 'star'}
             onChange={(value) => onChange({ name: value })}
+          />
+          <AssetField
+            label={t('settings.iconSvg')}
+            kind="image"
+            accept=".svg,image/svg+xml"
+            value={asText(props['src'])}
+            placeholder={t('settings.iconSvgPlaceholder')}
+            uploadAdapter={uploadAdapter}
+            mediaLibrary={mediaLibrary}
+            onChange={(value) => onChange({ src: value })}
           />
           <label>
             {t('settings.sizePx')}

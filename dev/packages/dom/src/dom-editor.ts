@@ -164,6 +164,53 @@ function insertTextAtSelection(editable: HTMLElement, text: string): boolean {
   return true;
 }
 
+function insertHtmlAtSelection(editable: HTMLElement, html: string): boolean {
+  const document = editable.ownerDocument;
+  const selection = document.getSelection();
+  if (!selection) return false;
+
+  let range: Range;
+  if (selection.rangeCount > 0) {
+    const current = selection.getRangeAt(0);
+    if (editable.contains(current.commonAncestorContainer)) {
+      range = current;
+    } else {
+      range = document.createRange();
+      range.selectNodeContents(editable);
+      range.collapse(false);
+    }
+  } else {
+    range = document.createRange();
+    range.selectNodeContents(editable);
+    range.collapse(false);
+  }
+
+  const template = document.createElement('template');
+  template.innerHTML = html;
+  const fragment = template.content.cloneNode(true);
+  const last = fragment.lastChild;
+  range.deleteContents();
+  range.insertNode(fragment);
+  if (last) {
+    const after = document.createRange();
+    after.setStartAfter(last);
+    after.collapse(true);
+    selection.removeAllRanges();
+    selection.addRange(after);
+  } else {
+    range.collapse(true);
+    selection.removeAllRanges();
+    selection.addRange(range);
+  }
+  return true;
+}
+
+function textFromHtml(html: string): string {
+  const element = document.createElement('div');
+  element.innerHTML = html;
+  return element.textContent ?? '';
+}
+
 function selectionEquals(a: DomSelection | null, b: DomSelection | null): boolean {
   if (a === b) return true;
   if (!a || !b) return false;
@@ -791,12 +838,28 @@ export class DomEditor {
     if (!editable) return;
     const pasteEvent = event as ClipboardEvent;
     event.preventDefault();
-    const text = pasteEvent.clipboardData?.getData('text/plain') ?? '';
-    if (!text) return;
-    if (insertTextAtSelection(editable, text)) {
-      this.#editableDirty = true;
-      editable.classList.toggle('ccb-editable--empty', isEditableEmpty(editable));
+    const html = pasteEvent.clipboardData?.getData('text/html') ?? '';
+    const plain = pasteEvent.clipboardData?.getData('text/plain') ?? '';
+    const isHeading = editable.getAttribute('data-ccb-editable') === 'heading';
+    let inserted = false;
+
+    if (isHeading) {
+      const text = plain || textFromHtml(html);
+      if (text) inserted = insertTextAtSelection(editable, text);
+    } else if (html.trim()) {
+      const clean = this.#sanitizeHtml ? this.#sanitizeHtml(html) : '';
+      if (clean && insertHtmlAtSelection(editable, clean)) {
+        inserted = true;
+      } else if (plain) {
+        inserted = insertTextAtSelection(editable, plain);
+      }
+    } else if (plain) {
+      inserted = insertTextAtSelection(editable, plain);
     }
+
+    if (!inserted) return;
+    this.#editableDirty = true;
+    editable.classList.toggle('ccb-editable--empty', isEditableEmpty(editable));
   };
 
   #onKeyDown = (event: Event): void => {

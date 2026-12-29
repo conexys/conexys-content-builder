@@ -2,7 +2,7 @@
 
 _Última actualización: 29-12-2026_
 
-> **Estado actual (F7-B, 29-12-2026).** La demo React local ya incluye **plantillas de página y propias**, **snippets reutilizables**, **API de plugins** (bloques/acciones) además de todo F4–F7-A (i18n, RTL, autosave, texto rico, recursos, 19 bloques, nueva sección). Accesibilidad completa/extras (F7-C) siguen pendientes. El paquete todavía **no está en npm** (se usa desde el monorepo); la publicación llega en F8. Esta guía se actualiza en cada fase.
+> **Estado actual (F7-C, 29-12-2026).** La demo React local ya incluye accesibilidad completa (navegación y DnD por teclado, ARIA, axe), pegado de HTML limpio, icono SVG subido, bloque embed, búsqueda/reemplazo y modo lectura, además de todo F4–F7-B (i18n, RTL, autosave, texto rico, recursos, 20 bloques, nueva sección, plantillas, snippets y plugins). El paquete todavía **no está en npm** (se usa desde el monorepo); la publicación llega en F8. Esta guía se actualiza en cada fase.
 
 ## 1. ¿Qué es?
 
@@ -26,15 +26,15 @@ Está inspirado funcionalmente en un editor comercial de referencia (identidad s
 | F2 | Render DOM, selección, edición inline de texto/títulos, demo Vite | ✅ Demo local |
 | F3 | Componente React `<ContentBuilder />`, hooks, bloques custom React | ✅ Disponible en el monorepo |
 | F4 | Toolbar, biblioteca, ajustes, drag & drop, resizer, preview, atajos, e2e | ✅ Disponible en la demo |
-| F5 | Biblioteca de 19 bloques, búsqueda, categorías y favoritos | ✅ Disponible en la demo |
+| F5 | Biblioteca de 19 bloques (20 con embed F7-C), búsqueda, categorías y favoritos | ✅ Disponible en la demo |
 | F6 | Texto rico, gestor de recursos, pickers, modal y formularios declarativos | ✅ Disponible en la demo |
 | F6.1 | Crear secciones nuevas eligiendo 1–12 columnas | ✅ Disponible en la demo |
 | F7-A | i18n es/en, RTL, autosave adapter, foco en modales y atajos configurables | ✅ Disponible en la demo |
 | F7-B | Plantillas de página/propias, snippets y API de plugins | ✅ Disponible en la demo |
-| F7-C | Accesibilidad completa (teclado/axe) y extras de contenido | ⬜ |
+| F7-C | Accesibilidad completa (teclado/axe), pegado limpio, SVG, embed y búsqueda | ✅ Disponible en la demo |
 | F8 | Publicación en npm + demo pública | ⬜ |
 
-**Hoy (F7-B)** puedes probar la demo local: `cd dev && pnpm demo` y abrir la URL que muestra Vite (por defecto `http://localhost:5173`). Ahí se aplican/guardan **plantillas**, se guardan e insertan **snippets**, se ejecuta una **acción de plugin** (★ «Insertar aviso plugin») y sigue todo F4–F7-A (idioma, RTL, autosave, texto rico, recursos, bloques y secciones). Instrucciones paso a paso en [docs/pruebas/08-f7b-demo.md](../pruebas/08-f7b-demo.md) (F7-A en [07-f7a-demo.md](../pruebas/07-f7a-demo.md)).
+**Hoy (F7-C)** puedes probar la demo local: `cd dev && pnpm demo` y abrir la URL que muestra Vite (por defecto `http://localhost:5173`). Ahí se navega con **flechas** y se mueve con **DnD por teclado**, se usa **Buscar y reemplazar**, se pega **HTML limpio**, se inserta el bloque **Embed**, se sube **SVG** en iconos y se ejecuta la auditoría **axe**; sigue todo F4–F7-B (plantillas, snippets, plugins, idioma, RTL, autosave, texto rico, recursos, bloques y secciones). Instrucciones paso a paso en [docs/pruebas/09-f7c-demo.md](../pruebas/09-f7c-demo.md) (F7-B en [08-f7b-demo.md](../pruebas/08-f7b-demo.md)).
 
 El componente `<ContentBuilder />` ya existe dentro del monorepo (`packages/react`), pero el paquete **no está en npm todavía**; para uso desde código, consulta [la guía de integración](integracion.md).
 
@@ -142,9 +142,9 @@ Pendientes para F7 o bloques custom: texto con imagen, galería/slider, grid ani
 13. **Idioma, RTL y autosave** (demo F7-A): el selector **Idioma** cambia toda la UI y los placeholders entre español e inglés; el checkbox **RTL** activa `dir="rtl"` en el documento y el export; el estado **autosave** muestra `pending/saving/saved/error` con el adaptador de ejemplo (debounce ~300 ms; guarda en `localStorage`).
 14. **Atajos** (fuera de inputs): Ctrl/Cmd+Z, Ctrl/Cmd+Shift+Z o Ctrl/Cmd+Y, Ctrl/Cmd+D (duplicar bloque), Supr/Backspace (eliminar), `Escape` (cerrar biblioteca/ajustes o deseleccionar). Son configurables por integración con `shortcuts`.
 15. **Deshacer / Rehacer**, **Exportar HTML** (descarga un standalone saneado con el registry de la demo), **Modo edición** (presentación aunque el nombre sea casilla de edición) y panel JSON en vivo.
-16. En la segunda sección está el bloque custom React «Aviso React»: su botón cambia el tono con `updateProps` y el JSON lo refleja.
+17. En la segunda sección está el bloque custom React «Aviso React»: su botón cambia el tono con `updateProps` y el JSON lo refleja.
 
-Límites actuales (F7-B): solo se editan inline texto y títulos; el formato inline usa las órdenes del navegador (`execCommand`); tamaño/interlineado/espaciado son del bloque completo; la barra rica solo aparece en bloques de texto; los bloques custom dependen de su componente; los formularios no envían ni validan en cliente; las pestañas admiten como máximo 8; el drag & drop y el resizer usan puntero (teclado en F7-C); el panel de ajustes cubre bloques, no secciones/filas/columnas; i18n es/en sin pluralización/fechas; el padding de sección sigue siendo físico; autosave sin reintentos/backoff; atajos solo combinaciones simples; modal sin `inert` en el fondo; snippets de un solo bloque; sin miniaturas/versionado de plantillas; plugins fijados al montar.
+Límites actuales (F7-C): solo se editan inline texto y títulos; el formato inline usa las órdenes del navegador (`execCommand`); tamaño/interlineado/espaciado son del bloque completo; la barra rica solo aparece en bloques de texto; los bloques custom dependen de su componente; los formularios no envían ni validan en cliente; las pestañas admiten como máximo 8; el drag & drop y el resizer usan puntero (teclado en F7-C); el panel de ajustes cubre bloques, no secciones/filas/columnas; i18n es/en sin pluralización/fechas; el padding de sección sigue siendo físico; autosave sin reintentos/backoff; atajos solo combinaciones simples; modal sin `inert` en el fondo; snippets de un solo bloque; sin miniaturas/versionado de plantillas; plugins fijados al montar; grid/columnas anidadas no se admiten (modelo plano); búsqueda literal sensible a mayúsculas.
 
 ### Detalle de flujos (F7-A–F7-C)
 

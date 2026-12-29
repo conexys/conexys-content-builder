@@ -799,3 +799,46 @@ describe('DomEditor: dirección y placeholders F7-A', () => {
     expect(el('.ccb-block--heading h2').getAttribute('data-placeholder')).toBe('Título…');
   });
 });
+
+
+describe('DomEditor: pegado de HTML limpio F7-C', () => {
+  it('sanea HTML pegado, conserva formato permitido y elimina scripts/manejadores', () => {
+    mount();
+    const editable = el<HTMLElement>('.ccb-block--text');
+    beginEdit(editable);
+    const pasteEvent = new Event('paste', { bubbles: true, cancelable: true });
+    Object.defineProperty(pasteEvent, 'clipboardData', {
+      value: {
+        getData: (type: string) =>
+          type === 'text/html'
+            ? '<p>Hola <strong>mundo</strong><script>alert(1)</script><img src="x" onerror="alert(2)"></p>'
+            : 'Hola mundo',
+      },
+    });
+    editable.dispatchEvent(pasteEvent);
+    expect(pasteEvent.defaultPrevented).toBe(true);
+    expect(editable.querySelector('strong')?.textContent).toBe('mundo');
+    expect(editable.querySelector('script')).toBeNull();
+    expect(editable.innerHTML).not.toContain('onerror');
+    commitEdit(editable);
+    const html = editor.document.sections[0]!.rows[0]!.columns[0]!.blocks[0]!.props['html'];
+    expect(html).toContain('<strong>mundo</strong>');
+    expect(html).not.toContain('<script');
+    expect(html).not.toContain('onerror');
+  });
+
+  it('en títulos pega solo texto plano aunque el portapapeles traiga HTML', () => {
+    mount();
+    const heading = el<HTMLElement>('.ccb-block--heading h2');
+    beginEdit(heading);
+    const pasteEvent = new Event('paste', { bubbles: true, cancelable: true });
+    Object.defineProperty(pasteEvent, 'clipboardData', {
+      value: {
+        getData: (type: string) => (type === 'text/html' ? '<b>Nuevo</b> <i>título</i>' : ''),
+      },
+    });
+    heading.dispatchEvent(pasteEvent);
+    expect(heading.querySelector('b')).toBeNull();
+    expect(heading.textContent).toContain('Nuevo título');
+  });
+});

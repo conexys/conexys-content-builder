@@ -183,8 +183,9 @@ body {
   overflow-wrap: anywhere;
   font-size: 11px;
   text-align: right;
-  color: #5eead4;
+  color: #0f766e;
 }
+.demo-side .demo-status { color: #99f6e4; }
 
 .demo-hint {
   margin: 0;

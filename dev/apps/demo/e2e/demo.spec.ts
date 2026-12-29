@@ -11,10 +11,10 @@ async function readJsonDocument(page: Page): Promise<{
   };
 }
 
-test.describe('Demo F7-B — editor React', () => {
+test.describe('Demo F7-C — editor React', () => {
   test('carga, edita texto, añade bloque y deshace/rehace', async ({ page }) => {
     await page.goto('/');
-    await expect(page.locator('.demo-brand')).toContainText('demo F7-B');
+    await expect(page.locator('.demo-brand')).toContainText('demo F7-C');
     await expect(page.locator('.ccb-document')).toBeVisible();
 
     const textBlock = page.locator('[data-ccb-id="hero-text"]');
@@ -142,8 +142,8 @@ test('biblioteca: búsqueda, categoría, favoritos y bloque nuevo', async ({ pag
   await page.getByRole('button', { name: 'Añadir bloque' }).click();
   await page.getByLabel('Buscar bloques').fill('');
   await page.getByLabel('Categoría de bloques').selectOption('advanced');
-  // 4 bloques incorporados avanzados + el bloque custom `notice` de la demo
-  await expect(panel.locator('.ccb-library-item')).toHaveCount(5);
+  // 5 bloques incorporados avanzados (incluido Embed) + el bloque custom `notice` de la demo
+  await expect(panel.locator('.ccb-library-item')).toHaveCount(6);
 
   await page.getByLabel('Añadir Acordeón a favoritos').click();
   await page.locator('.ccb-library-fav-filter input').check();
@@ -256,4 +256,56 @@ test('F7-B: plantillas, snippets y acción de plugin', async ({ page }) => {
   await expect(modal.getByRole('button', { name: 'Insertar Aviso e2e' })).toBeVisible();
   await modal.getByRole('button', { name: 'Insertar Aviso e2e' }).click();
   await expect(modal).toHaveCount(0);
+});
+
+
+test('F7-C: navegación por teclado, buscar/reemplazar y auditoría axe', async ({ page }) => {
+  await page.goto('/');
+
+  const viewport = page.locator('.ccb-react-viewport');
+  await viewport.focus();
+  await page.keyboard.press('ArrowDown');
+  await expect(page.locator('.ccb-editor-toolbar')).toContainText('sección');
+  await page.keyboard.press('ArrowRight');
+  await expect(page.locator('.ccb-editor-toolbar')).toContainText('fila');
+  await page.keyboard.press('ArrowRight');
+  await expect(page.locator('.ccb-editor-toolbar')).toContainText('columna');
+  await page.keyboard.press('ArrowRight');
+  await expect(page.locator('.ccb-editor-toolbar')).toContainText('bloque');
+  await page.keyboard.press('ArrowDown');
+  await expect(page.locator('.ccb-editor-toolbar')).toContainText('bloque');
+  await expect(page.locator('.ccb-sr-only')).toContainText('Seleccionado');
+
+  await page.getByRole('button', { name: 'Buscar' }).click();
+  const search = page.getByRole('dialog', { name: 'Buscar y reemplazar' });
+  await search.getByLabel('Buscar', { exact: true }).fill('Haz clic');
+  await expect(search).toContainText('coincidencias');
+  await search.getByLabel('Reemplazar por').fill('Pulsa');
+  await search.getByRole('button', { name: 'Reemplazar todo' }).click();
+  await expect(search).toContainText('reemplazos realizados');
+  await page.keyboard.press('Escape');
+  await expect(search).toHaveCount(0);
+  await expect(page.locator('#json')).toContainText('Pulsa sobre este texto');
+  await page.locator('#btn-undo').click();
+  await expect(page.locator('#json')).toContainText('Haz clic sobre este texto');
+
+  const axeSource = await readFile(
+    new URL('../node_modules/axe-core/axe.min.js', import.meta.url),
+    'utf8',
+  );
+  await page.addScriptTag({ content: axeSource });
+  const results = await page.evaluate(async () => {
+    const axe = (window as unknown as {
+      axe: { run: (context: Document, options: Record<string, unknown>) => Promise<{
+        violations: Array<{ id: string; impact: string | null; help: string; nodes: unknown[] }>;
+      }> };
+    }).axe;
+    return axe.run(document, {
+      runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa'] },
+    });
+  });
+  const serious = results.violations.filter(
+    (violation) => violation.impact === 'critical' || violation.impact === 'serious',
+  );
+  expect(serious).toEqual([]);
 });

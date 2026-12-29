@@ -4,6 +4,8 @@ import {
   BlockRegistry,
   builtinBlocks,
   createBlockRegistry,
+  embedBlock,
+  iconBlock,
   defaultBlockRegistry,
   defineBlock,
   DocumentVersionError,
@@ -180,8 +182,8 @@ describe('validateDocument', () => {
 });
 
 describe('biblioteca F5', () => {
-  it('los 19 bloques incorporados validan sus props por defecto', () => {
-    expect(builtinBlocks).toHaveLength(19);
+  it('los 20 bloques incorporados validan sus props por defecto', () => {
+    expect(builtinBlocks).toHaveLength(20);
     for (const definition of builtinBlocks) {
       const result = definition.propsSchema.safeParse(definition.defaultProps);
       expect(result.success, definition.type).toBe(true);
@@ -298,5 +300,17 @@ describe('dirección del documento F7-A', () => {
     const invalid = validDoc();
     (invalid.meta as Record<string, unknown>).direction = 'up';
     expect(validateDocument(invalid).success).toBe(false);
+  });
+});
+
+
+describe('bloques F7-C: embed e icono SVG', () => {
+  it('valida embed por defecto, proporciones y rechaza src excesivo', () => {
+    expect(embedBlock.propsSchema.safeParse(embedBlock.defaultProps).success).toBe(true);
+    expect(embedBlock.propsSchema.safeParse({ src: 'https://example.com/embed', aspectRatio: '21:9' }).success).toBe(true);
+    expect(embedBlock.propsSchema.safeParse({ src: 'x', aspectRatio: 'raro' }).success).toBe(false);
+    expect(iconBlock.propsSchema.safeParse({ name: 'star', size: 48, src: '/icon.svg' }).success).toBe(true);
+    expect(embedBlock.type).toBe('embed');
+    expect(iconBlock.type).toBe('icon');
   });
 });

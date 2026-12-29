@@ -177,7 +177,7 @@ defaultBlockRegistry; // contiene builtinBlocks
 
 - `register` falla con `El tipo de bloque "x" ya está registrado` si se duplica.
 - `defaultBlockRegistry` es un registro **mutable** exportado por conveniencia; para apps, crea el tuyo con `createBlockRegistry(...builtinBlocks, miBloque)` y pásalo a `Editor`, `createDocument` y `export` para evitar efectos laterales entre tests.
-- `builtinBlocks` contiene las 19 definiciones (7 de F1 + 12 de la biblioteca F5).
+- `builtinBlocks` contiene las 20 definiciones (7 de F1 + 12 de la biblioteca F5 + `embed` de F7-C).
 
 ### 2.3 Bloques incorporados (F1 + F5)
 
@@ -195,7 +195,7 @@ Los esquemas de props se exportan con sus tipos: `textPropsSchema`/`TextProps`, 
 
 **Estilos de texto (F6):** `align`, `fontSize`, `lineHeight` y `letterSpacing` son opcionales y aditivos; `renderText` (core) los aplica al wrapper con estilos inline validados. No cambia la versión del documento.
 
-**Biblioteca F5 (12 bloques nuevos; 19 en total):**
+**Biblioteca F5 (12 bloques nuevos; 19 en total) + `embed` F7-C:**
 
 | Tipo | Label | Categoría | Props (`strictObject`) | Notas |
 | --- | --- | --- | --- | --- |
@@ -204,7 +204,8 @@ Los esquemas de props se exportan con sus tipos: `textPropsSchema`/`TextProps`, 
 | `subtitle` | Título con subtítulo | basic | `title` (≤300), `subtitle` (≤500), `align?` | |
 | `video` | Vídeo | media | `src` (≤2048), `title?`, `caption?`, `aspectRatio?: 16:9\|4:3\|1:1` | YouTube/Vimeo se convierten a iframe; resto `<video>` |
 | `audio` | Audio | media | `src` (≤2048), `title?`, `caption?` | `<audio controls>` |
-| `icon` | Icono | media | `name: ICON_NAMES`, `size` 16..128, `color?: CSS color`, `align?` | 12 iconos SVG propios (`ICON_NAMES`) |
+| `icon` | Icono | media | `name: ICON_NAMES`, `size` 16..128, `color?`, `align?`, `src?` | 12 SVG propios; `src` seguro muestra `<img>` |
+| `embed` | Embed | advanced | `src` (≤2048), `title?`, `aspectRatio?: 16:9\|4:3\|1:1\|21:9` | iframe saneado (F7-C) |
 | `form` | Formulario | advanced | `title?`, `fields[]` (1..12), `submitLabel` (≤80), `action?` (≤2048) | Campo `{ label, type: text\|email\|tel\|textarea, required? }` |
 | `table` | Tabla | layout | `headers[]` (1..10), `rows[][]`, `caption?` | `superRefine`: cada fila con el mismo nº de celdas que cabeceras |
 | `cards` | Tarjetas | layout | `columns: 2\|3\|4`, `items[]` (1..12) | Item `{ title, text, image?, href? }` |
@@ -408,15 +409,17 @@ const result = validateDocument({
 
 ## 6. Tests
 
-`test/schema.test.ts` (25 tests) cubre:
+`test/schema.test.ts` (26 tests) cubre:
 - documento válido; IDs duplicados; span 0/13; suma de spans > 12; props inválidas; claves extra; tipo desconocido; bloque custom con registro; ajustes inválidos; claves raíz extra; `className` inválida; versión ausente/inválida; documento vacío;
 - `parseDocument` / `safeParseDocument` / versión futura / sin versión / error estructural;
 - `BlockRegistry`: registro, duplicados, tamaño, `list`, `has`, `get`, registro vacío.
 - Biblioteca F5: 19 bloques con `defaultProps` válidos; rechazo de tabla con filas de distinta longitud, formulario sin campos, icono/tipo de vídeo/pestañas fuera de rango.
+- F7-C: `embed` y `icon.src` validan sus props y rangos.
 - F6: estilos de texto opcionales válidos y rechazo de `fontSize`/`lineHeight`/`letterSpacing` fuera de rango o con decimales donde no toca.
 - F7-A: `meta.direction` acepta `ltr`/`rtl` y rechaza otros valores.
+- F7-C: `embed` (src/title/aspectRatio) y `icon.src` opcional; `builtinBlocks` pasa a 20 definiciones.
 
-Cobertura medida (29-12-2026): **97,94 % statements, 92,1 % ramas, 100 % funciones, 98,58 % líneas**.
+Cobertura medida (29-12-2026): **97,97 % statements, 92,1 % ramas, 100 % funciones, 98,6 % líneas**.
 
 ```bash
 pnpm --filter @conexys/content-builder-schema test

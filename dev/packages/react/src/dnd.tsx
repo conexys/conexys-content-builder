@@ -1,6 +1,49 @@
 import { useT } from './i18n';
 import type { ReactNode } from 'react';
 import { useDraggable, useDroppable } from '@dnd-kit/core';
+import type { KeyboardCoordinateGetter } from '@dnd-kit/core';
+
+/**
+ * Coordinate getter para `KeyboardSensor`: cada flecha salta al centro de la
+ * zona de drop más cercana en esa dirección, para mover bloques con teclado.
+ */
+export const keyboardCoordinateGetter: KeyboardCoordinateGetter = (
+  event,
+  { context, currentCoordinates },
+) => {
+  const keys = ['ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight'];
+  if (!keys.includes(event.key)) return undefined;
+  event.preventDefault();
+  const collisionRect = context.collisionRect;
+  if (!collisionRect) return currentCoordinates;
+  const centerX = collisionRect.left + collisionRect.width / 2;
+  const centerY = collisionRect.top + collisionRect.height / 2;
+  let best: { x: number; y: number; distance: number } | null = null;
+  for (const rect of Array.from(context.droppableRects.values())) {
+    const rx = rect.left + rect.width / 2;
+    const ry = rect.top + rect.height / 2;
+    const dx = rx - centerX;
+    const dy = ry - centerY;
+    const inDirection =
+      event.key === 'ArrowDown'
+        ? dy > 8
+        : event.key === 'ArrowUp'
+          ? dy < -8
+          : event.key === 'ArrowRight'
+            ? dx > 8
+            : dx < -8;
+    if (!inDirection) continue;
+    const distance = Math.abs(dx) + Math.abs(dy);
+    if (!best || distance < best.distance) {
+      best = {
+        x: rx - collisionRect.width / 2,
+        y: ry - collisionRect.height / 2,
+        distance,
+      };
+    }
+  }
+  return best ? { x: best.x, y: best.y } : currentCoordinates;
+};
 
 export type DragKind = 'block' | 'column' | 'row' | 'section' | 'library-block';
 

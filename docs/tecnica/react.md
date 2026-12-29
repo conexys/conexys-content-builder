@@ -1,13 +1,13 @@
 # Documentación técnica — `@conexys/content-builder` (capa React)
 
-_Paquete · versión 0.1.0 · estado F7-B · todavía privado (npm en F8)_
+_Paquete · versión 0.1.0 · estado F7-C · todavía privado (npm en F8)_
 
 `packages/react` es la capa React del editor. Envuelve el `Editor` de `core` y el `DomEditor` de `dom`; no reimplementa el renderizado de bloques incorporados.
 
 - **Peer dependencies:** `react >= 19.0.0`, `react-dom >= 19.0.0` (probado con 19.3.1).
 - **Dependencias:** `core`, `dom`, `schema` (workspace), `dompurify` 3.5.2 y `@dnd-kit/core` 6.3.1.
 - Entorno: navegador (usa DOM). Tests en **jsdom** con `react-dom/client` + `act`.
-- Decisiones de diseño: [ADR-0006](../ADR/0006-capa-react.md) (capa React), [ADR-0007](../ADR/0007-ux-edicion-f4.md) (UX F4), [ADR-0008](../ADR/0008-biblioteca-bloques-f5.md) (biblioteca F5) y [ADR-0009](../ADR/0009-recursos-texto-rico-f6.md) (F6) y [ADR-0011](../ADR/0011-base-f7-a-i18n-rtl-autosave.md) (F7-A) y [ADR-0012](../ADR/0012-plantillas-snippets-plugins-f7-b.md) (F7-B).
+- Decisiones de diseño: [ADR-0006](../ADR/0006-capa-react.md) (capa React), [ADR-0007](../ADR/0007-ux-edicion-f4.md) (UX F4), [ADR-0008](../ADR/0008-biblioteca-bloques-f5.md) (biblioteca F5) y [ADR-0009](../ADR/0009-recursos-texto-rico-f6.md) (F6) y [ADR-0011](../ADR/0011-base-f7-a-i18n-rtl-autosave.md) (F7-A) y [ADR-0012](../ADR/0012-plantillas-snippets-plugins-f7-b.md) (F7-B) y [ADR-0013](../ADR/0013-f7-c-accesibilidad-extras.md) (F7-C).
 
 ```text
 packages/react/src/
@@ -25,6 +25,8 @@ packages/react/src/
 ├── snippets.ts          # snippets, adaptador local y loadSnippets (F7-B)
 ├── plugins.ts           # PluginRegistry, registerBlock/registerAction y definePlugin (F7-B)
 ├── TemplatesModal.tsx   # modal de plantillas y snippets (F7-B)
+├── search.ts            # findDocumentText/replaceDocumentText (F7-C)
+├── SearchPanel.tsx      # modal Buscar y reemplazar (F7-C)
 ├── ColorPicker.tsx      # input color + paleta (F6)
 ├── IconPicker.tsx       # select + rejilla de iconos (F6)
 ├── dnd.tsx              # DropZone, LibraryItem y DragHandle (dnd-kit)
@@ -336,7 +338,7 @@ Para utilidades menos comunes (URLs, helpers de árbol, etc.) se puede importar 
 La UI de edición vive en una capa absoluta `.ccb-react-overlay` (pointer-events: none salvo controles) dentro del viewport, encima del host de `DomEditor`. Se recalcula con `measureOverlay()` (secciones/filas/columnas, selección, resizer y toolbar) tras cambios de documento, selección, `editable`, `preview` y resize.
 
 - **Toolbar contextual**: aparece al seleccionar bloque/columna/fila/sección. Incluye asa de arrastre (dnd-kit), etiqueta del tipo, Mover arriba/abajo, Duplicar (solo bloques), Eliminar y Ajustes (solo bloques). Duplicar usa `Editor.createId()` y selecciona la copia.
-- **Biblioteca** (`＋ Bloque`): 19 bloques incorporados + custom con componente; búsqueda por label/tipo/categoría, filtro por categoría, agrupación visual y favoritos persistidos en `localStorage` (`ccb-library-favorites-v1`). Clic inserta en la columna destino; arrastrar (`kind: 'library-block'`) suelta en una columna en el índice del puntero. Aviso si no hay columnas o sin resultados.
+- **Biblioteca** (`＋ Bloque`): 20 bloques incorporados + custom con componente; búsqueda por label/tipo/categoría, filtro por categoría, agrupación visual y favoritos persistidos en `localStorage` (`ccb-library-favorites-v1`). Clic inserta en la columna destino; arrastrar (`kind: 'library-block'`) suelta en una columna en el índice del puntero. Aviso si no hay columnas o sin resultados.
 - **Nueva sección** (`＋ Sección`, F6.1): abre `Modal` «Nueva sección» con selector 1–12 columnas (por defecto 2). `equalColumnSpans(count)` reparte la rejilla de 12 (resto a las primeras) y se despacha un único `section/insert` con una fila de columnas vacías; se inserta después de la sección seleccionada o al final. La sección creada queda seleccionada; `CommandError` se muestra en el diálogo.
 - **Ajustes**: `SettingsPanel` es un `Modal` variante panel con formularios declarativos para todos los bloques incorporados (F5 + F6: form/table/cards/stats/accordion/tabs; texto con estilos de bloque; custom con nota genérica). Cada campo despacha `block/update`; se cierra con botón, `Escape` o clic en el fondo, al cambiar `editable`, al eliminar el bloque o al seleccionar un no-bloque.
 - **Drag & drop** (`@dnd-kit/core`): `DndContext` con `PointerSensor` (distancia 4 px) y `DragOverlay`. Zonas virtuales `DropZone` (`useDroppable`) sobre secciones, filas, columnas y raíz; `pointerWithin` filtrado por tipo destino (`block/library-block→column`, `column→row`, `row→section`, `section→root`). `applyDropToEditor` (en `drop.ts`) lee los rects de hermanos, calcula el índice con `computeDropIndex` y despacha move/insert; ignora no-ops y captura `CommandError` (p. ej. `ROW_CAPACITY`).
@@ -359,7 +361,7 @@ La UI de edición vive en una capa absoluta `.ccb-react-overlay` (pointer-events
 
 ## 8bis. F7-A: i18n, RTL, autosave, foco y atajos
 
-- **i18n**: `I18nProvider` envuelve el árbol; `ContentBuilder` calcula `t = createTranslator(locale, messages)`. Todos los componentes usan `useT()`; `esMessages`/`enMessages` tienen claves planas con interpolación `{var}`; `messages` permite override parcial. Etiquetas de los 19 bloques incorporados usan `builtinBlockMessageKeys`. `DomEditor` recibe `placeholders` traducidos y los actualiza con `setPlaceholders`. Sin provider, el traductor por defecto es español.
+- **i18n**: `I18nProvider` envuelve el árbol; `ContentBuilder` calcula `t = createTranslator(locale, messages)`. Todos los componentes usan `useT()`; `esMessages`/`enMessages` tienen claves planas con interpolación `{var}`; `messages` permite override parcial. Etiquetas de los 20 bloques incorporados usan `builtinBlockMessageKeys`. `DomEditor` recibe `placeholders` traducidos y los actualiza con `setPlaceholders`. Sin provider, el traductor por defecto es español.
 - **RTL**: `dir` se aplica al wrapper `.ccb-react-root` y al `.ccb-document` vía `DomEditor` (`dir`/`setDir`); si falta, se usa `document.meta.direction`; core emite `dir` en `.ccb-document` y `<html>` standalone; CSS base usa propiedades lógicas (`padding-inline-start`, `border-inline-start`, `margin-inline`, `text-align:start`).
 - **Autosave**: suscriptor al `Editor` con debounce (`delayMs` 800 por defecto), estados `pending → saving → saved/error`, `AbortController` al desmontar, cambios pendientes durante un guardado se reprograman; ignora sincronizaciones de `value` externo y el montaje inicial; sin adaptador no hace nada.
 - **Modal**: `Modal` guarda el foco previo, enfoca el primer controlable, atrapa `Tab`/`Shift+Tab`, restaura el foco al desmontar y mantiene una pila global (`hasOpenModal`) para que `Escape` cierre solo el modal superior.
@@ -373,9 +375,17 @@ La UI de edición vive en una capa absoluta `.ccb-react-overlay` (pointer-events
 - **Plugins**: `plugins.ts` expone `definePlugin`, `PluginRegistry`, `defaultPluginRegistry`, `registerBlock`, `registerAction`, `registerPlugin` y `resetPlugins`; `ContentBuilderProps.plugins` combina bloques/componentes/acciones con el registro global. Los bloques se añaden al registro si no existen; componentes se mezclan (prop `components` gana); acciones se renderizan en la toolbar con `PluginActionContext { editor, document, selection }` y `isEnabled`. Hooks/eventos: `onChange`/`onSelect` y `editor.subscribe`.
 - **Demo**: botón `Plantillas`, `demoPlugin` con la acción «Insertar aviso plugin».
 
+## 8quater. F7-C: accesibilidad, pegado, embed, SVG y búsqueda
+
+- **Teclado/ARIA**: `KeyboardSensor` + `keyboardCoordinateGetter` (`dnd.tsx`), `keyboardSelection` (`helpers.ts`, flechas ↑↓←→), viewport focusable (`tabIndex=0`, `aria-label`) y región `aria-live="polite"` (`.ccb-sr-only`) que anuncia la selección. `collisionDetection` usa `pointerWithin` y cae a `closestCenter` cuando no hay puntero. CSS `:focus-visible` en controles.
+- **Pegado**: `DomEditor.#onPaste` sanea `text/html` con el sanitizador configurado e inserta con `Range`; en títulos solo texto plano; `text/plain` como fallback.
+- **SVG/embed**: `icon` acepta `src` seguro (se renderiza `<img class="ccb-icon ccb-icon--custom">`) y `AssetField` acepta `accept`; nuevo bloque incorporado `embed` (`src`/`title`/`aspectRatio`) con iframe saneado.
+- **Búsqueda/reemplazo**: `findDocumentText`/`replaceDocumentText` recorren strings/anidados excepto claves técnicas (`src`, `href`, `color`, `className`, etc.); `SearchPanel` (botón `Buscar`) selecciona bloque o reemplaza todo con `document/replace` (undo atómico).
+- **Grid anidado**: no se implementa (modelo plano Section→Row→Column→Block); decisión documentada en ADR-0013.
+
 ## 9. Tests
 
-`packages/react/test/` (114 tests en jsdom con `react-dom/client` + `act`):
+`packages/react/test/` (127 tests en jsdom con `react-dom/client` + `act`):
 
 | Archivo | Nº | Cobertura funcional |
 | --- | --- | --- |
@@ -384,15 +394,16 @@ La UI de edición vive en una capa absoluta `.ccb-react-overlay` (pointer-events
 | `hooks.test.tsx` | 3 | `useEditorSnapshot`/`useEditorState`, `useContentBuilder` (acciones y snapshot), documento por defecto |
 | `helpers.test.ts` | 10 | `getSelectionInfo`, `targetColumnId`, move/delete/duplicate, `computeDropIndex`, `pixelsToGridDelta`, `resizeAdjacentSpans`, `getClientPoint`, `equalColumnSpans` |
 | `drop.test.tsx` | 9 | `applyDropToEditor`: bloque/biblioteca/columna/fila/sección, no-ops, capacidad, orígenes/destinos inválidos, `zoneKindForDrag` |
-| `editor-ui.test.tsx` | 15 | Toolbar, biblioteca (19 bloques, búsqueda, categoría, favoritos), ajustes por tipo, cierre de panel, atajos, foco en input, preview, resizer real con rects simulados |
+| `editor-ui.test.tsx` | 15 | Toolbar, biblioteca (20 bloques, búsqueda, categoría, favoritos), ajustes por tipo, cierre de panel, atajos, foco en input, preview, resizer real con rects simulados |
 | `settings-panel.test.tsx` | 11 | Defaults, formularios F5/F6 (incluidos form/table/cards/stats/accordion/tabs declarativos), pickers, assets y notas |
 | `f6.test.tsx` | 13 | Toolbar rica (formato, alineación, enlace seguro), assets (upload, límites, errores, biblioteca, modal, adaptadores en custom), XSS |
 | `f6-units.test.tsx` | 6 | `normalizeUploadResult`, `defaultAssetAccept`, `Modal` (Escape/fondo), `ColorPicker`, `IconPicker`, `MediaPicker` |
 | `sections.test.tsx` | 4 | Diálogo «Nueva sección», 3 columnas tras la seleccionada, 2 al final por defecto + undo, 5 columnas entre secciones, Escape |
 | `f7a.test.tsx` | 10 | i18n en/override, SettingsPanel traducido, RTL prop/meta, autosave (debounce/estados/error/sin adaptador), atajos remapeados, Modal focus trap y restauración |
 | `f7b.test.tsx` | 13 | Plantillas/snippets (`loadSnippets`, adaptadores), UI de plantillas y snippets, plugins por prop/globales y `PluginRegistry` |
+| `f7c.test.tsx` | 13 | Búsqueda/reemplazo, navegación por teclado y coordinate getter, embed/icono SVG, announcements ARIA |
 
-Cobertura medida (29-12-2026): **88,45 % statements, 80,22 % ramas, 95,52 % funciones, 92,86 % líneas**.
+Cobertura medida (29-12-2026): **88,69 % statements, 80,89 % ramas, 95,18 % funciones, 92,89 % líneas**.
 
 ```bash
 pnpm --filter @conexys/content-builder typecheck
@@ -403,7 +414,7 @@ pnpm --filter @conexys/content-builder build
 
 ### E2E Playwright
 
-`dev/playwright.config.ts` + `apps/demo/e2e/demo.spec.ts` (8 tests, Chromium, `pnpm e2e`):
+`dev/playwright.config.ts` + `apps/demo/e2e/demo.spec.ts` (9 tests, Chromium, `pnpm e2e`):
 
 1. carga, edición de texto con commit, biblioteca (clic), undo/redo;
 2. toolbar (duplicar/eliminar), panel de ajustes, preview móvil con apilado, descarga de HTML y comprobación de contenido;
@@ -413,12 +424,13 @@ pnpm --filter @conexys/content-builder build
 6. F6.1: nueva sección con 3 columnas creada desde `＋ Sección` (suma 12 y sección seleccionada).
 7. F7-A: cambio a inglés, activación de RTL, inserción de un bloque y espera de `autosave: saved`.
 8. F7-B: acción de plugin, aplicación/undo de plantilla, guardado e inserción de snippet.
+9. F7-C: navegación con flechas, buscar/reemplazar y auditoría axe (0 violaciones serious/critical).
 
 `webServer` arranca Vite con `--host 127.0.0.1 --port 4173`. Si falta el navegador de la versión de Playwright: `pnpm exec playwright install chromium`. Solo Chromium; CI en F8.
 
 ---
 
-## 10. Limitaciones conocidas de F7-B
+## 10. Limitaciones conocidas de F7-C
 
 - El formato inline depende de `document.execCommand` (obsoleto pero ampliamente soportado); está aislado en `RichTextToolbar`. En navegadores sin soporte, los controles de bloque siguen funcionando.
 - `fontSize`, `lineHeight` y `letterSpacing` se aplican al bloque completo, no a una selección parcial.
@@ -426,6 +438,7 @@ pnpm --filter @conexys/content-builder build
 - i18n es/en sin pluralización avanzada ni formatos de fecha/número; el padding de sección sigue siendo físico (top/right/bottom/left).
 - Autosave sin reintentos/backoff y sin guardar cambios externos de `value`; el foco del `Modal` no usa `inert` en el fondo; atajos solo combinaciones simples; DnD por teclado y auditoría axe quedan para F7-C.
 - F7-B: snippets de un solo bloque; sin miniaturas/versionado de plantillas; `loadSnippets` descarta inválidos en silencio; plugins/componentes se fijan al montar; acciones de plugin solo con selección; sin `registerHook` adicional (se usan `onChange`/`onSelect` y `editor.subscribe`).
+- F7-C: grid/columnas anidadas no se implementan (modelo plano); `embed` solo URLs seguras; búsqueda literal/sensible a mayúsculas; `KeyboardSensor` salta entre zonas; axe se audita en la demo.
 - `Modal` no tiene focus trap ni restaura el foco al cerrar (F7); `MediaPicker` carga la lista y filtra en cliente, sin paginación.
 - `AssetField` no cancela subidas (`AbortSignal` se expone en el tipo pero no se usa) ni muestra progreso; sin adaptador no hay subida.
 - Los formularios declarativos añaden/quitan entradas al final (sin reordenar); los límites están en el esquema.

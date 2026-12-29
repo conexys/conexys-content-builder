@@ -133,7 +133,7 @@ function DemoApp() {
   function exportHtml(): void {
     const html = renderDocumentToStandaloneHtml(doc, {
       sanitizeHtml: defaultSanitizeHtml,
-      title: 'Demo F7-B — @conexys/content-builder',
+      title: 'Demo F7-C — @conexys/content-builder',
       registry: demoRegistry,
       dir: direction,
     });
@@ -153,7 +153,7 @@ function DemoApp() {
       <header className="demo-topbar">
         <div className="demo-brand">
           content-builder
-          <span>demo F7-B · React</span>
+          <span>demo F7-C · React</span>
         </div>
         <div className="demo-actions">
           <button
@@ -267,7 +267,7 @@ function DemoApp() {
             subir un archivo o elegir de la biblioteca de medios. Pulsa <strong>Plantillas</strong>
             para aplicar/guardar plantillas y snippets, o la acción ★ de plugin en la toolbar.
           </p>
-          <pre id="json" className="demo-json">
+          <pre id="json" className="demo-json" tabIndex={0} aria-label="Documento JSON">
             {JSON.stringify(doc, null, 2)}
           </pre>
         </aside>

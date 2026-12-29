@@ -138,7 +138,7 @@ Detalle completo en [docs/tecnica/schema.md](tecnica/schema.md) y [ADR-0002](ADR
 
 ## Biblioteca de bloques (F5)
 
-- 19 bloques incorporados en `builtinBlocks` (7 base + 12 nuevos): list, quote, subtitle, video, audio, icon, form, table, cards, stats, accordion y tabs.
+- 19 bloques F5 en `builtinBlocks` (7 base + 12 de biblioteca) + `embed` en F7-C = 20 bloques.
 - Todos renderizan desde `core` (`builtinHtmlRenderers` + `BASE_CSS`); React no duplica markup. `tabs` usa radio+CSS (sin JS) y `accordion` usa `<details>` nativo.
 - La biblioteca (`＋ Bloque`) añade búsqueda, filtro/agrupación por categoría y favoritos en `localStorage` (`ccb-library-favorites-v1`).
 - Ajustes: formularios para los bloques simples y editor JSON de props (`JsonPropsEditor`) para form/table/cards/stats/accordion/tabs.
@@ -170,7 +170,17 @@ Detalle completo en [docs/tecnica/schema.md](tecnica/schema.md) y [ADR-0002](ADR
 - **UI**: botón `Plantillas`, `TemplatesModal` (pestañas Plantillas/Snippets), preview HTML saneada; demo con `demoPlugin` (acción «Insertar aviso plugin»).
 - Ver [ADR-0012](ADR/0012-plantillas-snippets-plugins-f7-b.md).
 
-## Límites conocidos (tras F7-B)
+## F7-C — Accesibilidad y extras
+
+- **Teclado/ARIA**: `KeyboardSensor` + `keyboardCoordinateGetter` (DnD por teclado), `keyboardSelection` (flechas entre nodos), viewport focusable con `aria-label`, región `aria-live="polite"` de anuncios y `:focus-visible` en controles; se mantiene el focus trap de F7-A.
+- **Auditoría axe**: `axe-core` en la demo + e2e que ejecuta `wcag2a`/`wcag2aa` y exige 0 violaciones serious/critical; corregidos contraste de `.demo-status` y foco de `#json`.
+- **Pegado HTML limpio**: `DomEditor.#onPaste` sanea `text/html` con el puerto configurado e inserta con `Range`; títulos solo texto; fallback a `text/plain`.
+- **SVG y embed**: `icon.src` opcional (URL segura → `<img>`), `AssetField` con accept SVG; bloque incorporado `embed` (iframe con URL saneada, título y proporción) — 20 bloques de serie.
+- **Búsqueda/reemplazo**: `findDocumentText`/`replaceDocumentText` (props de texto, sin URLs/estilos, un paso de historial) + `SearchPanel` y botón `Buscar`.
+- **Grid anidado**: se mantiene el modelo plano; no se anidan contenedores (decisión documentada y diferida a F8+).
+- Ver [ADR-0013](ADR/0013-f7-c-accesibilidad-extras.md) y [docs/tecnica/accesibilidad.md](tecnica/accesibilidad.md).
+
+## Límites conocidos (tras F7-C)
 
 - La edición inline sigue siendo de `text` y `heading`; el texto rico de F6 añade una toolbar flotante para `text` (formato inline + estilos de bloque).
 - El panel de ajustes cubre bloques incorporados; secciones/filas/columnas se manipulan con toolbar/DnD. Bloques custom solo muestran nota (cada componente gestiona sus props).
@@ -183,7 +193,7 @@ Detalle completo en [docs/tecnica/schema.md](tecnica/schema.md) y [ADR-0002](ADR
 - En React, `registry` y las claves de `components` se fijan al montar; cambiarlos requiere remontar.
 - Los cambios externos de `value` añaden historial y no disparan `onChange`; no hay reset sin historial.
 - La API global de plugins (`registerBlock`/`registerAction`/`registerPlugin`) está disponible desde F7-B; los plugins se fijan al montar.
-- F7-A/F7-B: snippets de un solo bloque; sin miniaturas ni versionado de plantillas; `loadSnippets` descarta inválidos en silencio; plugins/componentes se fijan al montar; acciones de plugin solo con selección; DnD por teclado y axe quedan en F7-C.
+- F7-C: grid/columnas anidadas no se implementan (modelo plano por diseño); `embed` solo con URL segura; búsqueda literal sensible a mayúsculas; `KeyboardSensor` salta entre zonas; axe se ejecuta en la demo. Sin miniaturas/versionado de plantillas; snippets de un solo bloque; plugins fijados al montar.
 - E2E Playwright solo en Chromium y sin CI todavía (F8).
 - Los paquetes internos (`schema`, `core`, `dom`, `react`) exportan `src/` mientras son privados; no consumir desde npm todavía.
 
@@ -201,3 +211,4 @@ Detalle completo en [docs/tecnica/schema.md](tecnica/schema.md) y [ADR-0002](ADR
 - [ADR-0010 — Nueva sección con número de columnas](ADR/0010-nueva-seccion-columnas.md)
 - [ADR-0011 — F7-A: i18n, RTL, autosave, foco y atajos](ADR/0011-base-f7-a-i18n-rtl-autosave.md)
 - [ADR-0012 — F7-B: plantillas, snippets y API de plugins](ADR/0012-plantillas-snippets-plugins-f7-b.md)
+- [ADR-0013 — F7-C: accesibilidad y extras](ADR/0013-f7-c-accesibilidad-extras.md)

@@ -1,6 +1,6 @@
 # Documentación — @conexys/content-builder
 
-_Actualizada: 29-12-2026 · estado: F0 ✅ · F1 ✅ · F2 ✅ · F3 ✅ · F4 ✅ · F5 ✅ · F6 ✅ · F6.1 ✅ · F7-A ✅ · F7-B ✅ · F7-C siguiente_
+_Actualizada: 29-12-2026 · estado: F0 ✅ · F1 ✅ · F2 ✅ · F3 ✅ · F4 ✅ · F5 ✅ · F6 ✅ · F6.1 ✅ · F7-A ✅ · F7-B ✅ · F7-C ✅ · F8 siguiente_
 
 Este directorio es la documentación viva del proyecto. El código de desarrollo está en [`../dev/`](../dev/).
 
@@ -32,6 +32,7 @@ Este directorio es la documentación viva del proyecto. El código de desarrollo
 | [ADR/0010](ADR/0010-nueva-seccion-columnas.md) | Nueva sección F6.1: botón `＋ Sección`, diálogo 1–12 columnas y reparto igualitario |
 | [ADR/0011](ADR/0011-base-f7-a-i18n-rtl-autosave.md) | F7-A: i18n es/en, RTL, autosave adapter, foco en modales y atajos configurables |
 | [ADR/0012](ADR/0012-plantillas-snippets-plugins-f7-b.md) | F7-B: plantillas de página/propias, snippets, API de plugins y `loadSnippets` |
+| [ADR/0013](ADR/0013-f7-c-accesibilidad-extras.md) | F7-C: teclado/ARIA/axe, pegado HTML limpio, SVG, embed, búsqueda/reemplazo y grid diferido |
 
 ### Documentación técnica (para desarrollar)
 
@@ -43,6 +44,7 @@ Este directorio es la documentación viva del proyecto. El código de desarrollo
 | [tecnica/react.md](tecnica/react.md) | `@conexys/content-builder`: `ContentBuilder`, props, handle, valor controlado, hooks, bloques custom, UX F4/F5/F6, texto rico, assets, saneado y límites |
 | [tecnica/calidad.md](tecnica/calidad.md) | Tooling, versiones, reglas, cobertura, build y definición de "hecho" |
 | [tecnica/plugins.md](tecnica/plugins.md) | Guía de plugins F7-B: `registerBlock`, `registerAction`, `definePlugin`, hooks y límites |
+| [tecnica/accesibilidad.md](tecnica/accesibilidad.md) | Guía de accesibilidad F7-C: teclado, DnD, ARIA, foco, modo lectura y auditoría axe |
 
 ### Documentación de usuario y desarrollador consumidor
 
@@ -64,6 +66,7 @@ Este directorio es la documentación viva del proyecto. El código de desarrollo
 | [pruebas/06-nueva-seccion.md](pruebas/06-nueva-seccion.md) | Instrucciones para probar la creación de secciones nuevas y el número de columnas |
 | [pruebas/07-f7a-demo.md](pruebas/07-f7a-demo.md) | Instrucciones para probar F7-A (i18n inglés, RTL, autosave y foco) |
 | [pruebas/08-f7b-demo.md](pruebas/08-f7b-demo.md) | Instrucciones para probar F7-B (plantillas, snippets y plugins) |
+| [pruebas/09-f7c-demo.md](pruebas/09-f7c-demo.md) | Instrucciones para probar F7-C (teclado, pegado, embed, SVG, búsqueda y axe) |
 | [ejemplos/documento-ejemplo.json](ejemplos/documento-ejemplo.json) | Documento JSON de ejemplo con los bloques base |
 | [ejemplos/export-ejemplo.html](ejemplos/export-ejemplo.html) | Export standalone real del motor, con CSS y tema embebidos |
 
@@ -91,7 +94,7 @@ Este directorio es la documentación viva del proyecto. El código de desarrollo
 
 Los números de versión de herramientas, recuentos de tests y porcentajes de cobertura tienen fecha de medición; si cambian, se actualizan.
 
-## Siguientes pasos (F7-C)
+## Siguientes pasos (F8)
 
 - [ ] Biblioteca completa de bloques (lista, cita, vídeo, audio, formulario, tabla, acordeón, tabs, grid, cards…).
 - [ ] Registro de bloques con defaults, renderer HTML y componente React por tipo.

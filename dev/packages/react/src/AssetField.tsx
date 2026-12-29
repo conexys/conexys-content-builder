@@ -12,6 +12,7 @@ export interface AssetFieldProps {
   uploadAdapter?: UploadAdapter;
   mediaLibrary?: MediaLibrary;
   placeholder?: string;
+  accept?: string;
 }
 
 /**
@@ -26,6 +27,7 @@ export function AssetField({
   uploadAdapter,
   mediaLibrary,
   placeholder,
+  accept: acceptOverride,
 }: AssetFieldProps) {
   const t = useT();
   const fileRef = useRef<HTMLInputElement | null>(null);
@@ -57,7 +59,7 @@ export function AssetField({
     }
   }
 
-  const accept = uploadAdapter?.accept ?? defaultAssetAccept(kind);
+  const accept = acceptOverride ?? uploadAdapter?.accept ?? defaultAssetAccept(kind);
 
   return (
     <div className="ccb-asset-field">

@@ -173,6 +173,9 @@ const NEW_BLOCK_CSS = `/* Biblioteca F5 */
   font-weight: 600;
 }
 .ccb-icon { display: inline-block; vertical-align: middle; }
+.ccb-icon--custom { object-fit: contain; }
+.ccb-embed { position: relative; width: 100%; overflow: hidden; border-radius: var(--ccb-radius); }
+.ccb-embed iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 .ccb-form { display: flex; flex-direction: column; gap: 12px; max-width: 560px; }
 .ccb-form__title {
   margin: 0;

@@ -310,7 +310,9 @@ export const REACT_UI_CSS = `/* UI de edición (F4) */
   left: 8px;
   z-index: 30;
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
+  max-width: calc(100% - 16px);
   pointer-events: none;
 }
 .ccb-add-actions .ccb-library-trigger { position: static; top: auto; left: auto; }
@@ -566,4 +568,33 @@ export const REACT_UI_CSS = `/* UI de edición (F4) */
 `;
 
 /** Hoja completa del componente React: base + editor + UI. */
-export const CONTENT_BUILDER_CSS = `${EDITOR_CSS}\n${REACT_UI_CSS}`;
+export const CONTENT_BUILDER_CSS = `${EDITOR_CSS}\n${REACT_UI_CSS}
+/* F7-C: accesibilidad y foco visible */
+.ccb-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.ccb-react-root button:focus-visible,
+.ccb-react-root input:focus-visible,
+.ccb-react-root select:focus-visible,
+.ccb-react-root textarea:focus-visible,
+.ccb-react-viewport:focus-visible,
+.ccb-react-root [role='separator']:focus-visible {
+  outline: 2px solid #0f766e;
+  outline-offset: 2px;
+}
+.ccb-react-root [contenteditable='true']:focus-visible { outline: 2px solid #0f766e; outline-offset: 2px; }
+
+/* F7-C: buscar y reemplazar */
+.ccb-search-modal { width: 420px; max-width: 100%; }
+.ccb-search-modal label { display: flex; flex-direction: column; gap: 3px; margin-bottom: 8px; font-size: 12px; color: #475569; }
+.ccb-search-modal input { padding: 6px 8px; border: 1px solid #cbd5e1; border-radius: 6px; font: inherit; font-size: 13px; }
+.ccb-search-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; }
+`;

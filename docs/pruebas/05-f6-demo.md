@@ -76,7 +76,7 @@ cd /home/brauliorg/conexys-content-builder/dev
 pnpm e2e
 ```
 
-**Esperado:** **8 tests** en verde (Chromium; 7.º F7-A en [07-f7a-demo.md](07-f7a-demo.md) y 8.º F7-B en [08-f7b-demo.md](08-f7b-demo.md)). El de F6 cubre negrita y alineación en el texto del hero, selección de recurso desde la biblioteca de medios y subida con el adaptador de ejemplo; el 6.º es la nueva sección (`＋ Sección`, ver [06-nueva-seccion.md](06-nueva-seccion.md)). Si falta el navegador: `pnpm exec playwright install chromium`.
+**Esperado:** **9 tests** en verde (Chromium; 7.º F7-A en [07-f7a-demo.md](07-f7a-demo.md) y 8.º F7-B en [08-f7b-demo.md](08-f7b-demo.md)). El de F6 cubre negrita y alineación en el texto del hero, selección de recurso desde la biblioteca de medios y subida con el adaptador de ejemplo; el 6.º es la nueva sección (`＋ Sección`, ver [06-nueva-seccion.md](06-nueva-seccion.md)). Si falta el navegador: `pnpm exec playwright install chromium`.
 
 ## 4. Comprobación completa
 
@@ -85,7 +85,7 @@ cd /home/brauliorg/conexys-content-builder/dev
 pnpm check
 ```
 
-**Esperado (29-12-2026):** `typecheck` Ok, `lint` sin salida, tests **271** (schema 25, core 86, dom 46, react 114), build de los 4 paquetes y la demo, salida `0`. Cobertura (`pnpm test:coverage`): schema 98,58 % líneas · core 98,32 % · dom 96,93 % · react 92,86 % / 80,22 % ramas.
+**Esperado (29-12-2026):** `typecheck` Ok, `lint` sin salida, tests **289** (schema 26, core 88, dom 48, react 127), build de los 4 paquetes y la demo, salida `0`. Cobertura (`pnpm test:coverage`): schema 98,6 % líneas · core 98,34 % · dom 94,88 % · react 92,89 % / 80,89 % ramas.
 
 ## 5. Si algo falla
 

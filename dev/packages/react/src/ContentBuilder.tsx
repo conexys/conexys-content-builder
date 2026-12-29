@@ -14,7 +14,9 @@ import { createPortal } from 'react-dom';
 import {
   DndContext,
   DragOverlay,
+  KeyboardSensor,
   PointerSensor,
+  closestCenter,
   pointerWithin,
   useSensor,
   useSensors,
@@ -35,6 +37,7 @@ import {
   createRow,
   createSection,
   escapeAttribute,
+  findBlock,
   findRow,
 } from '@conexys/content-builder-core';
 import type { BlockHtmlRenderer, EditorChangeEvent } from '@conexys/content-builder-core';
@@ -62,7 +65,9 @@ import type { TemplateAdapter, TemplateDefinition } from './templates';
 import { createLocalSnippetAdapter } from './snippets';
 import type { SnippetAdapter, SnippetDefinition } from './snippets';
 import { TemplatesModal } from './TemplatesModal';
-import { DragHandle, DropZone, LibraryItem, zoneKindForDrag } from './dnd';
+import { SearchPanel } from './SearchPanel';
+import { replaceDocumentText } from './search';
+import { DragHandle, DropZone, LibraryItem, keyboardCoordinateGetter, zoneKindForDrag } from './dnd';
 import type { DragSourceData, DropData, ZoneRect } from './dnd';
 import {
   deleteSelection,
@@ -70,6 +75,7 @@ import {
   equalColumnSpans,
   getClientPoint,
   getSelectionInfo,
+  keyboardSelection,
   moveSelection,
   pixelsToGridDelta,
   resizeAdjacentSpans,
@@ -434,6 +440,7 @@ export const ContentBuilder = forwardRef<ContentBuilderHandle, ContentBuilderPro
     const resolvedShortcuts = useMemo(() => resolveShortcuts(shortcuts), [shortcuts]);
     const resolvedDir = dir ?? snapshot.document.meta?.direction;
 
+    const rootRef = useRef<HTMLDivElement | null>(null);
     const hostRef = useRef<HTMLDivElement | null>(null);
     const viewportRef = useRef<HTMLDivElement | null>(null);
     const domEditorRef = useRef<DomEditor | null>(null);
@@ -452,6 +459,8 @@ export const ContentBuilder = forwardRef<ContentBuilderHandle, ContentBuilderPro
     const [sectionColumns, setSectionColumns] = useState(2);
     const [sectionError, setSectionError] = useState<string | null>(null);
     const [organizerOpen, setOrganizerOpen] = useState(false);
+    const [searchOpen, setSearchOpen] = useState(false);
+    const [announcement, setAnnouncement] = useState('');
     const [organizerLoading, setOrganizerLoading] = useState(false);
     const [organizerError, setOrganizerError] = useState<string | null>(null);
     const [templates, setTemplates] = useState<readonly TemplateDefinition[]>(BUILTIN_TEMPLATES);
@@ -494,6 +503,19 @@ export const ContentBuilder = forwardRef<ContentBuilderHandle, ContentBuilderPro
       () => getSelectionInfo(snapshot.document, selection),
       [snapshot.document, selection],
     );
+
+    useEffect(() => {
+      if (!selectionInfo) {
+        setAnnouncement(t('a11y.selectionCleared'));
+        return;
+      }
+      const kind = t(KIND_LABEL_KEYS[selectionInfo.kind]);
+      setAnnouncement(
+        selectionInfo.blockType
+          ? t('a11y.selectedBlock', { kind, type: selectionInfo.blockType })
+          : t('a11y.selected', { kind }),
+      );
+    }, [selectionInfo, t]);
 
     // Montaje del adaptador DOM y suscripciones del editor.
     useLayoutEffect(() => {
@@ -557,6 +579,7 @@ export const ContentBuilder = forwardRef<ContentBuilderHandle, ContentBuilderPro
         setSettingsOpen(false);
         setSectionDialogOpen(false);
         setOrganizerOpen(false);
+        setSearchOpen(false);
       }
     }, [editable]);
 
@@ -854,6 +877,22 @@ export const ContentBuilder = forwardRef<ContentBuilderHandle, ContentBuilderPro
       if (!editable || typeof window === 'undefined') return;
       const handler = (event: KeyboardEvent): void => {
         if (eventIsTypingTarget(event.target)) return;
+        if (
+          !event.ctrlKey &&
+          !event.metaKey &&
+          !event.altKey &&
+          ['ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight'].includes(event.key)
+        ) {
+          const targetNode = event.target as Node | null;
+          const insideRoot = targetNode !== null && rootRef.current?.contains(targetNode);
+          if (!insideRoot && !selection) return;
+          const next = keyboardSelection(editor.document, selection, event.key);
+          if (next) {
+            event.preventDefault();
+            domEditorRef.current?.select(next);
+          }
+          return;
+        }
         if (matchesShortcut(event, resolvedShortcuts.undo)) {
           event.preventDefault();
           editor.undo();
@@ -1210,20 +1249,24 @@ export const ContentBuilder = forwardRef<ContentBuilderHandle, ContentBuilderPro
 
     const sensors = useSensors(
       useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
+      useSensor(KeyboardSensor, { coordinateGetter: keyboardCoordinateGetter }),
     );
 
     const collisionDetection = useCallback<CollisionDetection>((args) => {
       const kind = activeDragRef.current?.kind;
       if (!kind) return [];
       const targetZone = zoneKindForDrag(kind);
-      const collisions = pointerWithin(args);
-      return collisions.filter((collision) => {
-        const container = args.droppableContainers.find(
-          (item) => String(item.id) === String(collision.id),
-        );
-        const data = container?.data.current as { zoneKind?: string } | undefined;
-        return data?.zoneKind === targetZone;
-      });
+      const filter = (collisions: ReturnType<typeof pointerWithin>) =>
+        collisions.filter((collision) => {
+          const container = args.droppableContainers.find(
+            (item) => String(item.id) === String(collision.id),
+          );
+          const data = container?.data.current as { zoneKind?: string } | undefined;
+          return data?.zoneKind === targetZone;
+        });
+      const pointerCollisions = pointerWithin(args);
+      if (pointerCollisions.length > 0) return filter(pointerCollisions);
+      return filter(closestCenter(args));
     }, []);
 
     function handleDragStart(event: DragStartEvent): void {
@@ -1311,11 +1354,15 @@ export const ContentBuilder = forwardRef<ContentBuilderHandle, ContentBuilderPro
     return (
       <I18nProvider locale={locale} messages={messages}>
         <div
+          ref={rootRef}
           className={rootClassName}
           style={style}
           data-ccb-react-container=""
           dir={resolvedDir}
         >
+          <div className="ccb-sr-only" role="status" aria-live="polite" aria-atomic="true">
+            {announcement}
+          </div>
         <DndContext
           sensors={sensors}
           collisionDetection={collisionDetection}
@@ -1323,7 +1370,12 @@ export const ContentBuilder = forwardRef<ContentBuilderHandle, ContentBuilderPro
           onDragEnd={handleDragEnd}
           onDragCancel={handleDragCancel}
         >
-          <div ref={viewportRef} className={viewportClassName}>
+          <div
+            ref={viewportRef}
+            className={viewportClassName}
+            tabIndex={0}
+            aria-label={t('editor.canvasLabel')}
+          >
             <div ref={hostRef} className="ccb-react-host" />
             {portals.map((entry) => {
               const BlockView = resolvedComponents[entry.block.type];
@@ -1404,6 +1456,15 @@ export const ContentBuilder = forwardRef<ContentBuilderHandle, ContentBuilderPro
                   >
                     {t('organizer.open')}
                   </button>
+                  <button
+                    type="button"
+                    className="ccb-library-trigger ccb-search-trigger"
+                    aria-label={t('search.open')}
+                    aria-expanded={searchOpen}
+                    onClick={() => setSearchOpen(true)}
+                  >
+                    {t('search.open')}
+                  </button>
                 </div>
 
                 {sectionDialogOpen ? (
@@ -1475,6 +1536,33 @@ export const ContentBuilder = forwardRef<ContentBuilderHandle, ContentBuilderPro
                     onInsertSnippet={insertSnippet}
                     onDeleteSnippet={(snippet) => void deleteSnippet(snippet)}
                     onSaveSnippet={(name) => void saveSnippet(name)}
+                  />
+                ) : null}
+
+                {searchOpen ? (
+                  <SearchPanel
+                    document={snapshot.document}
+                    onClose={() => setSearchOpen(false)}
+                    onSelectBlock={(blockId) => {
+                      const block = findBlock(editor.document, blockId)?.block;
+                      domEditorRef.current?.select({
+                        id: blockId,
+                        kind: 'block',
+                        ...(block ? { blockType: block.type } : {}),
+                      });
+                      setSearchOpen(false);
+                    }}
+                    onReplaceAll={(query, replacement) => {
+                      const result = replaceDocumentText(editor.document, query, replacement);
+                      if (result.replacements === 0) return 0;
+                      try {
+                        editor.replaceDocument(result.document);
+                      } catch (error) {
+                        if (error instanceof CommandError) return 0;
+                        throw error;
+                      }
+                      return result.replacements;
+                    }}
                   />
                 ) : null}
 

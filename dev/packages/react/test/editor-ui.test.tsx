@@ -204,7 +204,7 @@ describe('ContentBuilder: biblioteca de bloques', () => {
     clickControl(button(container, 'Añadir bloque'), 'Añadir bloque');
     const panel = container.querySelector<HTMLElement>('[aria-label="Biblioteca de bloques"]');
     expect(panel).not.toBeNull();
-    expect(panel?.querySelectorAll('.ccb-library-item')).toHaveLength(19);
+    expect(panel?.querySelectorAll('.ccb-library-item')).toHaveLength(20);
     clickControl(button(container, 'Cerrar biblioteca'), 'Cerrar biblioteca');
     expect(container.querySelector('[aria-label="Biblioteca de bloques"]')).toBeNull();
     clickControl(button(container, 'Añadir bloque'), 'Añadir bloque');
@@ -240,7 +240,7 @@ describe('ContentBuilder: biblioteca de bloques', () => {
     const category = panel.querySelector<HTMLSelectElement>('[aria-label="Categoría de bloques"]');
     if (!category) throw new Error('Sin selector de categoría');
     setControlValue(category, 'advanced');
-    expect(panel.querySelectorAll('.ccb-library-item')).toHaveLength(4);
+    expect(panel.querySelectorAll('.ccb-library-item')).toHaveLength(5);
     setControlValue(category, 'all');
 
     const favoriteButton = panel.querySelector<HTMLButtonElement>(

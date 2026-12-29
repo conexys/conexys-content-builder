@@ -1,6 +1,6 @@
-# apps/demo — demo Vite + React (F7-B)
+# apps/demo — demo Vite + React (F7-C)
 
-Playground Vite + React que usa **`<ContentBuilder />`** del monorepo. Incluye un bloque custom React (`notice`) y ejercita F4 (UX de edición), F5 (biblioteca de 19 bloques + custom), F6 (texto rico, recursos, pickers, modal y formularios declarativos), F6.1 (nueva sección) F7-A (selector de idioma es/en, RTL, autosave con adaptador de ejemplo y estado visible) y **F7-B** (plantillas y snippets en modal, `demoPlugin` con acción en toolbar).
+Playground Vite + React que usa **`<ContentBuilder />`** del monorepo. Incluye un bloque custom React (`notice`) y ejercita F4 (UX de edición), F5 (biblioteca de 19 bloques + custom), F6 (texto rico, recursos, pickers, modal y formularios declarativos), F6.1 (nueva sección) F7-A (idioma/RTL/autosave), F7-B (plantillas, snippets, `demoPlugin`) y **F7-C** (navegación/DnD por teclado, búsqueda/reemplazo, pegado HTML limpio, embed, SVG y auditoría axe).
 
 ## Arrancar
 
@@ -23,6 +23,7 @@ Para parar: `Ctrl + C`.
 - **Texto rico**: al seleccionar el texto del hero aparece la toolbar de formato (negrita, cursiva, subrayado, listas, formato de bloque, color, enlace, alineación, tamaño, interlineado y espaciado).
 - **F7-A**: selector **Idioma** (es/en), checkbox **RTL**, estado **autosave** en la topbar y adaptador de autosave de ejemplo (`localStorage`).
 - **F7-B**: botón **Plantillas** (modal con pestañas Plantillas/Snippets, vista previa, aplicar/guardar/eliminar, guardar/insertar snippets) y acción de plugin ★ **Insertar aviso plugin** en la toolbar.
+- **F7-C**: botón **Buscar** (buscar/reemplazar), navegación con flechas y DnD por teclado, bloque `embed` (20 bloques en biblioteca), SVG en icono; e2e con auditoría `axe-core`.
 - **Recursos F6**: `uploadAdapter` y `mediaLibrary` de ejemplo en `src/main.tsx`; en imagen, vídeo y audio se puede subir o elegir de la biblioteca.
 - **Drag & drop** con dnd-kit: bloques entre columnas, columnas entre filas, filas entre secciones y secciones; el bloque en edición se protege.
 - **Resizer** de columnas: arrastra el separador; los spans se actualizan en un solo paso de historial.
@@ -33,12 +34,12 @@ Para parar: `Ctrl + C`.
 
 ## Archivos
 
-- `index.html` — página Vite (título Demo F7-B).
+- `index.html` — página Vite (título Demo F7-C).
 - `src/main.tsx` — `<DemoApp />`: estado controlado, topbar, panel, `<ContentBuilder />`.
 - `src/sample.ts` — documento de ejemplo (bloques base + `notice`).
 - `src/customBlocks.tsx` — definición `notice`, registro de la demo y componente `NoticeBlock`.
 - `src/demo.css` — carcasa, preview y bloque custom.
-- `e2e/demo.spec.ts` — tests Playwright (8).
+- `e2e/demo.spec.ts` — tests Playwright (9, uno con axe-core).
 - `public/hero.svg`.
 
 ## Notas
@@ -47,4 +48,4 @@ Para parar: `Ctrl + C`.
 - El bloque custom se renderiza por portal React; `DomEditor` lo trata como opaco.
 - Playwright: `pnpm e2e` desde `dev/` (webServer en `127.0.0.1:4173`). Si falta Chromium: `pnpm exec playwright install chromium`.
 
-Guía paso a paso: [`docs/pruebas/08-f7b-demo.md`](../../../docs/pruebas/08-f7b-demo.md) (F7-A en [07-f7a-demo.md](../../../docs/pruebas/07-f7a-demo.md); F4 en [03-f4-demo.md](../../../docs/pruebas/03-f4-demo.md)). Técnica: [`docs/tecnica/react.md`](../../../docs/tecnica/react.md).
+Guía paso a paso: [`docs/pruebas/09-f7c-demo.md`](../../../docs/pruebas/09-f7c-demo.md) (F7-B en [08-f7b-demo.md](../../../docs/pruebas/08-f7b-demo.md); F4 en [03-f4-demo.md](../../../docs/pruebas/03-f4-demo.md)). Técnica: [`docs/tecnica/react.md`](../../../docs/tecnica/react.md).

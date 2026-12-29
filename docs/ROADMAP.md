@@ -17,8 +17,8 @@ Objetivo: un paquete **TypeScript + React** para crear y editar contenido HTML c
 | F4 — UX de edición | ✅ Completada | Toolbar, biblioteca, ajustes, DnD, resizer, preview, atajos, e2e Playwright |
 | F5 — Biblioteca de bloques | ✅ Completada | 19 bloques, búsqueda/categorías/favoritos; ajustes declarativos desde F6 |
 | F6 — Recursos y texto rico | ✅ Completada | Assets desacoplados, toolbar rica, pickers, modal, formularios declarativos, XSS |
-| F7 — Extras | ⏳ En curso (F7-A ✅, F7-B ✅, F7-C siguiente) | i18n, RTL, autosave, plantillas, plugins y accesibilidad |
-| F8 — Paquete npm | ⬜ Pendiente | Build final, README, demo, changesets, CI + publish |
+| F7 — Extras | ✅ Completada (grid anidado diferido y documentado) | i18n, RTL, autosave, plantillas, plugins y accesibilidad |
+| F8 — Paquete npm | ⏳ Siguiente | Build final, README, demo, changesets, CI + publish |
 
 ## Decisiones de arranque (29-12-2026)
 
@@ -195,14 +195,16 @@ Bloques objetivo (además de los 7 de F1):
 
 **Criterio de cierre F7-B:** cumplido — plantillas y snippets operativos, plugins registrables y `pnpm check`/`pnpm test:coverage`/`pnpm e2e` en verde.
 
-#### F7-C — Accesibilidad completa y extras ⏳
+#### F7-C — Accesibilidad completa y extras ✅
 
 - DnD por teclado (`KeyboardSensor`), navegación/selección con teclado, ARIA completa, anuncios, contraste y auditoría axe.
 - Pegado HTML limpio, picker de SVG subido, `embed`, grid anidado controlado y búsqueda/reemplazo (si se decide).
 - Modo lectura documentado (`editable={false}` ya existe desde F2).
 - Guía de teclado/accesibilidad, tests y ADR-0013.
 
-**Criterio de cierre F7:** auditoría básica de accesibilidad (teclado + axe sin errores críticos) y guía de plugins; documentación de las tres fases.
+**Entregado:** `KeyboardSensor` + `keyboardCoordinateGetter`, `keyboardSelection`, viewport focusable/aria-label, anuncios `.ccb-sr-only`, `:focus-visible`; auditoría axe (`axe-core` en demo, e2e `wcag2a/aa` sin serious/critical) y correcciones de contraste/foco; pegado HTML limpio saneado en `DomEditor`; `icon.src` SVG + `AssetField` accept SVG; bloque `embed` (20 bloques); `findDocumentText`/`replaceDocumentText` + `SearchPanel`/botón Buscar; modo lectura documentado; `docs/tecnica/accesibilidad.md` y `pruebas/09-f7c-demo.md`. Decisión documentada: grid/columnas anidadas se difiere a F8+ (modelo plano por diseño).
+
+**Criterio de cierre F7:** cumplido — auditoría axe sin errores críticos/serious, teclado y ARIA básicos, guía de plugins/accesibilidad y documentación de las tres fases; **289 tests** y **9 e2e** en verde.
 
 ### F8 — Paquete npm ⬜
 

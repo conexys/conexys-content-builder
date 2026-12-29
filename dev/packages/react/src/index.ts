@@ -37,6 +37,8 @@ export {
   resetPlugins,
 } from './plugins';
 export type { PluginAction, PluginActionContext, PluginDefinition } from './plugins';
+export { findDocumentText, replaceDocumentText } from './search';
+export type { ReplaceResult, SearchMatch, SearchResult } from './search';
 export { defaultSanitizeHtml } from './sanitize';
 export type {
   AssetItem,

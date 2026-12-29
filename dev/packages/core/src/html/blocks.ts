@@ -6,6 +6,7 @@ import type {
   ButtonProps,
   CardsProps,
   DividerProps,
+  EmbedProps,
   FormProps,
   HeadingProps,
   IconProps,
@@ -274,15 +275,36 @@ function renderAudio(block: Block): string {
 
 function renderIcon(block: Block): string {
   const props = readProps<IconProps>(block);
-  const name = textOf(props.name);
-  const paths = ICON_PATHS[name];
-  if (!paths) return '';
   const size = Math.min(128, Math.max(16, Math.round(Number(props.size) || 48)));
   const color =
     typeof props.color === 'string' && CSS_COLOR_PATTERN.test(props.color) ? props.color : undefined;
   const colorStyle = color ? `color:${escapeAttribute(color)};` : '';
+  const customSrc = typeof props.src === 'string' ? sanitizeUrl(props.src, { allowDataImage: true }) : undefined;
+  if (customSrc) {
+    const image = `<img class="ccb-icon ccb-icon--custom" src="${escapeAttribute(customSrc)}" width="${size}" height="${size}" alt="" loading="lazy" decoding="async">`;
+    return `<div class="ccb-block ccb-block--icon" ${attrs(block)} style="text-align:${textAlignOf(props.align)};${colorStyle}">${image}</div>`;
+  }
+  const name = textOf(props.name);
+  const paths = ICON_PATHS[name];
+  if (!paths) return '';
   const svg = `<svg class="ccb-icon" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
   return `<div class="ccb-block ccb-block--icon" ${attrs(block)} style="text-align:${textAlignOf(props.align)};${colorStyle}">${svg}</div>`;
+}
+
+function renderEmbed(block: Block): string {
+  const props = readProps<EmbedProps>(block);
+  const src = typeof props.src === 'string' ? sanitizeUrl(props.src) : undefined;
+  if (!src) return '';
+  const title = textOf(props.title);
+  const ratio = props.aspectRatio === '4:3' || props.aspectRatio === '1:1' || props.aspectRatio === '21:9'
+    ? props.aspectRatio
+    : '16:9';
+  const cssRatio = ratio.replace(':', ' / ');
+  return wrapper(
+    block,
+    'embed',
+    `<div class="ccb-embed" style="aspect-ratio:${cssRatio}"><iframe src="${escapeAttribute(src)}" title="${escapeAttribute(title)}" loading="lazy" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe></div>`,
+  );
 }
 
 function renderForm(block: Block): string {
@@ -431,6 +453,7 @@ export const builtinHtmlRenderers: Readonly<Record<string, BlockHtmlRenderer>> =
   spacer: renderSpacer,
   video: renderVideo,
   audio: renderAudio,
+  embed: renderEmbed,
   icon: renderIcon,
   cards: renderCards,
   stats: renderStats,
