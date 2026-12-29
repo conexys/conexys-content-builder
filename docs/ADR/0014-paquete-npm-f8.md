@@ -1,6 +1,6 @@
 # ADR-0014 — F8: paquete npm único, CI y publicación
 
-- **Estado:** Aceptado (pendiente de OK final para `npm publish` y demo pública)
+- **Estado:** Aceptado — `@conexys/content-builder@0.1.0` publicado en npm (demo pública pospuesta)
 - **Fecha:** 29-12-2026
 - **Decisores:** Ditto (técnica), Braulio (empaquetado, versión y push)
 
@@ -39,16 +39,15 @@ El acceso a GitHub y el token npm (`~/.npmrc`, usuario `conexys`) quedaron verif
 - Presupuesto de bundle: `scripts/check-bundle.mjs` exige ≤360 KB raw y ≤100 KB gzip para `packages/react/dist/index.js`. Actual: **322.9 KB raw / 63.3 KB gzip**.
 - Revisión clean-room final: sin referencias comerciales en código/docs/commits (`grep` de términos prohibidos vacío).
 
-### 4. Estado y bloqueos
+### 4. Estado
 
-- Hecho en local y pusheado a `main`: empaquetado, README público, changesets, CI/release, bundle budget, ADR y docs.
-- Pendiente:
-  1. **`npm publish` real** de `@conexys/content-builder@0.1.0` (requiere OK explícito final; `npm whoami` = `conexys`; token caduca en 7 días y `~/.npmrc` está en 600).
-  2. **Demo pública en Vite** (no hay hosting configurado; se puede hacer GitHub Pages/Vercel/Netlify cuando Braulio decida).
-  3. Configurar el secreto `NPM_TOKEN` en GitHub Actions si se va a usar el workflow de release en lugar de publicar desde este entorno.
-- Límites: los `devDependencies` del manifiesto publicado incluyen referencias internas resueltas a 0.1.0; npm no las instala en consumidores, pero conviene limpiarlas en una futura versión si se desea un manifiesto más limpio; `provenance` puede requerir repo público/condiciones de npm; CI aún no se ha ejecutado en GitHub.
+- Publicado `@conexys/content-builder@0.1.0` en npm (`latest`): npm creó primero el placeholder `0.0.0-stage` (staged publishing) y, tras liberar la revisión, quedó disponible la versión operativa `0.1.0`. Verificado con `npm view` (`latest: 0.1.0`), instalación en un proyecto limpio, ejecución en Node (`blocks=20`, render OK) y `tsc --strict` con tipos del paquete.
+- `main` pusheado a `https://github.com/conexys/conexys-content-builder`; CI corregido para checkout limpio (la demo usa alias de Vite + paths de tsconfig a `packages/react/src/index.ts`, porque el paquete público ahora exporta `dist/`).
+- **Demo pública en Vite**: pospuesta por decisión de Braulio; no bloquea la publicación. Hosting a decidir.
+- **NPM_TOKEN en GitHub Actions**: el workflow `release.yml` está listo con `workflow_dispatch` y provenance; configurar el secreto si se publica desde CI (hoy se publicó desde este entorno con `~/.npmrc`).
+- Límites: los `devDependencies` del manifiesto publicado incluyen referencias internas resueltas a 0.1.0 (npm no las instala en consumidores); `provenance` puede requerir repo público/condiciones de npm; CI en GitHub debe confirmarse tras el push de la corrección de demo.
 
 ## Consecuencias
 
 - Un solo paquete público consumible con React 19+, sin publicar `core`/`dom`/`schema`; tipos internos incluidos y probados; publicación reproducible con `pnpm pack`/`npm dry-run`, CI/e2e/axe y presupuesto de bundle.
-- Publicación real y demo pública quedan como acciones externas controladas con OK de Braulio.
+- La versión 0.1.0 está publicada y consumible; la demo pública queda pospuesta.

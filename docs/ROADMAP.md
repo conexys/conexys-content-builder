@@ -18,7 +18,7 @@ Objetivo: un paquete **TypeScript + React** para crear y editar contenido HTML c
 | F5 — Biblioteca de bloques | ✅ Completada | 19 bloques, búsqueda/categorías/favoritos; ajustes declarativos desde F6 |
 | F6 — Recursos y texto rico | ✅ Completada | Assets desacoplados, toolbar rica, pickers, modal, formularios declarativos, XSS |
 | F7 — Extras | ✅ Completada (grid anidado diferido y documentado) | i18n, RTL, autosave, plantillas, plugins y accesibilidad |
-| F8 — Paquete npm | ⏳ Preparada para publicar (dry-run OK; falta OK final y demo pública) | Paquete único, CI/release, changesets y bundle listos |
+| F8 — Paquete npm | ✅ Completada (0.1.0 publicada; demo pública pospuesta) | Paquete único, CI/release, changesets, bundle y publicación npm |
 
 ## Decisiones de arranque (29-12-2026)
 
@@ -206,7 +206,7 @@ Bloques objetivo (además de los 7 de F1):
 
 **Criterio de cierre F7:** cumplido — auditoría axe sin errores críticos/serious, teclado y ARIA básicos, guía de plugins/accesibilidad y documentación de las tres fases; **289 tests** y **9 e2e** en verde.
 
-### F8 — Paquete npm ⏳
+### F8 — Paquete npm ✅
 
 > Estado (29-12-2026): acceso a GitHub y token npm verificados; paquete `@conexys/content-builder@0.1.0` empaquetado en un único paquete público, `npm publish --dry-run` OK y consumidor externo probado. Pendiente `npm publish` real (OK final) y demo pública. Ver [ADR-0014](ADR/0014-paquete-npm-f8.md) y [F8-PREP.md](F8-PREP.md).
 
@@ -220,7 +220,7 @@ Bloques objetivo (además de los 7 de F1):
 - Playwright e2e en CI; presupuesto de bundle.
 - Revisión legal clean-room final (sin nombres de clases ni assets de la referencia).
 
-**Criterio de cierre:** `@conexys/content-builder@0.1.0` (o versión pactada) publicada y consumible desde un proyecto externo.
+**Criterio de cierre:** cumplido — `@conexys/content-builder@0.1.0` publicada y consumible desde un proyecto externo. La demo pública queda pospuesta (no bloquea la publicación).
 
 ## Hitos de aceptación
 

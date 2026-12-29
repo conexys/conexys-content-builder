@@ -1,6 +1,6 @@
 # Documentación — @conexys/content-builder
 
-_Actualizada: 29-12-2026 · estado: F0 ✅ · F1 ✅ · F2 ✅ · F3 ✅ · F4 ✅ · F5 ✅ · F6 ✅ · F6.1 ✅ · F7-A ✅ · F7-B ✅ · F7-C ✅ · F8 preparada para publicar_
+_Actualizada: 29-12-2026 · estado: F0 ✅ · F1 ✅ · F2 ✅ · F3 ✅ · F4 ✅ · F5 ✅ · F6 ✅ · F6.1 ✅ · F7-A ✅ · F7-B ✅ · F7-C ✅ · F8 ✅ (0.1.0 publicada; demo pública pospuesta)_
 
 Este directorio es la documentación viva del proyecto. El código de desarrollo está en [`../dev/`](../dev/).
 
@@ -96,10 +96,9 @@ Este directorio es la documentación viva del proyecto. El código de desarrollo
 
 Los números de versión de herramientas, recuentos de tests y porcentajes de cobertura tienen fecha de medición; si cambian, se actualizan.
 
-## Siguientes pasos (F8)
+## Siguientes pasos (post-F8)
 
-- [ ] Biblioteca completa de bloques (lista, cita, vídeo, audio, formulario, tabla, acordeón, tabs, grid, cards…).
-- [ ] Registro de bloques con defaults, renderer HTML y componente React por tipo.
-- [ ] Panel de ajustes por bloque nuevo; plantillas/snippets.
-- [ ] Tests por bloque y e2e de inserción.
-- [ ] ADR de F7, docs y pruebas cuando se cierre.
+- [ ] Demo pública de Vite (pospuesta por decisión de Braulio; hosting a decidir).
+- [ ] Configurar `NPM_TOKEN` en GitHub Actions si se usa `release.yml` en lugar de publicar desde el entorno local.
+- [ ] Mantenimiento: futuras versiones con `pnpm changeset` y `CHANGELOG`; vigilar presupuesto de bundle.
+- [ ] Mejoras opcionales: grid/columnas anidadas reales, plantillas/snippets multi-bloque, más idiomas.
