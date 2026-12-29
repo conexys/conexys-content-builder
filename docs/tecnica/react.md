@@ -1,13 +1,13 @@
 # Documentación técnica — `@conexys/content-builder` (capa React)
 
-_Paquete · versión 0.1.0 · estado F6 · todavía privado (npm en F8)_
+_Paquete · versión 0.1.0 · estado F7-A · todavía privado (npm en F8)_
 
 `packages/react` es la capa React del editor. Envuelve el `Editor` de `core` y el `DomEditor` de `dom`; no reimplementa el renderizado de bloques incorporados.
 
 - **Peer dependencies:** `react >= 19.0.0`, `react-dom >= 19.0.0` (probado con 19.3.1).
 - **Dependencias:** `core`, `dom`, `schema` (workspace), `dompurify` 3.5.2 y `@dnd-kit/core` 6.3.1.
 - Entorno: navegador (usa DOM). Tests en **jsdom** con `react-dom/client` + `act`.
-- Decisiones de diseño: [ADR-0006](../ADR/0006-capa-react.md) (capa React), [ADR-0007](../ADR/0007-ux-edicion-f4.md) (UX F4), [ADR-0008](../ADR/0008-biblioteca-bloques-f5.md) (biblioteca F5) y [ADR-0009](../ADR/0009-recursos-texto-rico-f6.md) (F6).
+- Decisiones de diseño: [ADR-0006](../ADR/0006-capa-react.md) (capa React), [ADR-0007](../ADR/0007-ux-edicion-f4.md) (UX F4), [ADR-0008](../ADR/0008-biblioteca-bloques-f5.md) (biblioteca F5) y [ADR-0009](../ADR/0009-recursos-texto-rico-f6.md) (F6) y [ADR-0011](../ADR/0011-base-f7-a-i18n-rtl-autosave.md) (F7-A).
 
 ```text
 packages/react/src/
@@ -17,7 +17,10 @@ packages/react/src/
 ├── assets.ts            # interfaces UploadAdapter / MediaLibrary / AssetItem (F6)
 ├── AssetField.tsx       # campo URL + subir + biblioteca (F6)
 ├── MediaPicker.tsx      # modal de biblioteca de medios (F6)
-├── Modal.tsx            # diálogo reutilizable (F6)
+├── Modal.tsx            # diálogo reutilizable con focus trap (F6/F7-A)
+├── i18n.tsx             # mensajes es/en, I18nProvider y useT (F7-A)
+├── autosave.ts          # interfaces AutosaveAdapter/Estado (F7-A)
+├── shortcuts.ts         # atajos configurables y matcher (F7-A)
 ├── ColorPicker.tsx      # input color + paleta (F6)
 ├── IconPicker.tsx       # select + rejilla de iconos (F6)
 ├── dnd.tsx              # DropZone, LibraryItem y DragHandle (dnd-kit)
@@ -73,6 +76,12 @@ const ref = useRef<ContentBuilderHandle>(null);
 | `onSelect` | `(selection: DomSelection \| null) => void` | — | Cambios de selección del `DomEditor`. |
 | `onEditorReady` | `(editor: Editor, domEditor: DomEditor) => void` | — | Se llama al montar el adaptador DOM (útil para integraciones imperativas). |
 | `injectStyles` | `boolean` | `true` | Inyecta `CONTENT_BUILDER_CSS` (`EDITOR_CSS` + `REACT_UI_CSS`) una vez en `<head>` con `data-ccb-styles="editor"`. |
+| `locale` | `'es' \| 'en'` | `'es'` | Idioma de la UI (F7-A). |
+| `messages` | `Partial<Messages>` | — | Sobrescritura parcial de mensajes de UI. |
+| `dir` | `'ltr' \| 'rtl'` | `meta.direction` | Dirección del documento (F7-A); se aplica al wrapper, `.ccb-document` y export si se pasa. |
+| `autosaveAdapter` | `AutosaveAdapter` | — | Autosave con debounce (`save(document, {revision, source, command, signal})`, `delayMs`). |
+| `onAutosaveStatus` | `(state: AutosaveState) => void` | — | Estado `pending/saving/saved/error` + revisión/error. |
+| `shortcuts` | `ShortcutsConfig` | defaults | Atajos configurables; `null` desactiva uno (F7-A). |
 
 Si no se pasa `value` ni `defaultValue`, el editor crea un documento vacío (una sección con fila y columna).
 
@@ -341,9 +350,18 @@ La UI de edición vive en una capa absoluta `.ccb-react-overlay` (pointer-events
 - **Modal**: `Modal` (`role="dialog"`, `aria-modal`, Escape/backdrop/botón) se usa en `SettingsPanel` (variante `panel`) y `MediaPicker` (variante `dialog`). No atrapa el foco (F7).
 - **Drag & drop en formularios**: no hay reordenación de entradas; los botones «Añadir/Quitar» respetan los límites del esquema.
 
+## 8bis. F7-A: i18n, RTL, autosave, foco y atajos
+
+- **i18n**: `I18nProvider` envuelve el árbol; `ContentBuilder` calcula `t = createTranslator(locale, messages)`. Todos los componentes usan `useT()`; `esMessages`/`enMessages` tienen claves planas con interpolación `{var}`; `messages` permite override parcial. Etiquetas de los 19 bloques incorporados usan `builtinBlockMessageKeys`. `DomEditor` recibe `placeholders` traducidos y los actualiza con `setPlaceholders`. Sin provider, el traductor por defecto es español.
+- **RTL**: `dir` se aplica al wrapper `.ccb-react-root` y al `.ccb-document` vía `DomEditor` (`dir`/`setDir`); si falta, se usa `document.meta.direction`; core emite `dir` en `.ccb-document` y `<html>` standalone; CSS base usa propiedades lógicas (`padding-inline-start`, `border-inline-start`, `margin-inline`, `text-align:start`).
+- **Autosave**: suscriptor al `Editor` con debounce (`delayMs` 800 por defecto), estados `pending → saving → saved/error`, `AbortController` al desmontar, cambios pendientes durante un guardado se reprograman; ignora sincronizaciones de `value` externo y el montaje inicial; sin adaptador no hace nada.
+- **Modal**: `Modal` guarda el foco previo, enfoca el primer controlable, atrapa `Tab`/`Shift+Tab`, restaura el foco al desmontar y mantiene una pila global (`hasOpenModal`) para que `Escape` cierre solo el modal superior.
+- **Atajos**: `matchesShortcut` compara `Mod`/`Ctrl`/`Meta`/`Shift`/`Alt` y tecla de forma estricta; defaults `Mod+Z`, `Mod+Shift+Z`, `Mod+Y`, `Mod+D`, `Delete|Backspace`, `Escape`. Se ignoran dentro de inputs/contenteditable.
+- **Tema/documento**: la dirección no cambia la selección ni el historial; `meta.direction` es opcional y aditivo (sin cambio de versión).
+
 ## 9. Tests
 
-`packages/react/test/` (91 tests en jsdom con `react-dom/client` + `act`):
+`packages/react/test/` (101 tests en jsdom con `react-dom/client` + `act`):
 
 | Archivo | Nº | Cobertura funcional |
 | --- | --- | --- |
@@ -357,8 +375,9 @@ La UI de edición vive en una capa absoluta `.ccb-react-overlay` (pointer-events
 | `f6.test.tsx` | 13 | Toolbar rica (formato, alineación, enlace seguro), assets (upload, límites, errores, biblioteca, modal, adaptadores en custom), XSS |
 | `f6-units.test.tsx` | 6 | `normalizeUploadResult`, `defaultAssetAccept`, `Modal` (Escape/fondo), `ColorPicker`, `IconPicker`, `MediaPicker` |
 | `sections.test.tsx` | 4 | Diálogo «Nueva sección», 3 columnas tras la seleccionada, 2 al final por defecto + undo, 5 columnas entre secciones, Escape |
+| `f7a.test.tsx` | 10 | i18n en/override, SettingsPanel traducido, RTL prop/meta, autosave (debounce/estados/error/sin adaptador), atajos remapeados, Modal focus trap y restauración |
 
-Cobertura medida (29-12-2026): **89,13 % statements, 81,86 % ramas, 95,12 % funciones, 93,04 % líneas**.
+Cobertura medida (29-12-2026): **88,63 % statements, 80,53 % ramas, 95,29 % funciones, 92,72 % líneas**.
 
 ```bash
 pnpm --filter @conexys/content-builder typecheck
@@ -369,7 +388,7 @@ pnpm --filter @conexys/content-builder build
 
 ### E2E Playwright
 
-`dev/playwright.config.ts` + `apps/demo/e2e/demo.spec.ts` (6 tests, Chromium, `pnpm e2e`):
+`dev/playwright.config.ts` + `apps/demo/e2e/demo.spec.ts` (7 tests, Chromium, `pnpm e2e`):
 
 1. carga, edición de texto con commit, biblioteca (clic), undo/redo;
 2. toolbar (duplicar/eliminar), panel de ajustes, preview móvil con apilado, descarga de HTML y comprobación de contenido;
@@ -377,16 +396,19 @@ pnpm --filter @conexys/content-builder build
 4. biblioteca F5: búsqueda de «acordeón», filtro avanzado (4 incorporados + `notice`), favoritos e inserción de un bloque nuevo.
 5. F6: negrita y alineación en el texto del hero, selección de recurso desde la biblioteca de medios y subida con el adaptador de ejemplo.
 6. F6.1: nueva sección con 3 columnas creada desde `＋ Sección` (suma 12 y sección seleccionada).
+7. F7-A: cambio a inglés, activación de RTL, inserción de un bloque y espera de `autosave: saved`.
 
 `webServer` arranca Vite con `--host 127.0.0.1 --port 4173`. Si falta el navegador de la versión de Playwright: `pnpm exec playwright install chromium`. Solo Chromium; CI en F8.
 
 ---
 
-## 10. Limitaciones conocidas de F6
+## 10. Limitaciones conocidas de F7-A
 
 - El formato inline depende de `document.execCommand` (obsoleto pero ampliamente soportado); está aislado en `RichTextToolbar`. En navegadores sin soporte, los controles de bloque siguen funcionando.
 - `fontSize`, `lineHeight` y `letterSpacing` se aplican al bloque completo, no a una selección parcial.
 - La toolbar rica solo existe para `text`; `heading` sigue siendo texto plano.
+- i18n es/en sin pluralización avanzada ni formatos de fecha/número; el padding de sección sigue siendo físico (top/right/bottom/left).
+- Autosave sin reintentos/backoff y sin guardar cambios externos de `value`; el foco del `Modal` no usa `inert` en el fondo; atajos solo combinaciones simples; DnD por teclado y auditoría axe quedan para F7-C.
 - `Modal` no tiene focus trap ni restaura el foco al cerrar (F7); `MediaPicker` carga la lista y filtra en cliente, sin paginación.
 - `AssetField` no cancela subidas (`AbortSignal` se expone en el tipo pero no se usa) ni muestra progreso; sin adaptador no hay subida.
 - Los formularios declarativos añaden/quitan entradas al final (sin reordenar); los límites están en el esquema.

@@ -553,7 +553,7 @@ Recuerda:
 
 ## 9. Tests
 
-`test/` (84 tests):
+`test/` (86 tests):
 
 | Archivo | Cobertura funcional |
 | --- | --- |
@@ -561,10 +561,10 @@ Recuerda:
 | `commands.test.ts` (24) | todos los comandos (incluido `row/set-spans`), errores, no-ops, inmutabilidad, límites |
 | `editor.test.ts` (12) | dispatch, undo/redo, límite de historial, eventos, suscripción, registro custom, `createId` |
 | `escape.test.ts` (5) | escape HTML, `sanitizeUrl` (entidades, esquemas, data:image), `styleString` |
-| `html-export.test.ts` (11) | render de bloques/ajustes, sanitizadores, URLs, custom renderers, standalone, tema |
+| `html-export.test.ts` (13) | render de bloques/ajustes, sanitizadores, URLs, custom renderers, standalone, tema, `dir` RTL en fragmento/standalone |
 | `blocks-extra.test.ts` (13) | renderers de list, quote, subtitle, video (YouTube/youtu.be/Vimeo/directo), audio, icon, form, table, cards, stats, accordion y tabs; URLs peligrosas; estilos F6 de `text` y valores inválidos omitidos |
 
-Cobertura medida (29-12-2026): **96,62 % statements, 90,4 % ramas, 98,19 % funciones, 98,31 % líneas**. 19 bloques incorporados con renderer HTML propio (`builtinHtmlRenderers`) y CSS en `BASE_CSS`. `renderText` aplica `align`/`fontSize`/`lineHeight`/`letterSpacing` cuando son válidos; sin saneador, el HTML de texto se escapa.
+Cobertura medida (29-12-2026): **96,63 % statements, 90,5 % ramas, 98,19 % funciones, 98,32 % líneas**. 19 bloques incorporados con renderer HTML propio (`builtinHtmlRenderers`) y CSS en `BASE_CSS`. `renderText` aplica `align`/`fontSize`/`lineHeight`/`letterSpacing` cuando son válidos; sin saneador, el HTML de texto se escapa. `HtmlExportOptions.dir` y `meta.direction` emiten `dir` en `.ccb-document` y en `<html>` standalone.
 
 ```bash
 pnpm --filter @conexys/content-builder-core test

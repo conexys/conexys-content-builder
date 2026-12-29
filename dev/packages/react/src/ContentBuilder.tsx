@@ -41,9 +41,15 @@ import { CONTENT_BUILDER_CSS } from './ui-css';
 import { applyDropToEditor } from './drop';
 import { directChildren, findElementById } from './dom-utils';
 import { SettingsPanel } from './SettingsPanel';
-import { Modal } from './Modal';
+import { Modal, hasOpenModal } from './Modal';
 import { RichTextToolbar } from './RichTextToolbar';
 import type { MediaLibrary, UploadAdapter } from './assets';
+import { I18nProvider, builtinBlockMessageKeys, createTranslator } from './i18n';
+import type { Locale, MessageKey, Messages } from './i18n';
+import type { AutosaveAdapter, AutosaveState } from './autosave';
+import { DEFAULT_AUTOSAVE_DELAY_MS } from './autosave';
+import { matchesShortcut, resolveShortcuts } from './shortcuts';
+import type { ShortcutsConfig } from './shortcuts';
 import { DragHandle, DropZone, LibraryItem, zoneKindForDrag } from './dnd';
 import type { DragSourceData, DropData, ZoneRect } from './dnd';
 import {
@@ -115,6 +121,18 @@ export interface ContentBuilderProps {
   onEditorReady?: (editor: Editor, domEditor: DomEditor) => void;
   /** Inyecta el CSS del componente en `<head>` una vez (por defecto true). */
   injectStyles?: boolean;
+  /** Idioma de la UI de edición (`es` por defecto). */
+  locale?: Locale;
+  /** Sobrescritura parcial de mensajes de UI (i18n). */
+  messages?: Partial<Messages>;
+  /** Dirección del documento (`ltr`/`rtl`); si se omite, usa `meta.direction`. */
+  dir?: 'ltr' | 'rtl';
+  /** Adaptador de autoguardado con debounce; sin él no hay autosave. */
+  autosaveAdapter?: AutosaveAdapter;
+  /** Estado de autosave (pending/saving/saved/error). */
+  onAutosaveStatus?: (state: AutosaveState) => void;
+  /** Atajos de teclado configurables; `null` desactiva uno. */
+  shortcuts?: ShortcutsConfig;
 }
 
 interface PortalEntry {
@@ -199,18 +217,18 @@ interface ToolbarPosition {
   left: number;
 }
 
-const KIND_LABELS: Record<'block' | 'column' | 'row' | 'section', string> = {
-  block: 'bloque',
-  column: 'columna',
-  row: 'fila',
-  section: 'sección',
+const KIND_LABEL_KEYS: Record<'block' | 'column' | 'row' | 'section', MessageKey> = {
+  block: 'kind.block',
+  column: 'kind.column',
+  row: 'kind.row',
+  section: 'kind.section',
 };
 
-const CATEGORY_LABELS: Record<string, string> = {
-  basic: 'Básico',
-  media: 'Medios',
-  layout: 'Diseño',
-  advanced: 'Avanzado',
+const CATEGORY_LABEL_KEYS: Record<string, MessageKey> = {
+  basic: 'category.basic',
+  media: 'category.media',
+  layout: 'category.layout',
+  advanced: 'category.advanced',
 };
 
 const DEFAULT_BLOCK_TYPES = new Set(defaultBlockRegistry.list().map((item) => item.type));
@@ -312,6 +330,7 @@ interface LatestCallbacks {
   onSelect?: ContentBuilderProps['onSelect'];
   onEditorReady?: ContentBuilderProps['onEditorReady'];
   sanitizeHtml?: ContentBuilderProps['sanitizeHtml'];
+  onAutosaveStatus?: ContentBuilderProps['onAutosaveStatus'];
 }
 
 /**
@@ -341,6 +360,12 @@ export const ContentBuilder = forwardRef<ContentBuilderHandle, ContentBuilderPro
       onSelect,
       onEditorReady,
       injectStyles = true,
+      locale = 'es',
+      messages,
+      dir,
+      autosaveAdapter,
+      onAutosaveStatus,
+      shortcuts,
     } = props;
 
     const resolvedRegistry = registry ?? defaultBlockRegistry;
@@ -351,6 +376,9 @@ export const ContentBuilder = forwardRef<ContentBuilderHandle, ContentBuilderPro
         }),
     );
     const snapshot = useEditorState(editor);
+    const t = useMemo(() => createTranslator(locale, messages), [locale, messages]);
+    const resolvedShortcuts = useMemo(() => resolveShortcuts(shortcuts), [shortcuts]);
+    const resolvedDir = dir ?? snapshot.document.meta?.direction;
 
     const hostRef = useRef<HTMLDivElement | null>(null);
     const viewportRef = useRef<HTMLDivElement | null>(null);
@@ -388,10 +416,11 @@ export const ContentBuilder = forwardRef<ContentBuilderHandle, ContentBuilderPro
       onSelect,
       onEditorReady,
       sanitizeHtml,
+      onAutosaveStatus,
     });
 
     useLayoutEffect(() => {
-      latestRef.current = { onChange, onSelect, onEditorReady, sanitizeHtml };
+      latestRef.current = { onChange, onSelect, onEditorReady, sanitizeHtml, onAutosaveStatus };
     });
 
     const selectionInfo = useMemo(
@@ -420,6 +449,11 @@ export const ContentBuilder = forwardRef<ContentBuilderHandle, ContentBuilderPro
         renderers,
         theme,
         opaqueBlockTypes: customTypes,
+        dir: resolvedDir,
+        placeholders: {
+          text: t('editor.textPlaceholder'),
+          heading: t('editor.headingPlaceholder'),
+        },
       });
       domEditorRef.current = dom;
 
@@ -462,6 +496,94 @@ export const ContentBuilder = forwardRef<ContentBuilderHandle, ContentBuilderPro
     useEffect(() => {
       domEditorRef.current?.setTheme(theme);
     }, [theme]);
+
+    // Dirección RTL/LTR y placeholders traducidos.
+    useEffect(() => {
+      domEditorRef.current?.setDir(resolvedDir);
+    }, [resolvedDir]);
+
+    useEffect(() => {
+      domEditorRef.current?.setPlaceholders({
+        text: t('editor.textPlaceholder'),
+        heading: t('editor.headingPlaceholder'),
+      });
+    }, [t]);
+
+    // Autosave con debounce y estado (pending → saving → saved/error).
+    useEffect(() => {
+      if (!autosaveAdapter) return;
+      let timer: ReturnType<typeof setTimeout> | null = null;
+      let pending: { document: Document; event: EditorChangeEvent } | null = null;
+      let saving = false;
+      let disposed = false;
+      let controller: AbortController | null = null;
+      const delay = autosaveAdapter.delayMs ?? DEFAULT_AUTOSAVE_DELAY_MS;
+      const notify = (status: AutosaveState['status'], revision: number | null, error?: unknown): void => {
+        latestRef.current.onAutosaveStatus?.({
+          status,
+          revision,
+          ...(error === undefined ? {} : { error }),
+        });
+      };
+      const scheduleNext = (): void => {
+        if (!pending || disposed) return;
+        if (timer) clearTimeout(timer);
+        timer = setTimeout(() => {
+          timer = null;
+          flush();
+        }, 0);
+      };
+      const flush = (): void => {
+        if (disposed || saving || !pending) return;
+        const { document, event } = pending;
+        pending = null;
+        controller = new AbortController();
+        saving = true;
+        notify('saving', event.revision);
+        let result: Promise<void> | void;
+        try {
+          result = autosaveAdapter.save(document, {
+            revision: event.revision,
+            source: event.source,
+            command: event.command,
+            signal: controller.signal,
+          });
+        } catch (error) {
+          saving = false;
+          notify('error', event.revision, error);
+          return;
+        }
+        Promise.resolve(result)
+          .then(() => {
+            if (disposed) return;
+            saving = false;
+            notify('saved', event.revision);
+            scheduleNext();
+          })
+          .catch((error: unknown) => {
+            if (disposed) return;
+            saving = false;
+            notify('error', event.revision, error);
+            scheduleNext();
+          });
+      };
+      const unsubscribe = editor.subscribe((event) => {
+        if (syncingExternalRef.current) return;
+        pending = { document: event.document, event };
+        notify('pending', event.revision);
+        if (timer) clearTimeout(timer);
+        timer = setTimeout(() => {
+          timer = null;
+          flush();
+        }, delay);
+      });
+      return () => {
+        disposed = true;
+        if (timer) clearTimeout(timer);
+        controller?.abort();
+        unsubscribe();
+      };
+    }, [editor, autosaveAdapter]);
 
     // Sincronización de `value` controlado cuando cambia desde fuera.
     useEffect(() => {
@@ -634,35 +756,35 @@ export const ContentBuilder = forwardRef<ContentBuilderHandle, ContentBuilderPro
       if (!editable || typeof window === 'undefined') return;
       const handler = (event: KeyboardEvent): void => {
         if (eventIsTypingTarget(event.target)) return;
-        const mod = event.ctrlKey || event.metaKey;
-        const key = event.key.toLowerCase();
-
-        if (mod && key === 'z') {
+        if (matchesShortcut(event, resolvedShortcuts.undo)) {
           event.preventDefault();
-          if (event.shiftKey) editor.redo();
-          else editor.undo();
+          editor.undo();
           return;
         }
-        if (mod && key === 'y') {
+        if (
+          matchesShortcut(event, resolvedShortcuts.redo) ||
+          matchesShortcut(event, resolvedShortcuts.redoAlt)
+        ) {
           event.preventDefault();
           editor.redo();
           return;
         }
-        if (mod && key === 'd') {
+        if (matchesShortcut(event, resolvedShortcuts.duplicate)) {
           if (selectionInfo?.canDuplicate) {
             event.preventDefault();
             onDuplicate();
           }
           return;
         }
-        if (event.key === 'Delete' || event.key === 'Backspace') {
+        if (matchesShortcut(event, resolvedShortcuts.delete)) {
           if (selectionInfo?.canDelete) {
             event.preventDefault();
             onDelete();
           }
           return;
         }
-        if (event.key === 'Escape') {
+        if (matchesShortcut(event, resolvedShortcuts.escape)) {
+          if (hasOpenModal()) return;
           if (sectionDialogOpen) {
             event.preventDefault();
             setSectionDialogOpen(false);
@@ -954,29 +1076,44 @@ export const ContentBuilder = forwardRef<ContentBuilderHandle, ContentBuilderPro
           (components !== undefined && components[definition.type] !== undefined),
       );
     const normalizedQuery = libraryQuery.trim().toLowerCase();
+    const localizedLabel = (type: string, fallback: string): string => {
+      const key = builtinBlockMessageKeys[type];
+      return key ? t(key) : fallback;
+    };
     const filteredLibrary = libraryDefinitions.filter((definition) => {
       if (libraryCategory !== 'all' && definition.category !== libraryCategory) return false;
       if (libraryFavoritesOnly && !favorites.has(definition.type)) return false;
       if (!normalizedQuery) return true;
-      const categoryLabel = (CATEGORY_LABELS[definition.category] ?? definition.category).toLowerCase();
+      const categoryKey = CATEGORY_LABEL_KEYS[definition.category];
+      const categoryLabel = (categoryKey ? t(categoryKey) : definition.category).toLowerCase();
       return (
+        localizedLabel(definition.type, definition.label).toLowerCase().includes(normalizedQuery) ||
         definition.label.toLowerCase().includes(normalizedQuery) ||
         definition.type.includes(normalizedQuery) ||
         categoryLabel.includes(normalizedQuery)
       );
     });
-    const groupedLibrary = LIBRARY_CATEGORIES.map((category) => ({
-      category,
-      label: CATEGORY_LABELS[category] ?? category,
-      items: filteredLibrary.filter((definition) => definition.category === category),
-    })).filter((group) => group.items.length > 0);
-    const dragLabel = activeDrag?.label ?? 'Mover';
+    const groupedLibrary = LIBRARY_CATEGORIES.map((category) => {
+      const categoryKey = CATEGORY_LABEL_KEYS[category];
+      return {
+        category,
+        label: categoryKey ? t(categoryKey) : category,
+        items: filteredLibrary.filter((definition) => definition.category === category),
+      };
+    }).filter((group) => group.items.length > 0);
+    const dragLabel = activeDrag?.label ?? t('common.move');
     const toolbarStyle = toolbarPosition
       ? { top: toolbarPosition.top, left: toolbarPosition.left }
       : { top: 8, left: 8 };
 
     return (
-      <div className={rootClassName} style={style} data-ccb-react-container="">
+      <I18nProvider locale={locale} messages={messages}>
+        <div
+          className={rootClassName}
+          style={style}
+          data-ccb-react-container=""
+          dir={resolvedDir}
+        >
         <DndContext
           sensors={sensors}
           collisionDetection={collisionDetection}
@@ -993,7 +1130,7 @@ export const ContentBuilder = forwardRef<ContentBuilderHandle, ContentBuilderPro
                 <BlockErrorBoundary
                   fallback={
                     <div className="ccb-react-block-error" role="alert">
-                      No se pudo renderizar el bloque «{entry.block.type}».
+                      {t('error.blockRender', { type: entry.block.type })}
                     </div>
                   }
                 >
@@ -1024,9 +1161,9 @@ export const ContentBuilder = forwardRef<ContentBuilderHandle, ContentBuilderPro
                     className="ccb-column-resizer"
                     style={{ top: info.top, left: info.left, height: info.height }}
                     role="separator"
-                    aria-label="Redimensionar columnas"
+                    aria-label={t('section.resizeAria')}
                     aria-orientation="vertical"
-                    title="Arrastra para redimensionar las columnas"
+                    title={t('section.resizeTitle')}
                     onPointerDown={(event) => startResize(event, info)}
                   />
                 ))}
@@ -1035,53 +1172,51 @@ export const ContentBuilder = forwardRef<ContentBuilderHandle, ContentBuilderPro
                   <button
                     type="button"
                     className="ccb-library-trigger"
-                    aria-label="Añadir bloque"
+                    aria-label={t('library.addBlockAria')}
                     aria-expanded={libraryOpen}
                     onClick={() => setLibraryOpen((open) => !open)}
                   >
-                    ＋ Bloque
+                    {t('library.addBlock')}
                   </button>
                   <button
                     type="button"
                     className="ccb-library-trigger ccb-section-trigger"
-                    aria-label="Añadir sección"
+                    aria-label={t('section.addAria')}
                     aria-expanded={sectionDialogOpen}
                     onClick={() => {
                       setSectionError(null);
                       setSectionDialogOpen(true);
                     }}
                   >
-                    ＋ Sección
+                    {t('section.add')}
                   </button>
                 </div>
 
                 {sectionDialogOpen ? (
                   <Modal
-                    title="Nueva sección"
+                    title={t('section.title')}
                     onClose={() => setSectionDialogOpen(false)}
                     variant="dialog"
                     className="ccb-section-modal"
-                    closeLabel="Cerrar nueva sección"
+                    closeLabel={t('section.close')}
                   >
                     <label>
-                      Número de columnas
+                      {t('section.columnsLabel')}
                       <select
-                        aria-label="Número de columnas"
+                        aria-label={t('section.columnsLabel')}
                         value={String(sectionColumns)}
                         onChange={(event) => setSectionColumns(Number(event.target.value))}
                       >
                         {Array.from({ length: 12 }, (_, index) => index + 1).map((count) => (
                           <option key={count} value={count}>
-                            {count} {count === 1 ? 'columna' : 'columnas'}
+                            {count} {count === 1 ? t('section.column') : t('section.columns')}
                           </option>
                         ))}
                       </select>
                     </label>
                     <p className="ccb-settings-note">
-                      {selectionInfo?.sectionId
-                        ? 'Se insertará después de la sección seleccionada.'
-                        : 'Se insertará al final del documento.'}{' '}
-                      Las columnas se reparten el ancho de forma equitativa.
+                      {selectionInfo?.sectionId ? t('section.afterSelected') : t('section.atEnd')}{' '}
+                      {t('section.evenNote')}
                     </p>
                     {sectionError ? (
                       <p className="ccb-settings-warning" role="alert">
@@ -1094,59 +1229,60 @@ export const ContentBuilder = forwardRef<ContentBuilderHandle, ContentBuilderPro
                         className="ccb-settings-apply"
                         onClick={() => setSectionDialogOpen(false)}
                       >
-                        Cancelar
+                        {t('section.cancel')}
                       </button>
                       <button
                         type="button"
                         className="ccb-settings-apply ccb-settings-apply--primary"
-                        aria-label="Crear sección"
+                        aria-label={t('section.create')}
                         onClick={createSectionWithColumns}
                       >
-                        Crear sección
+                        {t('section.create')}
                       </button>
                     </div>
                   </Modal>
                 ) : null}
 
                 {libraryOpen ? (
-                  <div className="ccb-library-panel" role="dialog" aria-label="Biblioteca de bloques">
+                  <div className="ccb-library-panel" role="dialog" aria-label={t('library.title')}>
                     <div className="ccb-panel-head">
-                      <h3 className="ccb-panel-title">Biblioteca de bloques</h3>
+                      <h3 className="ccb-panel-title">{t('library.title')}</h3>
                       <button
                         type="button"
                         className="ccb-panel-close"
-                        aria-label="Cerrar biblioteca"
+                        aria-label={t('library.close')}
                         onClick={() => setLibraryOpen(false)}
                       >
                         ×
                       </button>
                     </div>
-                    <p className="ccb-settings-note">
-                      Haz clic para insertar o arrastra un bloque a una columna.
-                    </p>
+                    <p className="ccb-settings-note">{t('library.hint')}</p>
                     <div className="ccb-library-tools">
                       <input
                         type="search"
                         className="ccb-library-search"
-                        aria-label="Buscar bloques"
-                        placeholder="Buscar bloques…"
+                        aria-label={t('library.searchAria')}
+                        placeholder={t('library.searchPlaceholder')}
                         value={libraryQuery}
                         onChange={(event) => setLibraryQuery(event.target.value)}
                       />
                       <div className="ccb-library-filters">
                         <select
-                          aria-label="Categoría de bloques"
+                          aria-label={t('library.categoryAria')}
                           value={libraryCategory}
                           onChange={(event) =>
                             setLibraryCategory(event.target.value as LibraryCategory)
                           }
                         >
-                          <option value="all">Todas las categorías</option>
-                          {LIBRARY_CATEGORIES.map((category) => (
-                            <option key={category} value={category}>
-                              {CATEGORY_LABELS[category] ?? category}
-                            </option>
-                          ))}
+                          <option value="all">{t('library.allCategories')}</option>
+                          {LIBRARY_CATEGORIES.map((category) => {
+                            const categoryKey = CATEGORY_LABEL_KEYS[category];
+                            return (
+                              <option key={category} value={category}>
+                                {categoryKey ? t(categoryKey) : category}
+                              </option>
+                            );
+                          })}
                         </select>
                         <label className="ccb-library-fav-filter">
                           <input
@@ -1154,12 +1290,12 @@ export const ContentBuilder = forwardRef<ContentBuilderHandle, ContentBuilderPro
                             checked={libraryFavoritesOnly}
                             onChange={(event) => setLibraryFavoritesOnly(event.target.checked)}
                           />
-                          ★ Favoritos
+                          {t('library.favorites')}
                         </label>
                       </div>
                     </div>
                     {groupedLibrary.length === 0 ? (
-                      <p className="ccb-library-empty">Sin resultados.</p>
+                      <p className="ccb-library-empty">{t('library.empty')}</p>
                     ) : (
                       groupedLibrary.map((group) => (
                         <div key={group.category}>
@@ -1169,8 +1305,14 @@ export const ContentBuilder = forwardRef<ContentBuilderHandle, ContentBuilderPro
                               <LibraryItem
                                 key={definition.type}
                                 type={definition.type}
-                                label={definition.label}
-                                hint={`${CATEGORY_LABELS[definition.category] ?? definition.category} · ${definition.type}`}
+                                label={localizedLabel(definition.type, definition.label)}
+                                hint={t('library.itemHint', {
+                                  category: (() => {
+                                    const key = CATEGORY_LABEL_KEYS[definition.category];
+                                    return key ? t(key) : definition.category;
+                                  })(),
+                                  type: definition.type,
+                                })}
                                 favorite={favorites.has(definition.type)}
                                 onToggleFavorite={() => toggleFavorite(definition.type)}
                                 onSelect={() => insertFromLibrary(definition.type)}
@@ -1181,9 +1323,7 @@ export const ContentBuilder = forwardRef<ContentBuilderHandle, ContentBuilderPro
                       ))
                     )}
                     {libraryTarget === null ? (
-                      <p className="ccb-settings-warning">
-                        No hay columnas en el documento; añade una sección/fila/columna desde la API.
-                      </p>
+                      <p className="ccb-settings-warning">{t('library.noColumns')}</p>
                     ) : null}
                   </div>
                 ) : null}
@@ -1193,22 +1333,24 @@ export const ContentBuilder = forwardRef<ContentBuilderHandle, ContentBuilderPro
                     className="ccb-editor-toolbar"
                     style={toolbarStyle}
                     role="toolbar"
-                    aria-label={`Acciones para ${KIND_LABELS[selectionInfo.kind]}`}
+                    aria-label={t('toolbar.actionsAria', {
+                      kind: t(KIND_LABEL_KEYS[selectionInfo.kind]),
+                    })}
                   >
                     <DragHandle
                       kind={selectionInfo.kind}
                       id={selectionInfo.id}
-                      label={KIND_LABELS[selectionInfo.kind]}
+                      label={t(KIND_LABEL_KEYS[selectionInfo.kind])}
                     >
                       ⠿
                     </DragHandle>
-                    <span className="ccb-toolbar-label">{KIND_LABELS[selectionInfo.kind]}</span>
+                    <span className="ccb-toolbar-label">{t(KIND_LABEL_KEYS[selectionInfo.kind])}</span>
                     <span className="ccb-toolbar-sep" />
                     <button
                       type="button"
                       className="ccb-toolbar-btn"
-                      aria-label="Mover arriba"
-                      title="Mover arriba"
+                      aria-label={t('toolbar.moveUp')}
+                      title={t('toolbar.moveUp')}
                       disabled={!selectionInfo.canMoveUp}
                       onClick={() => onMove(-1)}
                     >
@@ -1217,8 +1359,8 @@ export const ContentBuilder = forwardRef<ContentBuilderHandle, ContentBuilderPro
                     <button
                       type="button"
                       className="ccb-toolbar-btn"
-                      aria-label="Mover abajo"
-                      title="Mover abajo"
+                      aria-label={t('toolbar.moveDown')}
+                      title={t('toolbar.moveDown')}
                       disabled={!selectionInfo.canMoveDown}
                       onClick={() => onMove(1)}
                     >
@@ -1229,8 +1371,8 @@ export const ContentBuilder = forwardRef<ContentBuilderHandle, ContentBuilderPro
                       <button
                         type="button"
                         className="ccb-toolbar-btn"
-                        aria-label="Duplicar"
-                        title="Duplicar bloque"
+                        aria-label={t('toolbar.duplicate')}
+                        title={t('toolbar.duplicateTitle')}
                         onClick={onDuplicate}
                       >
                         ⧉
@@ -1239,8 +1381,8 @@ export const ContentBuilder = forwardRef<ContentBuilderHandle, ContentBuilderPro
                     <button
                       type="button"
                       className="ccb-toolbar-btn ccb-toolbar-btn--danger"
-                      aria-label="Eliminar"
-                      title="Eliminar"
+                      aria-label={t('toolbar.delete')}
+                      title={t('toolbar.delete')}
                       disabled={!selectionInfo.canDelete}
                       onClick={onDelete}
                     >
@@ -1254,9 +1396,9 @@ export const ContentBuilder = forwardRef<ContentBuilderHandle, ContentBuilderPro
                             ? 'ccb-toolbar-btn ccb-toolbar-btn--active'
                             : 'ccb-toolbar-btn'
                         }
-                        aria-label="Ajustes del bloque"
+                        aria-label={t('toolbar.settings')}
                         aria-pressed={settingsOpen}
-                        title="Ajustes del bloque"
+                        title={t('toolbar.settingsTitle')}
                         onClick={() => setSettingsOpen((open) => !open)}
                       >
                         ⚙
@@ -1302,7 +1444,8 @@ export const ContentBuilder = forwardRef<ContentBuilderHandle, ContentBuilderPro
             {activeDrag ? <div className="ccb-drag-preview">{dragLabel}</div> : null}
           </DragOverlay>
         </DndContext>
-      </div>
+        </div>
+      </I18nProvider>
     );
   },
 );

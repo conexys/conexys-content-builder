@@ -224,17 +224,41 @@ Regla: una casilla se marca solo cuando hay **evidencia** (test, comando verde o
 - [x] `pnpm check`, `pnpm test:coverage` y `pnpm e2e` (6 tests) en verde
 - [x] Documentación: ADR-0010, `pruebas/06-nueva-seccion.md`, README/ROADMAP/PARITY/ARCHITECTURE/tecnica/guias
 
-## F7 — Extras ⬜
+## F7 — Extras ⏳ (en curso por fases)
 
-- [ ] Plantillas de página y de usuario
-- [ ] RTL
-- [ ] Atajos completos
-- [ ] i18n es/en de la UI
-- [ ] Autosave adapter
-- [ ] API de plugins (`registerBlock`, `registerAction`, hooks)
-- [ ] Accesibilidad: teclado, ARIA, foco, auditoría axe
-- [ ] Modo lectura / múltiples áreas (si se decide)
+### F7-A — Base de producto ✅
+
+- [x] i18n de UI es/en: prop `locale`, catálogo `esMessages`/`enMessages`, override `messages`, placeholders de edición y etiquetas de bloques
+- [x] RTL: prop `dir` + `meta.direction`, `dir` en wrapper/documento/export y CSS lógico
+- [x] Autosave adapter con debounce (`autosaveAdapter.save`), estados `pending/saving/saved/error`, `AbortSignal` y sin adaptador = no-op
+- [x] Modal con focus trap, restauración del foco y pila para Escape del modal superior
+- [x] Atajos configurables y documentados (`ShortcutsConfig`, `Mod`, `null` desactiva)
+- [x] Anuncios/aria básicos y foco visible en componentes y controles nuevos
+- [x] Tests: schema 25, core 86, dom 46, react 101; total **258**; e2e 7.º (idioma, RTL, autosave)
+- [x] Demo F7-A: selector Idioma, checkbox RTL, estado autosave y adaptador de ejemplo
+- [x] `pnpm check`, `pnpm test:coverage` y `pnpm e2e` (7 tests) en verde
+- [x] Documentación: ADR-0011, `pruebas/07-f7a-demo.md`, README/ROADMAP/PARITY/ARCHITECTURE/técnica/guías
+
+### F7-B — Plantillas y plugins ⬜
+
+- [ ] Plantillas de página incorporadas y plantillas propias (modal, vista previa, aplicar con undo)
+- [ ] Adaptador de plantillas (`templateAdapter`) y fallback `localStorage`
+- [ ] Snippets/bloques reutilizables y `loadSnippets`
+- [ ] API de plugins: `registerBlock`, `registerAction`, hooks `onChange`/`onSelect` y eventos públicos
+- [ ] Guía de plugins y ejemplo en la demo
+- [ ] Tests y documentación (ADR-0012)
+
+### F7-C — Accesibilidad completa y extras ⬜
+
+- [ ] Drag & drop por teclado (`KeyboardSensor`), navegación/selección con teclado y foco visible
+- [ ] ARIA completa, anuncios de cambios y contraste; auditoría con axe sin errores críticos
+- [ ] Pegado de HTML limpio (limpieza de markup)
+- [ ] Picker de SVG subido; bloque `embed`
+- [ ] Grid/columnas anidadas controladas
+- [ ] Búsqueda y reemplazo (si se decide)
+- [ ] Modo lectura documentado (ya existe `editable={false}` desde F2)
 - [ ] Documentar referencias de teclado y accesibilidad
+- [ ] Tests y documentación (ADR-0013)
 
 ## F8 — Paquete npm ⬜
 

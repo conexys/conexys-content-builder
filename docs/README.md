@@ -1,6 +1,6 @@
 # Documentación — @conexys/content-builder
 
-_Actualizada: 29-12-2026 · estado: F0 ✅ · F1 ✅ · F2 ✅ · F3 ✅ · F4 ✅ · F5 ✅ · F6 ✅ · F6.1 (nueva sección) ✅ · F7 siguiente_
+_Actualizada: 29-12-2026 · estado: F0 ✅ · F1 ✅ · F2 ✅ · F3 ✅ · F4 ✅ · F5 ✅ · F6 ✅ · F6.1 ✅ · F7-A ✅ · F7-B siguiente_
 
 Este directorio es la documentación viva del proyecto. El código de desarrollo está en [`../dev/`](../dev/).
 
@@ -30,6 +30,7 @@ Este directorio es la documentación viva del proyecto. El código de desarrollo
 | [ADR/0008](ADR/0008-biblioteca-bloques-f5.md) | Biblioteca F5: 19 bloques, búsqueda/categorías/favoritos (editor JSON sustituido en F6) |
 | [ADR/0009](ADR/0009-recursos-texto-rico-f6.md) | Recursos y texto rico F6: `uploadAdapter`/`mediaLibrary`, toolbar rica, pickers, modal y saneado |
 | [ADR/0010](ADR/0010-nueva-seccion-columnas.md) | Nueva sección F6.1: botón `＋ Sección`, diálogo 1–12 columnas y reparto igualitario |
+| [ADR/0011](ADR/0011-base-f7-a-i18n-rtl-autosave.md) | F7-A: i18n es/en, RTL, autosave adapter, foco en modales y atajos configurables |
 
 ### Documentación técnica (para desarrollar)
 
@@ -59,6 +60,7 @@ Este directorio es la documentación viva del proyecto. El código de desarrollo
 | [pruebas/04-f5-demo.md](pruebas/04-f5-demo.md) | Instrucciones para probar F5 (19 bloques, búsqueda, categorías, favoritos y ajustes) |
 | [pruebas/05-f6-demo.md](pruebas/05-f6-demo.md) | Instrucciones para probar F6 (texto rico, assets, pickers, modal, formularios declarativos y XSS) |
 | [pruebas/06-nueva-seccion.md](pruebas/06-nueva-seccion.md) | Instrucciones para probar la creación de secciones nuevas y el número de columnas |
+| [pruebas/07-f7a-demo.md](pruebas/07-f7a-demo.md) | Instrucciones para probar F7-A (i18n inglés, RTL, autosave y foco) |
 | [ejemplos/documento-ejemplo.json](ejemplos/documento-ejemplo.json) | Documento JSON de ejemplo con los bloques base |
 | [ejemplos/export-ejemplo.html](ejemplos/export-ejemplo.html) | Export standalone real del motor, con CSS y tema embebidos |
 
@@ -86,7 +88,7 @@ Este directorio es la documentación viva del proyecto. El código de desarrollo
 
 Los números de versión de herramientas, recuentos de tests y porcentajes de cobertura tienen fecha de medición; si cambian, se actualizan.
 
-## Siguientes pasos (F7)
+## Siguientes pasos (F7-B)
 
 - [ ] Biblioteca completa de bloques (lista, cita, vídeo, audio, formulario, tabla, acordeón, tabs, grid, cards…).
 - [ ] Registro de bloques con defaults, renderer HTML y componente React por tipo.

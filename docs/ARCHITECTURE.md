@@ -153,7 +153,16 @@ Detalle completo en [docs/tecnica/schema.md](tecnica/schema.md) y [ADR-0002](ADR
 
 - **Crear secciones (F6.1)**: botón `＋ Sección` junto a la biblioteca; `Modal` «Nueva sección» con selector 1–12 columnas; `equalColumnSpans(count)` reparte la rejilla de 12 (resto a las primeras); se inserta con `section/insert` después de la sección seleccionada o al final, queda vacía y seleccionada; un solo paso de historial. Ver [ADR-0010](ADR/0010-nueva-seccion-columnas.md).
 
-## Límites conocidos (tras F6)
+## F7-A — i18n, RTL, autosave y foco
+
+- **i18n**: `i18n.tsx` con catálogos es/en, `createTranslator(locale, messages?)`, `I18nProvider`/`useT`, props `locale` y `messages`; se traducen componentes, aria-labels, placeholders (`DomEditor` `placeholders`/`setPlaceholders`) y etiquetas de bloques incorporados.
+- **RTL**: `dir` en `ContentBuilderProps` (override) y `meta.direction` en el documento; `DomEditor` aplica `dir` a `.ccb-document`; core emite `dir` en fragmento/standalone; CSS base usa propiedades lógicas.
+- **Autosave**: `autosaveAdapter.save(document, { revision, source, command, signal })` con debounce, estados `pending/saving/saved/error`, `AbortSignal` al desmontar; sin backend propio.
+- **Modal y foco**: `Modal` atrapa Tab, restaura foco y usa pila (`hasOpenModal`) para que Escape cierre solo el modal superior.
+- **Atajos**: `ShortcutsConfig` + `matchesShortcut`/`resolveShortcuts`; props `shortcuts`; `null` desactiva; atajos ignorados en inputs.
+- Ver [ADR-0011](ADR/0011-base-f7-a-i18n-rtl-autosave.md).
+
+## Límites conocidos (tras F7-A)
 
 - La edición inline sigue siendo de `text` y `heading`; el texto rico de F6 añade una toolbar flotante para `text` (formato inline + estilos de bloque).
 - El panel de ajustes cubre bloques incorporados; secciones/filas/columnas se manipulan con toolbar/DnD. Bloques custom solo muestran nota (cada componente gestiona sus props).
@@ -165,7 +174,8 @@ Detalle completo en [docs/tecnica/schema.md](tecnica/schema.md) y [ADR-0002](ADR
 - Los bloques complejos se ajustan con formularios declarativos; los formularios emiten HTML estándar sin envío/validación JS. El formato inline depende de `execCommand` (aislado en `RichTextToolbar`); tamaño/interlineado/espaciado son del bloque completo.
 - En React, `registry` y las claves de `components` se fijan al montar; cambiarlos requiere remontar.
 - Los cambios externos de `value` añaden historial y no disparan `onChange`; no hay reset sin historial.
-- La API global de plugins (`registerBlock`/`registerAction`) llega en F7.
+- La API global de plugins (`registerBlock`/`registerAction`) llega en F7-B.
+- F7-A: i18n es/en sin pluralización/fechas; padding de sección físico; autosave sin reintentos/backoff; modal sin `inert` en el fondo; atajos solo combinaciones simples; DnD por teclado y auditoría axe quedan en F7-C.
 - E2E Playwright solo en Chromium y sin CI todavía (F8).
 - Los paquetes internos (`schema`, `core`, `dom`, `react`) exportan `src/` mientras son privados; no consumir desde npm todavía.
 
@@ -181,3 +191,4 @@ Detalle completo en [docs/tecnica/schema.md](tecnica/schema.md) y [ADR-0002](ADR
 - [ADR-0008 — Biblioteca de bloques F5](ADR/0008-biblioteca-bloques-f5.md)
 - [ADR-0009 — Recursos, texto rico y pickers F6](ADR/0009-recursos-texto-rico-f6.md)
 - [ADR-0010 — Nueva sección con número de columnas](ADR/0010-nueva-seccion-columnas.md)
+- [ADR-0011 — F7-A: i18n, RTL, autosave, foco y atajos](ADR/0011-base-f7-a-i18n-rtl-autosave.md)

@@ -408,12 +408,13 @@ const result = validateDocument({
 
 ## 6. Tests
 
-`test/schema.test.ts` (24 tests) cubre:
+`test/schema.test.ts` (25 tests) cubre:
 - documento válido; IDs duplicados; span 0/13; suma de spans > 12; props inválidas; claves extra; tipo desconocido; bloque custom con registro; ajustes inválidos; claves raíz extra; `className` inválida; versión ausente/inválida; documento vacío;
 - `parseDocument` / `safeParseDocument` / versión futura / sin versión / error estructural;
 - `BlockRegistry`: registro, duplicados, tamaño, `list`, `has`, `get`, registro vacío.
 - Biblioteca F5: 19 bloques con `defaultProps` válidos; rechazo de tabla con filas de distinta longitud, formulario sin campos, icono/tipo de vídeo/pestañas fuera de rango.
 - F6: estilos de texto opcionales válidos y rechazo de `fontSize`/`lineHeight`/`letterSpacing` fuera de rango o con decimales donde no toca.
+- F7-A: `meta.direction` acepta `ltr`/`rtl` y rechaza otros valores.
 
 Cobertura medida (29-12-2026): **97,94 % statements, 92,1 % ramas, 100 % funciones, 98,58 % líneas**.
 

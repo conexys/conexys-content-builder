@@ -259,3 +259,32 @@ describe('renderDocumentToStandaloneHtml', () => {
     expect(html).toContain('<div class="ccb-document"></div>');
   });
 });
+
+describe('RTL F7-A', () => {
+  it('exporta dir en el fragmento y en el standalone, y permite override', () => {
+    const doc = createDocument({
+      id: 'rtl',
+      meta: { title: 'RTL', language: 'ar', direction: 'rtl' },
+      sections: [
+        createSection({
+          id: 's1',
+          rows: [createRow({ id: 'r1', columns: [createColumn({ id: 'c1', span: 12 })] })],
+        }),
+      ],
+    });
+    const fragment = renderDocumentToHtml(doc);
+    expect(fragment).toContain('<div class="ccb-document" dir="rtl">');
+    const standalone = renderDocumentToStandaloneHtml(doc);
+    expect(standalone).toContain('<html lang="ar" dir="rtl">');
+    expect(standalone).toContain('<div class="ccb-document" dir="rtl">');
+
+    const ltr = renderDocumentToStandaloneHtml(doc, { dir: 'ltr' });
+    expect(ltr).toContain('<html lang="ar" dir="ltr">');
+    expect(ltr).toContain('<div class="ccb-document" dir="ltr">');
+  });
+
+  it('sin dirección no emite atributo dir', () => {
+    const doc = sampleDocument();
+    expect(renderDocumentToHtml(doc)).not.toContain(' dir="');
+  });
+});

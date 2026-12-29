@@ -5,6 +5,8 @@ import type { MediaLibrary, UploadAdapter } from './assets';
 import { ColorPicker } from './ColorPicker';
 import { IconPicker } from './IconPicker';
 import { Modal } from './Modal';
+import { useT } from './i18n';
+import type { Translate } from './i18n';
 
 export interface SettingsPanelProps {
   block: Block;
@@ -56,12 +58,13 @@ function AlignSelect({
   includeEmpty?: boolean;
   onChange: (value: string) => void;
 }) {
+  const t = useT();
   return (
     <select value={value} onChange={(event) => onChange(event.target.value)}>
-      {includeEmpty ? <option value="">Por defecto</option> : null}
-      <option value="left">Izquierda</option>
-      <option value="center">Centro</option>
-      <option value="right">Derecha</option>
+      {includeEmpty ? <option value="">{t('settings.default')}</option> : null}
+      <option value="left">{t('settings.alignLeft')}</option>
+      <option value="center">{t('settings.alignCenter')}</option>
+      <option value="right">{t('settings.alignRight')}</option>
     </select>
   );
 }
@@ -69,6 +72,7 @@ function AlignSelect({
 interface FieldContext {
   props: Record<string, unknown>;
   onChange: (patch: Record<string, unknown>) => void;
+  t: Translate;
   uploadAdapter?: UploadAdapter;
   mediaLibrary?: MediaLibrary;
 }
@@ -112,17 +116,17 @@ function RemoveButton({
       disabled={disabled}
       onClick={onClick}
     >
-      Quitar
+      {useT()('common.remove')}
     </button>
   );
 }
 
-function FormEditor({ props, onChange }: FieldContext) {
+function FormEditor({ props, onChange, t }: FieldContext) {
   const fields = asRecords(props['fields']);
   return (
     <>
       <label>
-        Título
+        {t('settings.formTitle')}
         <input
           type="text"
           value={asText(props['title'])}
@@ -132,15 +136,15 @@ function FormEditor({ props, onChange }: FieldContext) {
       {fields.map((field, index) => (
         <div className="ccb-settings-item" key={index}>
           <div className="ccb-settings-item-head">
-            <strong>Campo {index + 1}</strong>
+            <strong>{t('settings.fieldN', { n: index + 1 })}</strong>
             <RemoveButton
-              label={`Quitar campo ${index + 1}`}
+              label={t('settings.removeField', { n: index + 1 })}
               disabled={fields.length <= 1}
               onClick={() => onChange({ fields: removeAt(fields, index) })}
             />
           </div>
           <label>
-            Etiqueta del campo
+            {t('settings.fieldLabel')}
             <input
               type="text"
               value={asText(field['label'])}
@@ -150,17 +154,17 @@ function FormEditor({ props, onChange }: FieldContext) {
             />
           </label>
           <label>
-            Tipo del campo
+            {t('settings.fieldType')}
             <select
               value={asText(field['type']) || 'text'}
               onChange={(event) =>
                 onChange({ fields: replaceAt(fields, index, { type: event.target.value }) })
               }
             >
-              <option value="text">Texto</option>
-              <option value="email">Email</option>
-              <option value="tel">Teléfono</option>
-              <option value="textarea">Área de texto</option>
+              <option value="text">{t('settings.fieldTypeText')}</option>
+              <option value="email">{t('settings.fieldTypeEmail')}</option>
+              <option value="tel">{t('settings.fieldTypeTel')}</option>
+              <option value="textarea">{t('settings.fieldTypeTextarea')}</option>
             </select>
           </label>
           <label className="ccb-settings-check">
@@ -173,17 +177,17 @@ function FormEditor({ props, onChange }: FieldContext) {
                 })
               }
             />
-            Obligatorio
+            {t('settings.required')}
           </label>
         </div>
       ))}
       <AddButton
-        label="Añadir campo"
+        label={t('settings.addField')}
         disabled={fields.length >= 12}
-        onClick={() => onChange({ fields: [...fields, { label: 'Nuevo campo', type: 'text' }] })}
+        onClick={() => onChange({ fields: [...fields, { label: t('settings.newFieldLabel'), type: 'text' }] })}
       />
       <label>
-        Texto del botón
+        {t('settings.submitLabel')}
         <input
           type="text"
           value={asText(props['submitLabel'])}
@@ -191,11 +195,11 @@ function FormEditor({ props, onChange }: FieldContext) {
         />
       </label>
       <label>
-        Acción (URL opcional)
+        {t('settings.action')}
         <input
           type="text"
           value={asText(props['action'])}
-          placeholder="https://… o /enviar"
+          placeholder={t('settings.actionPlaceholder')}
           onChange={(event) => onChange({ action: event.target.value })}
         />
       </label>
@@ -203,7 +207,7 @@ function FormEditor({ props, onChange }: FieldContext) {
   );
 }
 
-function TableEditor({ props, onChange }: FieldContext) {
+function TableEditor({ props, onChange, t }: FieldContext) {
   const headers = asStrings(props['headers']);
   const rows = Array.isArray(props['rows'])
     ? props['rows'].map((row) => asStrings(row))
@@ -211,7 +215,7 @@ function TableEditor({ props, onChange }: FieldContext) {
   return (
     <>
       <label>
-        Pie de tabla
+        {t('settings.tableCaption')}
         <input
           type="text"
           value={asText(props['caption'])}
@@ -220,13 +224,13 @@ function TableEditor({ props, onChange }: FieldContext) {
       </label>
       <div className="ccb-settings-item">
         <div className="ccb-settings-item-head">
-          <strong>Cabeceras</strong>
+          <strong>{t('settings.headers')}</strong>
           <AddButton
-            label="Añadir columna"
+            label={t('settings.addColumn')}
             disabled={headers.length >= 10}
             onClick={() =>
               onChange({
-                headers: [...headers, `Columna ${headers.length + 1}`],
+                headers: [...headers, t('settings.columnN', { n: headers.length + 1 })],
                 rows: rows.map((row) => [...row, '']),
               })
             }
@@ -236,7 +240,7 @@ function TableEditor({ props, onChange }: FieldContext) {
           <div className="ccb-settings-row" key={columnIndex}>
             <input
               type="text"
-              aria-label={`Cabecera ${columnIndex + 1}`}
+              aria-label={t('settings.headerAria', { n: columnIndex + 1 })}
               value={header}
               onChange={(event) => {
                 const next = [...headers];
@@ -245,7 +249,7 @@ function TableEditor({ props, onChange }: FieldContext) {
               }}
             />
             <RemoveButton
-              label={`Quitar columna ${columnIndex + 1}`}
+              label={t('settings.removeColumn', { n: columnIndex + 1 })}
               disabled={headers.length <= 1}
               onClick={() =>
                 onChange({
@@ -260,9 +264,9 @@ function TableEditor({ props, onChange }: FieldContext) {
       {rows.map((row, rowIndex) => (
         <div className="ccb-settings-item" key={rowIndex}>
           <div className="ccb-settings-item-head">
-            <strong>Fila {rowIndex + 1}</strong>
+            <strong>{t('settings.rowN', { n: rowIndex + 1 })}</strong>
             <RemoveButton
-              label={`Quitar fila ${rowIndex + 1}`}
+              label={t('settings.removeRow', { n: rowIndex + 1 })}
               disabled={rows.length <= 1}
               onClick={() => onChange({ rows: removeAt(rows, rowIndex) })}
             />
@@ -271,7 +275,7 @@ function TableEditor({ props, onChange }: FieldContext) {
             <input
               key={columnIndex}
               type="text"
-              aria-label={`Fila ${rowIndex + 1}, celda ${columnIndex + 1}`}
+              aria-label={t('settings.cellAria', { r: rowIndex + 1, c: columnIndex + 1 })}
               value={row[columnIndex] ?? ''}
               onChange={(event) => {
                 const nextRow = [...(rows[rowIndex] ?? [])];
@@ -285,40 +289,40 @@ function TableEditor({ props, onChange }: FieldContext) {
         </div>
       ))}
       <AddButton
-        label="Añadir fila"
+        label={t('settings.addRow')}
         onClick={() => onChange({ rows: [...rows, headers.map(() => '')] })}
       />
     </>
   );
 }
 
-function CardsEditor({ props, onChange, uploadAdapter, mediaLibrary }: FieldContext) {
+function CardsEditor({ props, onChange, t, uploadAdapter, mediaLibrary }: FieldContext) {
   const items = asRecords(props['items']);
   return (
     <>
       <label>
-        Columnas
+        {t('settings.columns')}
         <select
           value={String(asNumber(props['columns'], 3))}
           onChange={(event) => onChange({ columns: Number(event.target.value) })}
         >
-          <option value="2">2 columnas</option>
-          <option value="3">3 columnas</option>
-          <option value="4">4 columnas</option>
+          <option value="2">{t('settings.columnsOption', { n: 2 })}</option>
+          <option value="3">{t('settings.columnsOption', { n: 3 })}</option>
+          <option value="4">{t('settings.columnsOption', { n: 4 })}</option>
         </select>
       </label>
       {items.map((item, index) => (
         <div className="ccb-settings-item" key={index}>
           <div className="ccb-settings-item-head">
-            <strong>Tarjeta {index + 1}</strong>
+            <strong>{t('settings.cardN', { n: index + 1 })}</strong>
             <RemoveButton
-              label={`Quitar tarjeta ${index + 1}`}
+              label={t('settings.removeCard', { n: index + 1 })}
               disabled={items.length <= 1}
               onClick={() => onChange({ items: removeAt(items, index) })}
             />
           </div>
           <label>
-            Título de la tarjeta
+            {t('settings.cardTitle')}
             <input
               type="text"
               value={asText(item['title'])}
@@ -328,7 +332,7 @@ function CardsEditor({ props, onChange, uploadAdapter, mediaLibrary }: FieldCont
             />
           </label>
           <label>
-            Texto de la tarjeta
+            {t('settings.cardText')}
             <textarea
               value={asText(item['text'])}
               onChange={(event) =>
@@ -337,7 +341,7 @@ function CardsEditor({ props, onChange, uploadAdapter, mediaLibrary }: FieldCont
             />
           </label>
           <AssetField
-            label={`Imagen de tarjeta ${index + 1}`}
+            label={t('settings.cardImage', { n: index + 1 })}
             kind="image"
             value={asText(item['image'])}
             uploadAdapter={uploadAdapter}
@@ -345,7 +349,7 @@ function CardsEditor({ props, onChange, uploadAdapter, mediaLibrary }: FieldCont
             onChange={(value) => onChange({ items: replaceAt(items, index, { image: value }) })}
           />
           <label>
-            Enlace de la tarjeta
+            {t('settings.cardHref')}
             <input
               type="text"
               value={asText(item['href'])}
@@ -357,32 +361,32 @@ function CardsEditor({ props, onChange, uploadAdapter, mediaLibrary }: FieldCont
         </div>
       ))}
       <AddButton
-        label="Añadir tarjeta"
+        label={t('settings.addCard')}
         disabled={items.length >= 12}
         onClick={() =>
-          onChange({ items: [...items, { title: 'Nueva tarjeta', text: 'Describe la tarjeta.' }] })
+          onChange({ items: [...items, { title: t('settings.newCardTitle'), text: t('settings.newCardText') }] })
         }
       />
     </>
   );
 }
 
-function StatsEditor({ props, onChange }: FieldContext) {
+function StatsEditor({ props, onChange, t }: FieldContext) {
   const items = asRecords(props['items']);
   return (
     <>
       {items.map((item, index) => (
         <div className="ccb-settings-item" key={index}>
           <div className="ccb-settings-item-head">
-            <strong>Cifra {index + 1}</strong>
+            <strong>{t('settings.statN', { n: index + 1 })}</strong>
             <RemoveButton
-              label={`Quitar cifra ${index + 1}`}
+              label={t('settings.removeStat', { n: index + 1 })}
               disabled={items.length <= 1}
               onClick={() => onChange({ items: removeAt(items, index) })}
             />
           </div>
           <label>
-            Valor
+            {t('settings.value')}
             <input
               type="text"
               value={asText(item['value'])}
@@ -392,7 +396,7 @@ function StatsEditor({ props, onChange }: FieldContext) {
             />
           </label>
           <label>
-            Etiqueta
+            {t('settings.labelField')}
             <input
               type="text"
               value={asText(item['label'])}
@@ -404,30 +408,30 @@ function StatsEditor({ props, onChange }: FieldContext) {
         </div>
       ))}
       <AddButton
-        label="Añadir cifra"
+        label={t('settings.addStat')}
         disabled={items.length >= 8}
-        onClick={() => onChange({ items: [...items, { value: '0', label: 'Nueva cifra' }] })}
+        onClick={() => onChange({ items: [...items, { value: '0', label: t('settings.newStatLabel') }] })}
       />
     </>
   );
 }
 
-function AccordionEditor({ props, onChange }: FieldContext) {
+function AccordionEditor({ props, onChange, t }: FieldContext) {
   const items = asRecords(props['items']);
   return (
     <>
       {items.map((item, index) => (
         <div className="ccb-settings-item" key={index}>
           <div className="ccb-settings-item-head">
-            <strong>Elemento {index + 1}</strong>
+            <strong>{t('settings.accordionItemN', { n: index + 1 })}</strong>
             <RemoveButton
-              label={`Quitar elemento ${index + 1}`}
+              label={t('settings.removeAccordionItem', { n: index + 1 })}
               disabled={items.length <= 1}
               onClick={() => onChange({ items: removeAt(items, index) })}
             />
           </div>
           <label>
-            Título del elemento
+            {t('settings.accordionTitle')}
             <input
               type="text"
               value={asText(item['title'])}
@@ -437,7 +441,7 @@ function AccordionEditor({ props, onChange }: FieldContext) {
             />
           </label>
           <label>
-            Contenido del elemento
+            {t('settings.accordionContent')}
             <textarea
               value={asText(item['content'])}
               onChange={(event) =>
@@ -448,32 +452,32 @@ function AccordionEditor({ props, onChange }: FieldContext) {
         </div>
       ))}
       <AddButton
-        label="Añadir elemento"
+        label={t('settings.addAccordionItem')}
         disabled={items.length >= 12}
         onClick={() =>
-          onChange({ items: [...items, { title: 'Nuevo elemento', content: 'Contenido.' }] })
+          onChange({ items: [...items, { title: t('settings.newAccordionTitle'), content: t('settings.defaultContent') }] })
         }
       />
     </>
   );
 }
 
-function TabsEditor({ props, onChange }: FieldContext) {
+function TabsEditor({ props, onChange, t }: FieldContext) {
   const tabs = asRecords(props['tabs']);
   return (
     <>
       {tabs.map((tab, index) => (
         <div className="ccb-settings-item" key={index}>
           <div className="ccb-settings-item-head">
-            <strong>Pestaña {index + 1}</strong>
+            <strong>{t('settings.tabN', { n: index + 1 })}</strong>
             <RemoveButton
-              label={`Quitar pestaña ${index + 1}`}
+              label={t('settings.removeTab', { n: index + 1 })}
               disabled={tabs.length <= 1}
               onClick={() => onChange({ tabs: removeAt(tabs, index) })}
             />
           </div>
           <label>
-            Título de la pestaña
+            {t('settings.tabTitle')}
             <input
               type="text"
               value={asText(tab['title'])}
@@ -483,7 +487,7 @@ function TabsEditor({ props, onChange }: FieldContext) {
             />
           </label>
           <label>
-            Contenido de la pestaña
+            {t('settings.tabContent')}
             <textarea
               value={asText(tab['content'])}
               onChange={(event) =>
@@ -494,10 +498,10 @@ function TabsEditor({ props, onChange }: FieldContext) {
         </div>
       ))}
       <AddButton
-        label="Añadir pestaña"
+        label={t('settings.addTab')}
         disabled={tabs.length >= 8}
         onClick={() =>
-          onChange({ tabs: [...tabs, { title: 'Nueva pestaña', content: 'Contenido.' }] })
+          onChange({ tabs: [...tabs, { title: t('settings.newTabTitle'), content: t('settings.defaultContent') }] })
         }
       />
     </>
@@ -506,18 +510,15 @@ function TabsEditor({ props, onChange }: FieldContext) {
 
 function fieldsFor(block: Block, ctx: FieldContext): ReactNode {
   const props = ctx.props;
-  const { onChange, uploadAdapter, mediaLibrary } = ctx;
+  const { onChange, t, uploadAdapter, mediaLibrary } = ctx;
 
   switch (block.type) {
     case 'text':
       return (
         <>
-          <p className="ccb-settings-note">
-            El texto enriquecido se edita directamente en el lienzo. Selecciona texto y usa la
-            barra de formato.
-          </p>
+          <p className="ccb-settings-note">{t('settings.textNote')}</p>
           <label>
-            Alineación
+            {t('settings.align')}
             <AlignSelect
               value={asText(props['align']) || 'left'}
               includeEmpty
@@ -525,7 +526,7 @@ function fieldsFor(block: Block, ctx: FieldContext): ReactNode {
             />
           </label>
           <label>
-            Tamaño de letra (px)
+            {t('settings.fontSizePx')}
             <input
               type="number"
               min={10}
@@ -538,7 +539,7 @@ function fieldsFor(block: Block, ctx: FieldContext): ReactNode {
             />
           </label>
           <label>
-            Interlineado
+            {t('settings.lineHeight')}
             <input
               type="number"
               min={0.8}
@@ -552,7 +553,7 @@ function fieldsFor(block: Block, ctx: FieldContext): ReactNode {
             />
           </label>
           <label>
-            Espaciado entre letras (px)
+            {t('settings.letterSpacingPx')}
             <input
               type="number"
               min={-2}
@@ -572,7 +573,7 @@ function fieldsFor(block: Block, ctx: FieldContext): ReactNode {
       return (
         <>
           <label>
-            Texto
+            {t('settings.text')}
             <input
               type="text"
               value={asText(props['text'])}
@@ -580,7 +581,7 @@ function fieldsFor(block: Block, ctx: FieldContext): ReactNode {
             />
           </label>
           <label>
-            Nivel
+            {t('settings.level')}
             <select
               value={String(asNumber(props['level'], 2))}
               onChange={(event) => onChange({ level: Number(event.target.value) })}
@@ -593,7 +594,7 @@ function fieldsFor(block: Block, ctx: FieldContext): ReactNode {
             </select>
           </label>
           <label>
-            Alineación
+            {t('settings.align')}
             <AlignSelect
               value={asText(props['align']) || 'left'}
               includeEmpty
@@ -607,16 +608,16 @@ function fieldsFor(block: Block, ctx: FieldContext): ReactNode {
       return (
         <>
           <AssetField
-            label="URL de imagen"
+            label={t('settings.imageUrl')}
             kind="image"
             value={asText(props['src'])}
-            placeholder="https://… o /ruta.png"
+            placeholder={t('settings.imagePlaceholder')}
             uploadAdapter={uploadAdapter}
             mediaLibrary={mediaLibrary}
             onChange={(value) => onChange({ src: value })}
           />
           <label>
-            Texto alternativo
+            {t('settings.alt')}
             <input
               type="text"
               value={asText(props['alt'])}
@@ -624,7 +625,7 @@ function fieldsFor(block: Block, ctx: FieldContext): ReactNode {
             />
           </label>
           <label>
-            Pie de foto
+            {t('settings.caption')}
             <input
               type="text"
               value={asText(props['caption'])}
@@ -632,16 +633,16 @@ function fieldsFor(block: Block, ctx: FieldContext): ReactNode {
             />
           </label>
           <label>
-            Enlace
+            {t('settings.link')}
             <input
               type="text"
               value={asText(props['href'])}
-              placeholder="https://…"
+              placeholder={t('settings.urlPlaceholder')}
               onChange={(event) => onChange({ href: event.target.value })}
             />
           </label>
           <label>
-            Alineación
+            {t('settings.align')}
             <AlignSelect
               value={asText(props['align']) || 'center'}
               onChange={(value) => onChange({ align: value })}
@@ -654,7 +655,7 @@ function fieldsFor(block: Block, ctx: FieldContext): ReactNode {
       return (
         <>
           <label>
-            Etiqueta
+            {t('settings.label')}
             <input
               type="text"
               value={asText(props['label'])}
@@ -662,7 +663,7 @@ function fieldsFor(block: Block, ctx: FieldContext): ReactNode {
             />
           </label>
           <label>
-            Enlace
+            {t('settings.link')}
             <input
               type="text"
               value={asText(props['href'])}
@@ -670,18 +671,18 @@ function fieldsFor(block: Block, ctx: FieldContext): ReactNode {
             />
           </label>
           <label>
-            Variante
+            {t('settings.variant')}
             <select
               value={asText(props['variant']) || 'primary'}
               onChange={(event) => onChange({ variant: event.target.value })}
             >
-              <option value="primary">Primario</option>
-              <option value="secondary">Secundario</option>
-              <option value="outline">Contorno</option>
+              <option value="primary">{t('settings.variantPrimary')}</option>
+              <option value="secondary">{t('settings.variantSecondary')}</option>
+              <option value="outline">{t('settings.variantOutline')}</option>
             </select>
           </label>
           <label>
-            Alineación
+            {t('settings.align')}
             <AlignSelect
               value={asText(props['align']) || 'left'}
               onChange={(value) => onChange({ align: value })}
@@ -693,7 +694,7 @@ function fieldsFor(block: Block, ctx: FieldContext): ReactNode {
               checked={props['newTab'] === true}
               onChange={(event) => onChange({ newTab: event.target.checked })}
             />
-            Abrir en pestaña nueva
+            {t('settings.newTab')}
           </label>
         </>
       );
@@ -702,18 +703,18 @@ function fieldsFor(block: Block, ctx: FieldContext): ReactNode {
       return (
         <>
           <label>
-            Estilo
+            {t('settings.style')}
             <select
               value={asText(props['style']) || 'solid'}
               onChange={(event) => onChange({ style: event.target.value })}
             >
-              <option value="solid">Sólido</option>
-              <option value="dashed">Discontinuo</option>
-              <option value="dotted">Punteado</option>
+              <option value="solid">{t('settings.styleSolid')}</option>
+              <option value="dashed">{t('settings.styleDashed')}</option>
+              <option value="dotted">{t('settings.styleDotted')}</option>
             </select>
           </label>
           <ColorPicker
-            label="Color"
+            label={t('settings.color')}
             value={asHexColor(props['color'])}
             onChange={(value) => onChange({ color: value })}
           />
@@ -723,7 +724,7 @@ function fieldsFor(block: Block, ctx: FieldContext): ReactNode {
     case 'spacer':
       return (
         <label>
-          Altura (px)
+          {t('settings.heightPx')}
           <input
             type="number"
             min={0}
@@ -743,7 +744,7 @@ function fieldsFor(block: Block, ctx: FieldContext): ReactNode {
       return (
         <>
           <label>
-            Elementos (uno por línea)
+            {t('settings.itemsPerLine')}
             <textarea
               value={asStrings(props['items']).join('\n')}
               onChange={(event) =>
@@ -762,10 +763,10 @@ function fieldsFor(block: Block, ctx: FieldContext): ReactNode {
               checked={props['ordered'] === true}
               onChange={(event) => onChange({ ordered: event.target.checked })}
             />
-            Lista numerada
+            {t('settings.ordered')}
           </label>
           <label>
-            Alineación
+            {t('settings.align')}
             <AlignSelect
               value={asText(props['align']) || 'left'}
               onChange={(value) => onChange({ align: value })}
@@ -778,14 +779,14 @@ function fieldsFor(block: Block, ctx: FieldContext): ReactNode {
       return (
         <>
           <label>
-            Texto
+            {t('settings.quoteText')}
             <textarea
               value={asText(props['text'])}
               onChange={(event) => onChange({ text: event.target.value })}
             />
           </label>
           <label>
-            Autor (opcional)
+            {t('settings.authorOptional')}
             <input
               type="text"
               value={asText(props['cite'])}
@@ -793,7 +794,7 @@ function fieldsFor(block: Block, ctx: FieldContext): ReactNode {
             />
           </label>
           <label>
-            Alineación
+            {t('settings.align')}
             <AlignSelect
               value={asText(props['align']) || 'left'}
               onChange={(value) => onChange({ align: value })}
@@ -806,7 +807,7 @@ function fieldsFor(block: Block, ctx: FieldContext): ReactNode {
       return (
         <>
           <label>
-            Título
+            {t('settings.title')}
             <input
               type="text"
               value={asText(props['title'])}
@@ -814,7 +815,7 @@ function fieldsFor(block: Block, ctx: FieldContext): ReactNode {
             />
           </label>
           <label>
-            Subtítulo
+            {t('settings.subtitle')}
             <input
               type="text"
               value={asText(props['subtitle'])}
@@ -822,7 +823,7 @@ function fieldsFor(block: Block, ctx: FieldContext): ReactNode {
             />
           </label>
           <label>
-            Alineación
+            {t('settings.align')}
             <AlignSelect
               value={asText(props['align']) || 'left'}
               onChange={(value) => onChange({ align: value })}
@@ -835,16 +836,16 @@ function fieldsFor(block: Block, ctx: FieldContext): ReactNode {
       return (
         <>
           <AssetField
-            label="URL del vídeo"
+            label={t('settings.videoUrl')}
             kind="video"
             value={asText(props['src'])}
-            placeholder="YouTube, Vimeo o .mp4"
+            placeholder={t('settings.videoPlaceholder')}
             uploadAdapter={uploadAdapter}
             mediaLibrary={mediaLibrary}
             onChange={(value) => onChange({ src: value })}
           />
           <label>
-            Título (accesibilidad)
+            {t('settings.videoTitle')}
             <input
               type="text"
               value={asText(props['title'])}
@@ -852,7 +853,7 @@ function fieldsFor(block: Block, ctx: FieldContext): ReactNode {
             />
           </label>
           <label>
-            Pie de vídeo
+            {t('settings.videoCaption')}
             <input
               type="text"
               value={asText(props['caption'])}
@@ -860,7 +861,7 @@ function fieldsFor(block: Block, ctx: FieldContext): ReactNode {
             />
           </label>
           <label>
-            Proporción
+            {t('settings.aspectRatio')}
             <select
               value={asText(props['aspectRatio']) || '16:9'}
               onChange={(event) => onChange({ aspectRatio: event.target.value })}
@@ -877,16 +878,16 @@ function fieldsFor(block: Block, ctx: FieldContext): ReactNode {
       return (
         <>
           <AssetField
-            label="URL del audio"
+            label={t('settings.audioUrl')}
             kind="audio"
             value={asText(props['src'])}
-            placeholder="https://…/audio.mp3"
+            placeholder={t('settings.audioPlaceholder')}
             uploadAdapter={uploadAdapter}
             mediaLibrary={mediaLibrary}
             onChange={(value) => onChange({ src: value })}
           />
           <label>
-            Título
+            {t('settings.title')}
             <input
               type="text"
               value={asText(props['title'])}
@@ -894,7 +895,7 @@ function fieldsFor(block: Block, ctx: FieldContext): ReactNode {
             />
           </label>
           <label>
-            Pie
+            {t('settings.audioCaption')}
             <input
               type="text"
               value={asText(props['caption'])}
@@ -912,7 +913,7 @@ function fieldsFor(block: Block, ctx: FieldContext): ReactNode {
             onChange={(value) => onChange({ name: value })}
           />
           <label>
-            Tamaño (px)
+            {t('settings.sizePx')}
             <input
               type="number"
               min={16}
@@ -927,12 +928,12 @@ function fieldsFor(block: Block, ctx: FieldContext): ReactNode {
             />
           </label>
           <ColorPicker
-            label="Color"
+            label={t('settings.color')}
             value={asHexColor(props['color'] ?? '#0f766e')}
             onChange={(value) => onChange({ color: value })}
           />
           <label>
-            Alineación
+            {t('settings.align')}
             <AlignSelect
               value={asText(props['align']) || 'left'}
               onChange={(value) => onChange({ align: value })}
@@ -958,25 +959,20 @@ function fieldsFor(block: Block, ctx: FieldContext): ReactNode {
       return (
         <>
           <label>
-            HTML
+            {t('settings.html')}
             <textarea
               value={asText(props['html'])}
               spellCheck={false}
               onChange={(event) => onChange({ html: event.target.value })}
             />
           </label>
-          <p className="ccb-settings-warning">
-            El HTML se sanea con el saneador configurado (DOMPurify en navegador). No pegues
-            código de fuentes no confiables.
-          </p>
+          <p className="ccb-settings-warning">{t('settings.htmlWarning')}</p>
         </>
       );
 
     default:
       return (
-        <p className="ccb-settings-note">
-          Bloque «{block.type}»: las props se editan desde su componente React o desde la API.
-        </p>
+        <p className="ccb-settings-note">{t('settings.unknown', { type: block.type })}</p>
       );
   }
 }
@@ -989,18 +985,20 @@ export function SettingsPanel({
   uploadAdapter,
   mediaLibrary,
 }: SettingsPanelProps) {
+  const t = useT();
   return (
     <Modal
-      title={`Ajustes · ${block.type}`}
+      title={t('settings.panelTitle', { type: block.type })}
       onClose={onClose}
       variant="panel"
       className="ccb-settings-panel"
-      ariaLabel={`Ajustes del bloque ${block.type}`}
-      closeLabel="Cerrar ajustes"
+      ariaLabel={t('settings.aria', { type: block.type })}
+      closeLabel={t('settings.close')}
     >
       {fieldsFor(block, {
         props: block.props,
         onChange,
+        t,
         uploadAdapter,
         mediaLibrary,
       })}

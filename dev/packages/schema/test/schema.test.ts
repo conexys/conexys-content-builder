@@ -286,3 +286,17 @@ describe('texto enriquecido F6', () => {
     expect(validateDocument(doc).success).toBe(false);
   });
 });
+
+describe('dirección del documento F7-A', () => {
+  it('acepta meta.direction ltr/rtl y rechaza otros valores', () => {
+    const rtl = validDoc();
+    (rtl.meta as Record<string, unknown>).direction = 'rtl';
+    expect(validateDocument(rtl).success).toBe(true);
+    const ltr = validDoc();
+    (ltr.meta as Record<string, unknown>).direction = 'ltr';
+    expect(validateDocument(ltr).success).toBe(true);
+    const invalid = validDoc();
+    (invalid.meta as Record<string, unknown>).direction = 'up';
+    expect(validateDocument(invalid).success).toBe(false);
+  });
+});

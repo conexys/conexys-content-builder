@@ -776,3 +776,26 @@ describe('DomEditor: commitEditing (toolbar rica F6)', () => {
     expect(editor.revision).toBe(0);
   });
 });
+
+describe('DomEditor: dirección y placeholders F7-A', () => {
+  it('aplica dir, actualiza con setDir y quita el atributo', () => {
+    const dom = mount({ dir: 'rtl' });
+    const root = el('.ccb-document');
+    expect(root.getAttribute('dir')).toBe('rtl');
+    dom.setDir('ltr');
+    expect(root.getAttribute('dir')).toBe('ltr');
+    dom.setDir(undefined);
+    expect(root.getAttribute('dir')).toBeNull();
+  });
+
+  it('usa placeholders traducidos y los actualiza con setPlaceholders', () => {
+    const dom = mount({
+      placeholders: { text: 'Write some text…', heading: 'Write a heading…' },
+    });
+    expect(el('.ccb-block--text').getAttribute('data-placeholder')).toBe('Write some text…');
+    expect(el('.ccb-block--heading h2').getAttribute('data-placeholder')).toBe('Write a heading…');
+    dom.setPlaceholders({ text: 'Escribe…', heading: 'Título…' });
+    expect(el('.ccb-block--text').getAttribute('data-placeholder')).toBe('Escribe…');
+    expect(el('.ccb-block--heading h2').getAttribute('data-placeholder')).toBe('Título…');
+  });
+});

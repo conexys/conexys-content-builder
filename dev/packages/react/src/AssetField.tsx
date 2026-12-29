@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import type { AssetKind, MediaLibrary, UploadAdapter } from './assets';
 import { defaultAssetAccept, normalizeUploadResult } from './assets';
 import { MediaPicker } from './MediaPicker';
+import { useT } from './i18n';
 
 export interface AssetFieldProps {
   label: string;
@@ -26,6 +27,7 @@ export function AssetField({
   mediaLibrary,
   placeholder,
 }: AssetFieldProps) {
+  const t = useT();
   const fileRef = useRef<HTMLInputElement | null>(null);
   const [uploading, setUploading] = useState(false);
   const [status, setStatus] = useState<string | null>(null);
@@ -34,22 +36,22 @@ export function AssetField({
   async function handleFile(file: File | undefined): Promise<void> {
     if (!file || !uploadAdapter || uploading) return;
     if (uploadAdapter.maxSizeBytes !== undefined && file.size > uploadAdapter.maxSizeBytes) {
-      setStatus('El archivo supera el tamaño máximo permitido.');
+      setStatus(t('asset.tooLarge'));
       return;
     }
     setUploading(true);
-    setStatus('Subiendo…');
+    setStatus(t('asset.uploading'));
     try {
       const result = await uploadAdapter.upload(file, { kind });
       const asset = normalizeUploadResult(result);
       if (!asset) {
-        setStatus('El adaptador no devolvió una URL válida.');
+        setStatus(t('asset.invalidResult'));
         return;
       }
       setStatus(null);
       onChange(asset.url);
     } catch {
-      setStatus('No se pudo subir el archivo.');
+      setStatus(t('asset.uploadError'));
     } finally {
       setUploading(false);
     }
@@ -77,7 +79,7 @@ export function AssetField({
                 type="file"
                 accept={accept}
                 className="ccb-asset-file"
-                aria-label={`Archivo para ${label}`}
+                aria-label={t('asset.fileAria', { label })}
                 onChange={(event) => {
                   const file = event.target.files?.[0];
                   event.target.value = '';
@@ -87,11 +89,11 @@ export function AssetField({
               <button
                 type="button"
                 className="ccb-settings-apply"
-                aria-label={`Subir ${label}`}
+                aria-label={t('asset.uploadAria', { label })}
                 disabled={uploading}
                 onClick={() => fileRef.current?.click()}
               >
-                {uploading ? 'Subiendo…' : 'Subir'}
+                {uploading ? t('common.uploading') : t('asset.upload')}
               </button>
             </>
           ) : null}
@@ -99,15 +101,15 @@ export function AssetField({
             <button
               type="button"
               className="ccb-settings-apply"
-              aria-label={`Abrir biblioteca para ${label}`}
+              aria-label={t('asset.libraryAria', { label })}
               onClick={() => setPickerOpen(true)}
             >
-              Biblioteca
+              {t('asset.library')}
             </button>
           ) : null}
         </div>
       ) : (
-        <p className="ccb-settings-note">Sin gestor de recursos: pega una URL manualmente.</p>
+        <p className="ccb-settings-note">{t('asset.noManager')}</p>
       )}
       {status ? (
         <p className="ccb-asset-status" role="status">

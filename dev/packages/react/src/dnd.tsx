@@ -1,3 +1,4 @@
+import { useT } from './i18n';
 import type { ReactNode } from 'react';
 import { useDraggable, useDroppable } from '@dnd-kit/core';
 
@@ -72,6 +73,7 @@ export function LibraryItem({
   onSelect,
   onToggleFavorite,
 }: LibraryItemProps) {
+  const t = useT();
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
     id: `library:${type}`,
     data: { kind: 'library-block', blockType: type, label } satisfies DragSourceData,
@@ -94,9 +96,13 @@ export function LibraryItem({
         <button
           type="button"
           className="ccb-library-star"
-          aria-label={favorite ? `Quitar ${label} de favoritos` : `Añadir ${label} a favoritos`}
+          aria-label={
+            favorite
+              ? t('library.favoriteRemove', { label })
+              : t('library.favoriteAdd', { label })
+          }
           aria-pressed={favorite}
-          title={favorite ? 'Quitar de favoritos' : 'Añadir a favoritos'}
+          title={favorite ? t('library.favoriteRemoveTitle') : t('library.favoriteAddTitle')}
           onClick={onToggleFavorite}
         >
           {favorite ? '★' : '☆'}
@@ -115,6 +121,7 @@ interface DragHandleProps {
 
 /** Asa de arrastre para mover el nodo seleccionado (vive en la toolbar). */
 export function DragHandle({ kind, id, label, children }: DragHandleProps) {
+  const t = useT();
   const { attributes, listeners, setNodeRef } = useDraggable({
     id: `drag:${kind}:${id}`,
     data: { kind, id, label } satisfies DragSourceData,
@@ -124,8 +131,8 @@ export function DragHandle({ kind, id, label, children }: DragHandleProps) {
       ref={setNodeRef}
       type="button"
       className="ccb-toolbar-btn ccb-toolbar-btn--drag"
-      title="Arrastra para mover"
-      aria-label={`Arrastrar ${label}`}
+      title={t('drag.handleTitle')}
+      aria-label={t('drag.handleAria', { label })}
       {...listeners}
       {...attributes}
     >

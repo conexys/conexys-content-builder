@@ -56,11 +56,11 @@ const BASE_BASE = `:where(.ccb-document) {
 }
 .ccb-text > :first-child { margin-top: 0; }
 .ccb-text > :last-child { margin-bottom: 0; }
-.ccb-text ul, .ccb-text ol { margin: 0 0 1em; padding-left: 1.4em; }
+.ccb-text ul, .ccb-text ol { margin: 0 0 1em; padding-inline-start: 1.4em; }
 .ccb-text blockquote {
   margin: 1em 0;
-  padding-left: 1em;
-  border-left: 3px solid var(--ccb-color-border);
+  padding-inline-start: 1em;
+  border-inline-start: 3px solid var(--ccb-color-border);
   color: var(--ccb-color-muted);
 }
 .ccb-text a { color: var(--ccb-color-accent); }
@@ -91,8 +91,8 @@ const BASE_BASE = `:where(.ccb-document) {
   height: auto;
   border-radius: var(--ccb-radius);
 }
-.ccb-image--center img { margin-left: auto; margin-right: auto; }
-.ccb-image--right img { margin-left: auto; }
+.ccb-image--center img { margin-inline: auto; }
+.ccb-image--right img { margin-inline-start: auto; }
 .ccb-image figcaption {
   margin-top: 8px;
   color: var(--ccb-color-muted);
@@ -123,12 +123,13 @@ const BASE_BASE = `:where(.ccb-document) {
 `;
 
 const NEW_BLOCK_CSS = `/* Biblioteca F5 */
-.ccb-list { margin: 0; padding-left: 1.4em; }
+.ccb-list { margin: 0; padding-inline-start: 1.4em; }
 .ccb-list li + li { margin-top: 4px; }
 .ccb-quote {
   margin: 0;
-  padding: 4px 0 4px 20px;
-  border-left: 3px solid var(--ccb-color-accent);
+  padding-block: 4px;
+  padding-inline-start: 20px;
+  border-inline-start: 3px solid var(--ccb-color-accent);
   font-size: 1.15em;
   line-height: 1.55;
 }
@@ -194,11 +195,11 @@ const NEW_BLOCK_CSS = `/* Biblioteca F5 */
 .ccb-form__submit { align-self: flex-start; cursor: pointer; }
 .ccb-table-wrap { width: 100%; overflow-x: auto; }
 .ccb-table { width: 100%; border-collapse: collapse; font-size: 0.95em; }
-.ccb-table caption { margin-bottom: 8px; color: var(--ccb-color-muted); text-align: left; }
+.ccb-table caption { margin-bottom: 8px; color: var(--ccb-color-muted); text-align: start; }
 .ccb-table th, .ccb-table td {
   padding: 10px 12px;
   border-bottom: 1px solid var(--ccb-color-border);
-  text-align: left;
+  text-align: start;
   vertical-align: top;
 }
 .ccb-table th { background: #f8fafc; color: var(--ccb-color-heading); font-weight: 600; }

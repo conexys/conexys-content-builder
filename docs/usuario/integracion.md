@@ -403,7 +403,7 @@ dom.subscribeSelection((selection) => {
 - La API completa (reconciliación, eventos, atributos, CSS, límites) está en [docs/tecnica/dom.md](../tecnica/dom.md).
 - La demo actual `apps/demo` usa React (`<ContentBuilder />`); para un uso directo de `DomEditor`, mira los tests de `packages/dom` y [docs/tecnica/dom.md](../tecnica/dom.md).
 
-### 7.2 React: `<ContentBuilder />` (F3/F6, disponible en el monorepo)
+### 7.2 React: `<ContentBuilder />` (F3/F7-A, disponible en el monorepo)
 
 > El paquete `@conexys/content-builder` ya existe en `packages/react`, pero sigue privado hasta F8 (no está en npm). En la app consumidora deben estar `react >= 19` y `react-dom >= 19`.
 
@@ -444,20 +444,24 @@ Puntos clave:
 
 - **Controlado**: `value` + `onChange`. `defaultValue` existe para uso no controlado. Mantén la identidad del documento (`onChange` ya entrega el objeto nuevo).
 - **Cambios externos de `value`**: se aplican con `document/replace`, **sin** disparar `onChange`, y añaden un paso de historial.
-- **`editable`**: alterna modo edición/presentación. En edición se activa toda la UX F4–F6 (toolbar, biblioteca, ajustes, texto rico, assets, DnD, resizer, atajos).
+- **`editable`**: alterna modo edición/presentación. En edición se activa toda la UX F4–F7-A (toolbar, biblioteca, ajustes, texto rico, assets, DnD, resizer, atajos).
 - **`preview`**: `'desktop' | 'tablet' | 'mobile'` — ancho simulado (768/390 px) y apilado forzado en móvil.
 - **`theme`**: variables CSS aplicadas inline a `.ccb-document`; `className`/`style` van al wrapper externo.
 - **Estilos**: `ContentBuilder` inyecta `CONTENT_BUILDER_CSS` (`EDITOR_CSS` + `REACT_UI_CSS`) una vez (`injectStyles`, por defecto `true`); puedes pasar `injectStyles={false}` si gestionas el CSS.
-- **UX F4–F6.1 integrada**: toolbar contextual, biblioteca (`＋ Bloque`) con 19 bloques + custom, búsqueda, categorías y favoritos (`localStorage`, clave `ccb-library-favorites-v1`), acción `＋ Sección` (modal con 1–12 columnas), panel de ajustes declarativo, toolbar de texto rico, gestor de recursos opcional (`uploadAdapter`/`mediaLibrary`), drag & drop (bloques/columnas/filas/secciones y biblioteca), resizer de columnas, preview y atajos. El detalle está en [docs/tecnica/react.md](../tecnica/react.md).
+- **UX F4–F7-A integrada**: toolbar contextual, biblioteca (`＋ Bloque`) con 19 bloques + custom, búsqueda, categorías y favoritos (`localStorage`, clave `ccb-library-favorites-v1`), acción `＋ Sección` (modal con 1–12 columnas), panel de ajustes declarativo, toolbar de texto rico, gestor de recursos opcional (`uploadAdapter`/`mediaLibrary`), drag & drop (bloques/columnas/filas/secciones y biblioteca), resizer de columnas, preview, i18n/RTL/autosave y atajos configurables. El detalle está en [docs/tecnica/react.md](../tecnica/react.md).
 - **Bloques de la biblioteca (F5)**: `list`, `quote`, `subtitle`, `video`, `audio`, `icon`, `form`, `table`, `cards`, `stats`, `accordion` y `tabs`. Cada uno tiene `propsSchema` Zod estricto y `defaultProps` exportados (p. ej. `cardsPropsSchema`, `ICON_NAMES`). `tabs` admite hasta 8 pestañas; `table` exige filas con tantas celdas como cabeceras.
 - **Ajustes declarativos (F6)**: todos los bloques incorporados tienen formulario (form/table/cards/stats/accordion/tabs incluidos); los datos se validan en el comando/export (errores de schema visibles). `Heading`, imagen, vídeo, audio y tarjetas usan `AssetField` con subida y biblioteca.
 - **Assets desacoplados (F6)**: `ContentBuilder` acepta `uploadAdapter` (`{ upload(file, { kind }) => Promise<string | AssetItem>; accept?; maxSizeBytes? }`) y `mediaLibrary` (`{ list({ kind }?) => Promise<AssetItem[]> }`). Sin adaptadores solo se muestra el campo de URL. Los tipos `UploadAdapter`, `MediaLibrary`, `AssetItem`, `AssetKind`, `UploadContext` y `MediaLibraryQuery` se exportan desde el paquete.
 - **Texto rico (F6)**: el bloque `text` acepta `align`, `fontSize` (10–96), `lineHeight` (0.8–4) y `letterSpacing` (-2–20) opcionales; la toolbar rica aparece al seleccionarlo y confirma con `DomEditor.commitEditing()`.
+- **i18n (F7-A)**: props `locale?: 'es' | 'en'` (defecto `es`) y `messages?: Partial<Messages>` para sobrescribir textos. `I18nProvider`, `createTranslator`, `esMessages` y `enMessages` se exportan; los placeholders de `DomEditor` y las etiquetas de los 19 bloques incorporados se traducen.
+- **RTL (F7-A)**: prop `dir?: 'ltr' | 'rtl'` o `document.meta.direction`; el wrapper, `.ccb-document`, el DOM y el export (`renderDocumentToStandaloneHtml(..., { dir })`) emiten `dir`. El CSS base usa propiedades lógicas.
+- **Autosave (F7-A)**: `autosaveAdapter?: { save(document, { revision, source, command, signal }): Promise<void> | void; delayMs?: number }` y `onAutosaveStatus?: (state) => void` con estados `pending/saving/saved/error`; debounce por defecto 800 ms y `AbortSignal` al desmontar. No guarda en el montaje ni cambios externos de `value`.
+- **Atajos (F7-A)**: `shortcuts?: { undo?, redo?, redoAlt?, duplicate?, delete?, escape? }` con valores como `'Mod+Z'`, lista para `delete` y `null` para desactivar; helpers `matchesShortcut`, `resolveShortcuts`, `DEFAULT_SHORTCUTS`.
 - **Saneado**: DOMPurify por defecto en navegador; puedes sustituirlo con `sanitizeHtml`.
 - **Handle por `ref`**: `{ editor, domEditor, getSelection(), select() }`.
 - **SSR**: el componente renderiza un wrapper vacío en servidor y monta el editor en cliente.
 - **Exportar HTML con bloques custom**: pasa el mismo `registry` a `renderDocumentToStandaloneHtml` (y `sanitizeHtml: defaultSanitizeHtml` en navegador); ambos se re-exportan desde `@conexys/content-builder`. Ejemplo real en `apps/demo/src/main.tsx`.
-- El ejemplo real de integración es [`apps/demo/src/main.tsx`](../../dev/apps/demo/src/main.tsx). La demo actual (F4) incluye toolbar, biblioteca, ajustes, resizer, preview y export; sus e2e están en `apps/demo/e2e/demo.spec.ts` (`pnpm e2e`).
+- El ejemplo real de integración es [`apps/demo/src/main.tsx`](../../dev/apps/demo/src/main.tsx). La demo actual (F7-A) incluye toolbar, biblioteca, ajustes, texto rico, recursos, i18n/RTL/autosave y export; sus e2e están en `apps/demo/e2e/demo.spec.ts` (`pnpm e2e`, 7 tests).
 
 #### Bloque custom en React
 

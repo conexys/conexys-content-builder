@@ -8,6 +8,17 @@ export type {
 } from './ContentBuilder';
 export { useContentBuilder, useEditorSnapshot, useEditorState } from './hooks';
 export type { UseContentBuilderOptions, UseContentBuilderResult } from './hooks';
+export { I18nProvider, createTranslator, enMessages, esMessages } from './i18n';
+export type { Locale, MessageKey, Messages, Translate } from './i18n';
+export type {
+  AutosaveAdapter,
+  AutosaveMeta,
+  AutosaveState,
+  AutosaveStatus,
+} from './autosave';
+export { DEFAULT_AUTOSAVE_DELAY_MS } from './autosave';
+export { DEFAULT_SHORTCUTS, matchesShortcut, resolveShortcuts } from './shortcuts';
+export type { ShortcutsConfig, ResolvedShortcuts } from './shortcuts';
 export { defaultSanitizeHtml } from './sanitize';
 export type {
   AssetItem,

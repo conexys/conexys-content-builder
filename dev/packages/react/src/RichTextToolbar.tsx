@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import type { CSSProperties, MouseEvent as ReactMouseEvent } from 'react';
 import { sanitizeUrl } from '@conexys/content-builder-core';
 import type { Block } from '@conexys/content-builder-schema';
+import { useT } from './i18n';
 
 export interface RichTextToolbarProps {
   block: Block;
@@ -36,6 +37,7 @@ export function RichTextToolbar({
   onCommit,
   style,
 }: RichTextToolbarProps) {
+  const t = useT();
   const savedRange = useRef<Range | null>(null);
   const [linkOpen, setLinkOpen] = useState(false);
   const [linkUrl, setLinkUrl] = useState('');
@@ -104,7 +106,7 @@ export function RichTextToolbar({
   function applyLink(): void {
     const safe = sanitizeUrl(linkUrl.trim());
     if (!safe) {
-      setLinkError('URL no válida (usa http(s), mailto, tel o una ruta relativa).');
+      setLinkError(t('rich.linkError'));
       return;
     }
     setLinkError(null);
@@ -121,7 +123,7 @@ export function RichTextToolbar({
     <div
       className="ccb-rich-toolbar"
       role="toolbar"
-      aria-label="Formato de texto"
+      aria-label={t('rich.aria')}
       style={style}
       onMouseDown={handleMouseDown}
     >
@@ -129,8 +131,8 @@ export function RichTextToolbar({
         <button
           type="button"
           className="ccb-toolbar-btn"
-          aria-label="Negrita"
-          title="Negrita"
+          aria-label={t('rich.bold')}
+          title={t('rich.bold')}
           onClick={() => exec('bold')}
         >
           <strong>N</strong>
@@ -138,8 +140,8 @@ export function RichTextToolbar({
         <button
           type="button"
           className="ccb-toolbar-btn"
-          aria-label="Cursiva"
-          title="Cursiva"
+          aria-label={t('rich.italic')}
+          title={t('rich.italic')}
           onClick={() => exec('italic')}
         >
           <em>C</em>
@@ -147,8 +149,8 @@ export function RichTextToolbar({
         <button
           type="button"
           className="ccb-toolbar-btn"
-          aria-label="Subrayado"
-          title="Subrayado"
+          aria-label={t('rich.underline')}
+          title={t('rich.underline')}
           onClick={() => exec('underline')}
         >
           <u>S</u>
@@ -157,8 +159,8 @@ export function RichTextToolbar({
         <button
           type="button"
           className="ccb-toolbar-btn"
-          aria-label="Lista con viñetas"
-          title="Lista con viñetas"
+          aria-label={t('rich.bulletList')}
+          title={t('rich.bulletList')}
           onClick={() => exec('insertUnorderedList')}
         >
           ••
@@ -166,29 +168,29 @@ export function RichTextToolbar({
         <button
           type="button"
           className="ccb-toolbar-btn"
-          aria-label="Lista numerada"
-          title="Lista numerada"
+          aria-label={t('rich.numberedList')}
+          title={t('rich.numberedList')}
           onClick={() => exec('insertOrderedList')}
         >
           1.
         </button>
         <select
           className="ccb-rich-select"
-          aria-label="Formato de bloque"
-          title="Formato de bloque"
+          aria-label={t('rich.blockFormat')}
+          title={t('rich.blockFormat')}
           defaultValue="p"
           onChange={(event) => exec('formatBlock', `<${event.target.value}>`)}
         >
-          <option value="p">Párrafo</option>
-          <option value="h2">Título H2</option>
-          <option value="h3">Título H3</option>
+          <option value="p">{t('rich.paragraph')}</option>
+          <option value="h2">{t('rich.h2')}</option>
+          <option value="h3">{t('rich.h3')}</option>
         </select>
         <span className="ccb-toolbar-sep" />
         <button
           type="button"
           className={align === 'left' ? 'ccb-toolbar-btn ccb-toolbar-btn--active' : 'ccb-toolbar-btn'}
-          aria-label="Alinear izquierda"
-          title="Alinear izquierda"
+          aria-label={t('rich.alignLeft')}
+          title={t('rich.alignLeft')}
           aria-pressed={align === 'left'}
           onClick={() => onChange({ align: 'left' })}
         >
@@ -197,8 +199,8 @@ export function RichTextToolbar({
         <button
           type="button"
           className={align === 'center' ? 'ccb-toolbar-btn ccb-toolbar-btn--active' : 'ccb-toolbar-btn'}
-          aria-label="Alinear centro"
-          title="Alinear centro"
+          aria-label={t('rich.alignCenter')}
+          title={t('rich.alignCenter')}
           aria-pressed={align === 'center'}
           onClick={() => onChange({ align: 'center' })}
         >
@@ -207,18 +209,18 @@ export function RichTextToolbar({
         <button
           type="button"
           className={align === 'right' ? 'ccb-toolbar-btn ccb-toolbar-btn--active' : 'ccb-toolbar-btn'}
-          aria-label="Alinear derecha"
-          title="Alinear derecha"
+          aria-label={t('rich.alignRight')}
+          title={t('rich.alignRight')}
           aria-pressed={align === 'right'}
           onClick={() => onChange({ align: 'right' })}
         >
           ⟹
         </button>
         <label className="ccb-rich-color">
-          Color
+          {t('rich.colorLabel')}
           <input
             type="color"
-            aria-label="Color de texto"
+            aria-label={t('rich.textColor')}
             defaultValue="#0f172a"
             onChange={(event) => exec('foreColor', event.target.value)}
           />
@@ -228,29 +230,29 @@ export function RichTextToolbar({
       <div className="ccb-rich-row">
         <select
           className="ccb-rich-select"
-          aria-label="Tamaño de letra"
-          title="Tamaño de letra"
+          aria-label={t('rich.fontSize')}
+          title={t('rich.fontSize')}
           value={fontSize}
           onChange={(event) => {
             const next = parseOptionalNumber(event.target.value);
             onChange({ fontSize: next });
           }}
         >
-          <option value="">Tamaño</option>
+          <option value="">{t('rich.sizePlaceholder')}</option>
           {[12, 14, 16, 18, 20, 24, 28, 32, 40].map((size) => (
             <option key={size} value={size}>
-              {size} px
+              {t('rich.px', { value: size })}
             </option>
           ))}
         </select>
         <select
           className="ccb-rich-select"
-          aria-label="Interlineado"
-          title="Interlineado"
+          aria-label={t('rich.lineHeight')}
+          title={t('rich.lineHeight')}
           value={lineHeight}
           onChange={(event) => onChange({ lineHeight: parseOptionalNumber(event.target.value) })}
         >
-          <option value="">Interlineado</option>
+          <option value="">{t('rich.lineHeightPlaceholder')}</option>
           {[1, 1.2, 1.4, 1.5, 1.8, 2, 2.4].map((value) => (
             <option key={value} value={value}>
               {value}
@@ -259,18 +261,18 @@ export function RichTextToolbar({
         </select>
         <select
           className="ccb-rich-select"
-          aria-label="Espaciado entre letras"
-          title="Espaciado entre letras"
+          aria-label={t('rich.letterSpacing')}
+          title={t('rich.letterSpacing')}
           value={letterSpacing}
           onChange={(event) => {
             const next = parseOptionalNumber(event.target.value);
             onChange({ letterSpacing: next });
           }}
         >
-          <option value="">Espaciado</option>
+          <option value="">{t('rich.letterSpacingPlaceholder')}</option>
           {[-0.5, 0, 0.5, 1, 2, 4].map((value) => (
             <option key={value} value={value}>
-              {value} px
+              {t('rich.px', { value })}
             </option>
           ))}
         </select>
@@ -278,8 +280,8 @@ export function RichTextToolbar({
         <button
           type="button"
           className={linkOpen ? 'ccb-toolbar-btn ccb-toolbar-btn--active' : 'ccb-toolbar-btn'}
-          aria-label="Enlace"
-          title="Insertar enlace"
+          aria-label={t('rich.link')}
+          title={t('rich.linkTitle')}
           aria-pressed={linkOpen}
           onClick={() => {
             captureSelection();
@@ -295,7 +297,7 @@ export function RichTextToolbar({
         <div className="ccb-rich-link-panel">
           <input
             type="url"
-            aria-label="URL del enlace"
+            aria-label={t('rich.linkUrl')}
             placeholder="https://…"
             value={linkUrl}
             onChange={(event) => setLinkUrl(event.target.value)}
@@ -303,18 +305,18 @@ export function RichTextToolbar({
           <button
             type="button"
             className="ccb-toolbar-btn"
-            aria-label="Aplicar enlace"
+            aria-label={t('rich.applyLink')}
             onClick={applyLink}
           >
-            Aplicar
+            {t('rich.apply')}
           </button>
           <button
             type="button"
             className="ccb-toolbar-btn"
-            aria-label="Quitar enlace"
+            aria-label={t('rich.removeLink')}
             onClick={() => exec('unlink')}
           >
-            Quitar
+            {t('rich.remove')}
           </button>
         </div>
       ) : null}

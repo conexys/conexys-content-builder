@@ -11,10 +11,10 @@ async function readJsonDocument(page: Page): Promise<{
   };
 }
 
-test.describe('Demo F6 — editor React', () => {
+test.describe('Demo F7-A — editor React', () => {
   test('carga, edita texto, añade bloque y deshace/rehace', async ({ page }) => {
     await page.goto('/');
-    await expect(page.locator('.demo-brand')).toContainText('demo F6');
+    await expect(page.locator('.demo-brand')).toContainText('demo F7-A');
     await expect(page.locator('.ccb-document')).toBeVisible();
 
     const textBlock = page.locator('[data-ccb-id="hero-text"]');
@@ -209,4 +209,22 @@ test('nueva sección con número de columnas', async ({ page }) => {
     .evaluateAll((columns) => columns.map((column) => column.getAttribute('data-ccb-span')));
   expect(spans).toEqual(['4', '4', '4']);
   await expect(created).toHaveClass(/ccb-selected/);
+});
+
+
+test('F7-A: idioma inglés, RTL y autosave', async ({ page }) => {
+  await page.goto('/');
+  await page.getByLabel('Idioma').selectOption('en');
+  await expect(page.getByRole('button', { name: 'Add block' })).toBeVisible();
+  await expect(page.locator('[data-ccb-id="hero-text"]')).toHaveAttribute(
+    'data-placeholder',
+    'Write some text…',
+  );
+
+  await page.getByLabel('RTL').check();
+  await expect(page.locator('.ccb-document')).toHaveAttribute('dir', 'rtl');
+
+  await page.getByRole('button', { name: 'Add block' }).click();
+  await page.locator('.ccb-library-item').first().click();
+  await expect(page.locator('#autosave-status')).toContainText('saved');
 });

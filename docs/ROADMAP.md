@@ -17,7 +17,7 @@ Objetivo: un paquete **TypeScript + React** para crear y editar contenido HTML c
 | F4 — UX de edición | ✅ Completada | Toolbar, biblioteca, ajustes, DnD, resizer, preview, atajos, e2e Playwright |
 | F5 — Biblioteca de bloques | ✅ Completada | 19 bloques, búsqueda/categorías/favoritos; ajustes declarativos desde F6 |
 | F6 — Recursos y texto rico | ✅ Completada | Assets desacoplados, toolbar rica, pickers, modal, formularios declarativos, XSS |
-| F7 — Extras | ⏳ Siguiente | Plantillas, RTL, atajos, i18n, autosave, plugins, accesibilidad |
+| F7 — Extras | ⏳ En curso (F7-A ✅, F7-B siguiente) | i18n, RTL, autosave, foco; plantillas, plugins y accesibilidad |
 | F8 — Paquete npm | ⬜ Pendiente | Build final, README, demo, changesets, CI + publish |
 
 ## Decisiones de arranque (29-12-2026)
@@ -168,17 +168,37 @@ Bloques objetivo (además de los 7 de F1):
 - **Entregado:** botón `＋ Sección` junto a `＋ Bloque`; `Modal` «Nueva sección» con selector 1–12 columnas (por defecto 2); `equalColumnSpans()` reparte 12 columnas de forma equitativa; inserción con `section/insert` después de la sección seleccionada o al final; sección vacía y seleccionada; un paso de historial. Tests: `helpers` +2 (`equalColumnSpans`), `sections.test.tsx` 4, e2e 6.º; 243 tests totales. ADR-0010 y `pruebas/06-nueva-seccion.md`.
 - **Criterio de cierre:** cumplido — crear secciones con 1–12 columnas desde la demo, anchos suman 12, selección e inserción correctas y `pnpm check`/`pnpm e2e` en verde.
 
-### F7 — Extras ⬜
+### F7 — Extras ⏳ (por fases)
 
-- Plantillas de página y guardado/carga de plantillas del usuario.
-- RTL (atributo `dir` + estilos lógicos).
-- Atajos de teclado completos y accesibilidad: navegación, foco, roles ARIA, anuncios, contraste.
-- i18n de la UI (`es`/`en`) con archivos de mensajes; fechas/números no aplican.
-- Autosave adapter con debounce.
-- API de plugins (`registerBlock`, `registerAction`, hooks `onChange` / `onSelect`) y eventos públicos.
-- Múltiples áreas editables (si aporta valor) y modo solo lectura.
+#### F7-A — Base de producto ✅
 
-**Criterio de cierre:** auditoría básica de accesibilidad (teclado + axe sin errores críticos) y guía de plugins.
+- i18n de la UI (`es`/`en`) con catálogo de mensajes, prop `locale`, override `messages` y placeholders de edición.
+- RTL: prop `dir`, atributo `dir` en documento/viewport/export y estilos lógicos.
+- Autosave adapter con debounce, estado y cancelación.
+- Modal con focus trap y restauración del foco; atajos configurables y documentados; ARIA y foco visible básicos.
+- Tests, demo y ADR-0011.
+
+**Entregado:** `i18n.tsx` (es/en, `locale`, `messages`, `I18nProvider`, placeholders traducidos y etiquetas de bloques), RTL (`dir` + `meta.direction` + `dir` en export + CSS lógico), `autosave.ts` (debounce, estados, abort), `Modal` con focus trap/restauración/pila de Escape, `shortcuts.ts` con atajos configurables; demo F7-A (idioma, RTL, estado autosave) y 25 tests nuevos (25 schema, 86 core, 46 dom, 101 react; 7 e2e). ADR-0011 y `pruebas/07-f7a-demo.md`.
+
+**Criterio de cierre F7-A:** cumplido — UI traducible es/en, documento RTL operativo, autosave funcional con adaptador de ejemplo y modal con foco gestionado; `pnpm check`, `pnpm test:coverage` y `pnpm e2e` en verde.
+
+**Desviaciones:** sin pluralización/fechas; padding de sección físico; autosave sin reintentos; modal sin `inert`; atajos simples; DnD teclado/axe en F7-C.
+
+#### F7-B — Plantillas y plugins ⏳
+
+- Plantillas de página incorporadas y propias (guardar/cargar), modal de plantillas con vista previa y aplicar con undo; `templateAdapter` + fallback `localStorage`.
+- Snippets/bloques reutilizables y `loadSnippets`.
+- API de plugins: `registerBlock`, `registerAction`, hooks `onChange`/`onSelect` y eventos públicos; guía y ejemplo.
+- Tests y ADR-0012.
+
+#### F7-C — Accesibilidad completa y extras ⬜
+
+- DnD por teclado (`KeyboardSensor`), navegación/selección con teclado, ARIA completa, anuncios, contraste y auditoría axe.
+- Pegado HTML limpio, picker de SVG subido, `embed`, grid anidado controlado y búsqueda/reemplazo (si se decide).
+- Modo lectura documentado (`editable={false}` ya existe desde F2).
+- Guía de teclado/accesibilidad, tests y ADR-0013.
+
+**Criterio de cierre F7:** auditoría básica de accesibilidad (teclado + axe sin errores críticos) y guía de plugins; documentación de las tres fases.
 
 ### F8 — Paquete npm ⬜
 

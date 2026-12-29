@@ -2,7 +2,7 @@
 
 _Última actualización: 29-12-2026_
 
-> **Estado actual (F6, 29-12-2026).** La demo React local ya incluye **texto rico** (barra de formato), **gestor de recursos desacoplado** (subir y biblioteca de medios), **pickers de color e icono**, **modal de ajustes reutilizable** y formularios declarativos para todos los bloques. El resto de F4/F5 (toolbar contextual, biblioteca de 19 bloques, drag & drop, resizer, preview, atajos, exportación HTML y bloque custom React) sigue disponible. Plantillas/plugins/accesibilidad (F7) siguen pendientes. El paquete todavía **no está en npm** (se usa desde el monorepo); la publicación llega en F8. Esta guía se actualiza en cada fase.
+> **Estado actual (F7-A, 29-12-2026).** La demo React local ya incluye **i18n es/en**, **RTL**, **autosave con adaptador**, foco gestionado en modales y atajos configurables, además de todo F4–F6.1 (texto rico, recursos, pickers, formularios declarativos, 19 bloques, nueva sección). Plantillas/plugins (F7-B) y accesibilidad completa/extras (F7-C) siguen pendientes. El paquete todavía **no está en npm** (se usa desde el monorepo); la publicación llega en F8. Esta guía se actualiza en cada fase.
 
 ## 1. ¿Qué es?
 
@@ -29,10 +29,12 @@ Está inspirado funcionalmente en un editor comercial de referencia (identidad s
 | F5 | Biblioteca de 19 bloques, búsqueda, categorías y favoritos | ✅ Disponible en la demo |
 | F6 | Texto rico, gestor de recursos, pickers, modal y formularios declarativos | ✅ Disponible en la demo |
 | F6.1 | Crear secciones nuevas eligiendo 1–12 columnas | ✅ Disponible en la demo |
-| F7 | Plantillas, RTL, atajos, i18n, plugins, accesibilidad | ⏳ Siguiente |
+| F7-A | i18n es/en, RTL, autosave adapter, foco en modales y atajos configurables | ✅ Disponible en la demo |
+| F7-B | Plantillas de página/snippets y API de plugins | ⏳ Siguiente |
+| F7-C | Accesibilidad completa (teclado/axe) y extras de contenido | ⬜ |
 | F8 | Publicación en npm + demo pública | ⬜ |
 
-**Hoy (F6)** puedes probar la demo local: `cd dev && pnpm demo` y abrir la URL que muestra Vite (por defecto `http://localhost:5173`). Ahí se edita texto con **formato rico** (selecciona el texto del hero), se suben o eligen recursos de ejemplo en imagen/vídeo/audio, se usan pickers de color e icono, se ajustan props por bloque con formularios declarativos, se buscan/filtran/añaden bloques (19 tipos + custom), se mueven bloques, se redimensionan columnas, se cambia el preview, se deshace/rehace y se exporta HTML. Instrucciones paso a paso en [docs/pruebas/05-f6-demo.md](../pruebas/05-f6-demo.md) (F4 en [03-f4-demo.md](../pruebas/03-f4-demo.md)).
+**Hoy (F7-A)** puedes probar la demo local: `cd dev && pnpm demo` y abrir la URL que muestra Vite (por defecto `http://localhost:5173`). Ahí se cambia el idioma de la UI (es/en), se activa **RTL**, se observa el estado de **autosave**, se edita texto con formato rico, se suben/eligen recursos, se ajustan props, se crean bloques y secciones, se cambia el preview, se deshace/rehace y se exporta HTML. Instrucciones paso a paso en [docs/pruebas/07-f7a-demo.md](../pruebas/07-f7a-demo.md) (F6 en [05-f6-demo.md](../pruebas/05-f6-demo.md)).
 
 El componente `<ContentBuilder />` ya existe dentro del monorepo (`packages/react`), pero el paquete **no está en npm todavía**; para uso desde código, consulta [la guía de integración](integracion.md).
 
@@ -135,15 +137,16 @@ Pendientes para F7 o bloques custom: texto con imagen, galería/slider, grid ani
 8. **Texto rico**: al seleccionar un bloque de texto aparece una segunda barra flotante con negrita, cursiva, subrayado, listas, formato de bloque (párrafo/H2/H3), color, enlace validado, alineación, tamaño de letra, interlineado y espaciado entre letras. La alineación/tamaño/interlineado/espaciado se guardan como props del bloque; el resto de formatos se insertan en su HTML saneado.
 9. **Resizer**: arrastra el separador vertical entre columnas para cambiar sus anchos (siempre suman 12 y cada columna ≥ 1).
 10. **Preview**: botones Escritorio / Tableta / Móvil en la barra superior; en móvil las filas apilables se apilan.
-11. **Atajos** (fuera de inputs): Ctrl/Cmd+Z, Ctrl/Cmd+Shift+Z o Ctrl/Cmd+Y, Ctrl/Cmd+D (duplicar bloque), Supr/Backspace (eliminar), `Escape` (cerrar biblioteca/ajustes o deseleccionar).
-12. **Deshacer / Rehacer**, **Exportar HTML** (descarga un standalone saneado con el registry de la demo), **Modo edición** (presentación aunque el nombre sea casilla de edición) y panel JSON en vivo.
-13. En la segunda sección está el bloque custom React «Aviso React»: su botón cambia el tono con `updateProps` y el JSON lo refleja.
+11. **Idioma, RTL y autosave** (demo F7-A): el selector **Idioma** cambia toda la UI y los placeholders entre español e inglés; el checkbox **RTL** activa `dir="rtl"` en el documento y el export; el estado **autosave** muestra `pending/saving/saved/error` con el adaptador de ejemplo (debounce ~300 ms; guarda en `localStorage`).
+12. **Atajos** (fuera de inputs): Ctrl/Cmd+Z, Ctrl/Cmd+Shift+Z o Ctrl/Cmd+Y, Ctrl/Cmd+D (duplicar bloque), Supr/Backspace (eliminar), `Escape` (cerrar biblioteca/ajustes o deseleccionar). Son configurables por integración con `shortcuts`.
+13. **Deshacer / Rehacer**, **Exportar HTML** (descarga un standalone saneado con el registry de la demo), **Modo edición** (presentación aunque el nombre sea casilla de edición) y panel JSON en vivo.
+14. En la segunda sección está el bloque custom React «Aviso React»: su botón cambia el tono con `updateProps` y el JSON lo refleja.
 
-Límites actuales (F6.1): solo se editan inline texto y títulos; el formato inline del texto usa las órdenes del navegador (`execCommand`); tamaño/interlineado/espaciado son del bloque completo, no de una selección parcial; la barra rica solo aparece en bloques de texto; los bloques custom se renderizan con componentes React y sus ajustes dependen del componente; los formularios no envían ni validan en cliente; las pestañas admiten como máximo 8; el drag & drop y el resizer usan puntero, no teclado; el panel de ajustes cubre bloques, no secciones/filas/columnas.
+Límites actuales (F7-A): solo se editan inline texto y títulos; el formato inline usa las órdenes del navegador (`execCommand`); tamaño/interlineado/espaciado son del bloque completo; la barra rica solo aparece en bloques de texto; los bloques custom dependen de su componente; los formularios no envían ni validan en cliente; las pestañas admiten como máximo 8; el drag & drop y el resizer usan puntero (teclado en F7-C); el panel de ajustes cubre bloques, no secciones/filas/columnas; i18n es/en sin pluralización/fechas; el padding de sección sigue siendo físico; autosave sin reintentos/backoff; atajos solo combinaciones simples; modal sin `inert` en el fondo.
 
-### Detalle de flujos (F6–F7)
+### Detalle de flujos (F7-A–F7-C)
 
-> Lo que sigue describe la experiencia objetivo; F4–F6 ya están implementadas y los extras (plantillas, RTL, i18n, plugins y accesibilidad) se completarán en F7.
+> Lo que sigue describe la experiencia objetivo; F4–F7-A ya están implementadas y los extras (plantillas, plugins y accesibilidad completa) se completarán en F7-B/F7-C.
 
 ### Abrir un documento
 
@@ -251,7 +254,7 @@ El export acepta un tema con variables CSS. Ejemplo de claves: `--ccb-color-acce
 ## 9. Preguntas frecuentes
 
 **¿Cómo abro la demo para verlo?**
-Desde `dev/`: `pnpm demo` y abre la URL local (normalmente `http://localhost:5173`). Más pasos en [docs/pruebas/02-f3-demo.md](../pruebas/02-f3-demo.md).
+Desde `dev/`: `pnpm demo` y abre la URL local (normalmente `http://localhost:5173`). Más pasos en [docs/pruebas/07-f7a-demo.md](../pruebas/07-f7a-demo.md).
 
 **¿Puedo usar `<ContentBuilder />` en mi app React?**
 Sí dentro del monorepo con `@conexys/content-builder` (workspace); el paquete aún no está publicado en npm, se publicará en F8 con OK explícito. Ver [integración](integracion.md).
@@ -275,7 +278,7 @@ Sí: en F3 puedes definir un bloque con `defineBlock` (Zod + `defaultProps`), re
 El motor `core` es independiente de framework y ya existe un adaptador DOM vanilla (`@conexys/content-builder-dom`) desde F2; la vía principal y empaquetada es React.
 
 **¿Se pueden usar plantillas?**
-Sí hay biblioteca de bloques (19 tipos) desde F5; las plantillas de página y snippets reutilizables llegarán en F7.
+Sí hay biblioteca de bloques (19 tipos) desde F5; las plantillas de página y snippets reutilizables llegarán en F7-B.
 
 **¿Funciona en móvil la edición?**
 El HTML exportado es responsive. La edición en pantallas pequeñas se contempla en F4/F7 ("small screens" de la referencia).

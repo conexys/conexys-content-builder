@@ -1,6 +1,6 @@
 # Calidad, tooling y métricas
 
-_Última medición: 29-12-2026 (tras F6)_
+_Última medición: 29-12-2026 (tras F7-A)_
 
 ## 1. Puerta de calidad
 
@@ -14,12 +14,12 @@ pnpm check   # typecheck && lint && test && build
 | --- | --- | --- |
 | `pnpm typecheck` | `tsc --noEmit` en cada paquete y en la demo | ✅ |
 | `pnpm lint` | ESLint 10 sobre el monorepo | ✅ |
-| `pnpm test` | Vitest en schema, core, dom y react | ✅ 243 tests |
+| `pnpm test` | Vitest en schema, core, dom y react | ✅ 258 tests |
 | `pnpm build` | tsup ESM + `.d.ts` + sourcemaps y `vite build` de la demo | ✅ |
 | `pnpm test:coverage` | Cobertura v8 con umbrales por paquete | ✅ |
 | `pnpm ejemplo` | Regenera `docs/ejemplos/` | ✅ |
 | `pnpm demo` | Arranca Vite + React en local para probar la demo (manual) | ✅ |
-| `pnpm e2e` | Playwright/Chromium (6 tests) con webServer Vite en 4173 | ✅ |
+| `pnpm e2e` | Playwright/Chromium (7 tests) con webServer Vite en 4173 | ✅ |
 
 Condición de cierre: los cinco primeros en verde y documentación actualizada (CHECKLIST, CONTEXT, guía de pruebas).
 
@@ -102,12 +102,12 @@ Configuración por paquete (`vitest.config.ts`):
 
 | Paquete | Tests | Archivos | Statements | Ramas | Funciones | Líneas |
 | --- | --- | --- | --- | --- | --- | --- |
-| `schema` | 24 | 1 | 97,94 % | 92,1 % | 100 % | 98,58 % |
-| `core` | 84 | 6 | 96,62 % | 90,4 % | 98,19 % | 98,31 % |
-| `dom` | 44 | 1 | 92,07 % | 82,92 % | 98,18 % | 96,82 % |
-| `react` | 91 | 10 | 89,13 % | 81,86 % | 95,12 % | 93,04 % |
+| `schema` | 25 | 1 | 97,94 % | 92,1 % | 100 % | 98,58 % |
+| `core` | 86 | 6 | 96,63 % | 90,5 % | 98,19 % | 98,32 % |
+| `dom` | 46 | 1 | 91,6 % | 82,2 % | 98,24 % | 96,93 % |
+| `react` | 101 | 11 | 88,63 % | 80,53 % | 95,29 % | 92,72 % |
 
-Desglose: en `core`, `commands.ts` 99,6 % líneas, `editor.ts` 98,5 %, `html/export.ts` 100 %, `html/blocks.ts` cubre los 19 renderers y `renderText` aplica estilos F6, `html/css.ts` incluye `BASE_CSS` + `NEW_BLOCK_CSS`/`TABS_CSS`. En `dom`, `dom-editor.ts` ~96,8 % líneas y 82,9 % ramas (`commitEditing` F6). En `react`, la UI F4–F6 suma ramas de interacción cubiertas por jsdom y e2e; `SettingsPanel.tsx` con formularios declarativos, `AssetField.tsx`, `MediaPicker.tsx`, `RichTextToolbar.tsx`, `Modal.tsx`, `ColorPicker.tsx` e `IconPicker.tsx`; las utilidades de `assets.ts` están en `f6-units`.
+Desglose: en `core`, `commands.ts` 99,6 % líneas, `editor.ts` 98,5 %, `html/export.ts` 100 %, `html/blocks.ts` cubre los 19 renderers y `renderText` aplica estilos F6, `html/css.ts` incluye `BASE_CSS` + `NEW_BLOCK_CSS`/`TABS_CSS`. En `dom`, `dom-editor.ts` ~96,8 % líneas y 82,9 % ramas (`commitEditing` F6). En `react`, la UI F4–F7-A suma ramas de interacción cubiertas por jsdom y e2e; `SettingsPanel.tsx` con formularios declarativos, `AssetField.tsx`, `MediaPicker.tsx`, `RichTextToolbar.tsx`, `Modal.tsx` (focus trap), `i18n.tsx`, `autosave.ts`, `shortcuts.ts`; las utilidades de `assets.ts` están en `f6-units` y F7-A en `f7a`.
 
 Entorno de tests: `schema` y `core` en Node; `dom` y `react` en **jsdom** (DOMPurify real en las pruebas de saneado de ambos).
 
@@ -115,7 +115,7 @@ Cobertura funcional por archivo de test:
 
 | Archivo | Nº | Qué cubre |
 | --- | --- | --- |
-| `schema/test/schema.test.ts` | 24 | Modelo, validación, registro, bloques F5 (19), estilos de texto F6, migraciones/errores de versión |
+| `schema/test/schema.test.ts` | 25 | Modelo, validación, registro, bloques F5 (19), estilos F6, `meta.direction` F7-A, migraciones/errores de versión |
 | `core/test/factories.test.ts` | 19 | Factories, defaults, validaciones, límites |
 | `core/test/commands.test.ts` | 24 | Todos los comandos (incluido `row/set-spans`), errores, no-ops, límites, inmutabilidad |
 | `core/test/editor.test.ts` | 12 | Dispatch, historial, límite, eventos, suscripción, registro custom |
@@ -133,6 +133,7 @@ Cobertura funcional por archivo de test:
 | `react/test/f6.test.tsx` | 13 | Toolbar rica, enlace seguro, assets (subida/límite/error/biblioteca), adaptadores en custom, XSS |
 | `react/test/f6-units.test.tsx` | 6 | `normalizeUploadResult`, `defaultAssetAccept`, `Modal`, `ColorPicker`, `IconPicker`, `MediaPicker` |
 | `react/test/sections.test.tsx` | 4 | Diálogo nueva sección, columnas 1–12, inserción tras selección/al final, undo, Escape |
+| `react/test/f7a.test.tsx` | 10 | i18n en/override, SettingsPanel traducido, RTL prop/meta, autosave (debounce/estado/error), atajos configurables, Modal focus trap |
 | `react/test/settings-panel.test.tsx` | 3 | Valores por defecto y notas del panel de ajustes |
 
 **Brechas conocidas:** la rama de migración exitosa (`documentMigrations[1]`) no está cubierta hasta que exista la primera migración real; el fallback de `createId` sin `crypto.randomUUID` no se ejecuta en Node; las líneas `index.ts` aparecen al 0 % porque son re-exports. En `dom` quedan ramas defensivas sin cubrir (elementos sin `data-ccb-id`, selección nula, ramas imposibles tras `destroy`); el umbral de ramas se cumple con 83,8 %. En `react`, `sanitize.ts` deja sin cubrir la rama sin `window` (SSR) y el fallback cuando DOMPurify no tiene `sanitize`; `ContentBuilder.tsx` deja ramas defensivas de eventos/medida no alcanzables en jsdom; el e2e Playwright cubre la interacción real de drag & drop, resizer y exportación.
@@ -167,7 +168,7 @@ Cobertura funcional por archivo de test:
 - Presupuesto de bundle → F8.
 - Changesets → F8.
 - Auditoría de accesibilidad → F7.
-- E2E más amplios y en CI → F8 (hoy 6 tests Chromium locales).
+- E2E más amplios y en CI → F8 (hoy 7 tests Chromium locales).
 - Empaquetado CSS del paquete React → F8 (hoy `CONTENT_BUILDER_CSS` se inyecta en runtime).
 
 ## 9. Definición de "hecho" para una funcionalidad

@@ -110,6 +110,8 @@ export type Section = z.infer<typeof sectionSchema>;
 export const documentMetaSchema = z.strictObject({
   title: z.string().max(300).optional(),
   language: z.string().max(35).optional(),
+  /** Dirección del documento (`ltr`/`rtl`); opcional, por defecto LTR. */
+  direction: z.enum(['ltr', 'rtl']).optional(),
   createdAt: z.string().max(40).optional(),
   updatedAt: z.string().max(40).optional(),
   /** Datos libres para integraciones (CMS, tags, etc.). */

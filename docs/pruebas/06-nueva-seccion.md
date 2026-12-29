@@ -34,16 +34,16 @@ cd /home/brauliorg/conexys-content-builder/dev
 pnpm e2e
 ```
 
-**Esperado:** **6 tests** en verde. El nuevo abre `＋ Sección`, elige 3 columnas, crea y comprueba 3 columnas con `data-ccb-span="4"` y la sección seleccionada.
+**Esperado:** **7 tests** en verde (el 7.º es F7-A, ver [07-f7a-demo.md](07-f7a-demo.md)). El de nueva sección abre `＋ Sección`, elige 3 columnas, crea y comprueba 3 columnas con `data-ccb-span="4"` y la sección seleccionada.
 
 ## 4. Comprobación completa
 
 ```bash
-pnpm check        # 243 tests: 24 schema + 84 core + 44 dom + 91 react
+pnpm check        # 258 tests: 25 schema + 86 core + 46 dom + 101 react
 pnpm test:coverage
 ```
 
-**Esperado (29-12-2026):** todo en verde; cobertura react 89,13 % statements / 81,86 % ramas / 95,12 % funciones / 93,04 % líneas.
+**Esperado (29-12-2026):** todo en verde; cobertura react 88,63 % statements / 80,53 % ramas / 95,29 % funciones / 92,72 % líneas.
 
 ## 5. Si algo falla
 

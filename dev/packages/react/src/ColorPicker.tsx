@@ -1,3 +1,5 @@
+import { useT } from './i18n';
+
 export interface ColorPickerProps {
   label: string;
   value: string;
@@ -26,20 +28,21 @@ export function ColorPicker({
   onChange,
   palette = DEFAULT_COLOR_PALETTE,
 }: ColorPickerProps) {
+  const t = useT();
   return (
     <div className="ccb-color-picker">
       <label>
         {label}
         <input type="color" value={value} onChange={(event) => onChange(event.target.value)} />
       </label>
-      <div className="ccb-color-swatches" role="group" aria-label={`Paleta para ${label}`}>
+      <div className="ccb-color-swatches" role="group" aria-label={t('color.palette', { label })}>
         {palette.map((color) => (
           <button
             key={color}
             type="button"
             className="ccb-color-swatch"
             style={{ background: color }}
-            aria-label={`Color ${color}`}
+            aria-label={t('color.swatch', { color })}
             aria-pressed={value.toLowerCase() === color.toLowerCase()}
             onClick={() => onChange(color)}
           />

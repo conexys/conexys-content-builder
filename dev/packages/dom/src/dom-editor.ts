@@ -33,6 +33,10 @@ export interface DomEditorOptions {
    * la reconciliación actualiza sus atributos pero no su `innerHTML`.
    */
   opaqueBlockTypes?: ReadonlySet<string>;
+  /** Dirección del documento (`ltr`/`rtl`); se aplica a `.ccb-document`. */
+  dir?: 'ltr' | 'rtl';
+  /** Textos de placeholder para edición inline (i18n). */
+  placeholders?: { text?: string; heading?: string };
 }
 
 /** Atributos que gestiona el editor y no se copian del HTML canónico. */
@@ -192,7 +196,9 @@ export class DomEditor {
   #destroyed = false;
   #theme: Readonly<Record<string, string>> | undefined;
   readonly #opaqueBlockTypes: ReadonlySet<string>;
+  #placeholders: { text: string; heading: string };
   readonly #themeKeys = new Set<string>();
+  #dir: 'ltr' | 'rtl' | undefined;
 
   constructor(container: HTMLElement, editor: Editor, options: DomEditorOptions = {}) {
     const mode = options.mode ?? 'edit';
@@ -209,6 +215,11 @@ export class DomEditor {
     this.#sanitizeHtml = options.sanitizeHtml;
     this.#theme = options.theme;
     this.#opaqueBlockTypes = options.opaqueBlockTypes ?? new Set();
+    this.#dir = options.dir;
+    this.#placeholders = {
+      text: options.placeholders?.text ?? 'Escribe un texto…',
+      heading: options.placeholders?.heading ?? 'Escribe un título…',
+    };
     this.#mode = mode;
 
     this.#container.replaceChildren();
@@ -255,6 +266,28 @@ export class DomEditor {
   refresh(): void {
     if (this.#destroyed) return;
     this.#reconcile();
+  }
+
+  /** Actualiza la dirección del documento (`ltr`/`rtl`). */
+  setDir(dir?: 'ltr' | 'rtl'): void {
+    if (this.#destroyed || dir === this.#dir) return;
+    this.#dir = dir;
+    const root = this.#root;
+    if (!root) return;
+    if (dir) root.setAttribute('dir', dir);
+    else root.removeAttribute('dir');
+  }
+
+  /** Actualiza los placeholders de edición inline (p. ej. al cambiar de idioma). */
+  setPlaceholders(placeholders: { text?: string; heading?: string }): void {
+    if (this.#destroyed) return;
+    const next = {
+      text: placeholders.text ?? 'Escribe un texto…',
+      heading: placeholders.heading ?? 'Escribe un título…',
+    };
+    if (next.text === this.#placeholders.text && next.heading === this.#placeholders.heading) return;
+    this.#placeholders = next;
+    this.#decorate();
   }
 
   /** Actualiza las variables CSS de tema aplicadas a la raíz. */
@@ -333,6 +366,7 @@ export class DomEditor {
       registry: this.#registry,
       renderers: this.#renderers,
       sanitizeHtml: this.#sanitizeHtml,
+      dir: this.#dir,
     });
   }
 
@@ -467,7 +501,9 @@ export class DomEditor {
         block.setAttribute('contenteditable', 'true');
         block.setAttribute('spellcheck', 'true');
         block.setAttribute('data-ccb-editable', 'text');
-        block.setAttribute('data-placeholder', 'Escribe un texto…');
+      }
+      if (block.getAttribute('data-placeholder') !== this.#placeholders.text) {
+        block.setAttribute('data-placeholder', this.#placeholders.text);
       }
       block.classList.toggle('ccb-editable--empty', isEditableEmpty(block));
     }
@@ -481,7 +517,9 @@ export class DomEditor {
         heading.setAttribute('contenteditable', 'true');
         heading.setAttribute('spellcheck', 'true');
         heading.setAttribute('data-ccb-editable', 'heading');
-        heading.setAttribute('data-placeholder', 'Escribe un título…');
+      }
+      if (heading.getAttribute('data-placeholder') !== this.#placeholders.heading) {
+        heading.setAttribute('data-placeholder', this.#placeholders.heading);
       }
       heading.classList.toggle('ccb-editable--empty', isEditableEmpty(heading));
     }

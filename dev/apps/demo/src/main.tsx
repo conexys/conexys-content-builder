@@ -6,10 +6,13 @@ import {
   renderDocumentToStandaloneHtml,
 } from '@conexys/content-builder';
 import type {
+  AutosaveAdapter,
+  AutosaveState,
   ContentBuilderHandle,
   Document,
   DomSelection,
   EditorChangeEvent,
+  Locale,
   MediaLibrary,
   PreviewMode,
   UploadAdapter,
@@ -79,6 +82,19 @@ const demoUploadAdapter: UploadAdapter = {
   },
 };
 
+/** Adaptador de autoguardado de ejemplo: debounce + guardado en localStorage. */
+const demoAutosaveAdapter: AutosaveAdapter = {
+  delayMs: 300,
+  async save(document) {
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    try {
+      window.localStorage.setItem('ccb-demo-autosave', JSON.stringify(document));
+    } catch {
+      // almacenamiento no disponible: el adaptador sigue resolviendo
+    }
+  },
+};
+
 function DemoApp() {
   const [doc, setDoc] = useState<Document>(() => createSampleDocument());
   const [history, setHistory] = useState<HistoryState>({
@@ -89,6 +105,12 @@ function DemoApp() {
   const [selection, setSelection] = useState<DomSelection | null>(null);
   const [editable, setEditable] = useState(true);
   const [preview, setPreview] = useState<PreviewMode>('desktop');
+  const [locale, setLocale] = useState<Locale>('es');
+  const [direction, setDirection] = useState<'ltr' | 'rtl'>('ltr');
+  const [autosaveState, setAutosaveState] = useState<AutosaveState>({
+    status: 'idle',
+    revision: null,
+  });
   const handle = useRef<ContentBuilderHandle>(null);
 
   const handleChange = useCallback((next: Document, event: EditorChangeEvent) => {
@@ -111,8 +133,9 @@ function DemoApp() {
   function exportHtml(): void {
     const html = renderDocumentToStandaloneHtml(doc, {
       sanitizeHtml: defaultSanitizeHtml,
-      title: 'Demo F6 — @conexys/content-builder',
+      title: 'Demo F7-A — @conexys/content-builder',
       registry: demoRegistry,
+      dir: direction,
     });
     const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
     const url = URL.createObjectURL(blob);
@@ -130,7 +153,7 @@ function DemoApp() {
       <header className="demo-topbar">
         <div className="demo-brand">
           content-builder
-          <span>demo F6 · React</span>
+          <span>demo F7-A · React</span>
         </div>
         <div className="demo-actions">
           <button
@@ -178,6 +201,30 @@ function DemoApp() {
             />
             Modo edición
           </label>
+          <label className="demo-toggle">
+            Idioma
+            <select
+              id="select-locale"
+              aria-label="Idioma"
+              value={locale}
+              onChange={(event) => setLocale(event.target.value as Locale)}
+            >
+              <option value="es">Español</option>
+              <option value="en">English</option>
+            </select>
+          </label>
+          <label className="demo-toggle">
+            <input
+              id="toggle-rtl"
+              type="checkbox"
+              checked={direction === 'rtl'}
+              onChange={(event) => setDirection(event.target.checked ? 'rtl' : 'ltr')}
+            />
+            RTL
+          </label>
+          <span id="autosave-status" className="demo-status">
+            autosave: {autosaveState.status}
+          </span>
         </div>
       </header>
       <main className="demo-main">
@@ -189,6 +236,10 @@ function DemoApp() {
             onSelect={handleSelect}
             editable={editable}
             preview={preview}
+            locale={locale}
+            dir={direction}
+            autosaveAdapter={demoAutosaveAdapter}
+            onAutosaveStatus={setAutosaveState}
             registry={demoRegistry}
             components={demoComponents}
             uploadAdapter={demoUploadAdapter}

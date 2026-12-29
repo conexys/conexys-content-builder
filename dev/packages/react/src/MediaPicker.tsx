@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { AssetItem, AssetKind, MediaLibrary } from './assets';
 import { Modal } from './Modal';
+import { useT } from './i18n';
 
 export interface MediaPickerProps {
   kind: AssetKind;
@@ -11,6 +12,7 @@ export interface MediaPickerProps {
 
 /** Selector de recursos de la biblioteca de medios inyectada. */
 export function MediaPicker({ kind, mediaLibrary, onSelect, onClose }: MediaPickerProps) {
+  const t = useT();
   const [assets, setAssets] = useState<AssetItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -29,7 +31,7 @@ export function MediaPicker({ kind, mediaLibrary, onSelect, onClose }: MediaPick
       })
       .catch(() => {
         if (!active) return;
-        setError('No se pudo cargar la biblioteca de medios.');
+        setError(t('media.error'));
         setLoading(false);
       });
     return () => {
@@ -48,28 +50,28 @@ export function MediaPicker({ kind, mediaLibrary, onSelect, onClose }: MediaPick
 
   return (
     <Modal
-      title="Biblioteca de medios"
+      title={t('media.title')}
       onClose={onClose}
       variant="dialog"
       className="ccb-media-modal"
-      closeLabel="Cerrar biblioteca de medios"
+      closeLabel={t('media.close')}
     >
       <input
         type="search"
         className="ccb-media-search"
-        aria-label="Buscar en la biblioteca"
-        placeholder="Buscar por nombre o URL…"
+        aria-label={t('media.searchAria')}
+        placeholder={t('media.searchPlaceholder')}
         value={query}
         onChange={(event) => setQuery(event.target.value)}
       />
-      {loading ? <p className="ccb-settings-note">Cargando…</p> : null}
+      {loading ? <p className="ccb-settings-note">{t('media.loading')}</p> : null}
       {error ? (
         <p className="ccb-settings-warning" role="alert">
           {error}
         </p>
       ) : null}
       {!loading && !error && filtered.length === 0 ? (
-        <p className="ccb-settings-note">No hay recursos disponibles.</p>
+        <p className="ccb-settings-note">{t('media.empty')}</p>
       ) : null}
       {!loading && !error && filtered.length > 0 ? (
         <ul className="ccb-media-list">
@@ -78,7 +80,7 @@ export function MediaPicker({ kind, mediaLibrary, onSelect, onClose }: MediaPick
               <button
                 type="button"
                 className="ccb-media-item"
-                aria-label={`Elegir ${asset.name ?? asset.url}`}
+                aria-label={t('media.choose', { name: asset.name ?? asset.url })}
                 onClick={() => onSelect(asset)}
               >
                 {kind === 'image' ? (

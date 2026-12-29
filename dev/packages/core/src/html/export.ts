@@ -26,6 +26,8 @@ export interface HtmlExportOptions {
   allowRawHtml?: boolean;
   /** Renderers HTML por tipo de bloque (añade o sustituye a los incorporados). */
   renderers?: Readonly<Record<string, BlockHtmlRenderer>>;
+  /** Dirección del documento; si se omite se usa `meta.direction`. */
+  dir?: 'ltr' | 'rtl';
 }
 
 export interface StandaloneHtmlOptions extends HtmlExportOptions {
@@ -163,12 +165,14 @@ export function renderDocumentToHtml(document: Document, options: HtmlExportOpti
     );
   }
 
+  const dir = options.dir ?? document.meta?.direction;
+  const dirAttr = dir ? ` dir="${dir}"` : '';
   const sections = document.sections
     .map((section) => renderSection(section, context))
     .join('\n');
   return sections
-    ? `<div class="ccb-document">\n${sections}\n</div>`
-    : '<div class="ccb-document"></div>';
+    ? `<div class="ccb-document"${dirAttr}>\n${sections}\n</div>`
+    : `<div class="ccb-document"${dirAttr}></div>`;
 }
 
 function renderThemeCss(theme: Readonly<Record<string, string>> | undefined): string {
@@ -196,11 +200,13 @@ export function renderDocumentToStandaloneHtml(
   const fragment = renderDocumentToHtml(document, options);
   const title = options.title ?? document.meta?.title ?? 'Documento';
   const lang = normalizeLang(options.lang ?? document.meta?.language);
+  const dir = options.dir ?? document.meta?.direction;
+  const htmlDir = dir ? ` dir="${dir}"` : '';
   const theme = renderThemeCss(options.theme);
   const themeBlock = theme ? `<style data-ccb="theme">\n${theme}\n</style>\n` : '';
 
   return `<!doctype html>
-<html lang="${escapeAttribute(lang)}">
+<html lang="${escapeAttribute(lang)}"${htmlDir}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
