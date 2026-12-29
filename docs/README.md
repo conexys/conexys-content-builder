@@ -11,6 +11,7 @@ Este directorio es la documentación viva del proyecto. El código de desarrollo
 | Documento | Para qué sirve |
 | --- | --- |
 | [ROADMAP.md](ROADMAP.md) | Fases F0–F8, decisiones de arranque, criterios de cierre y fuera de alcance |
+| [F8-PREP.md](F8-PREP.md) | Preparación de F8: verificación de accesos, huecos de empaquetado, plan y necesidades |
 | [CHECKLIST.md](CHECKLIST.md) | Seguimiento operativo casilla a casilla; evidencia de lo completado |
 | [RESEARCH.md](RESEARCH.md) | F0 — inventario funcional de la referencia comercial desde fuentes públicas (clean-room; identidad solo en memoria interna) |
 | [PARITY.md](PARITY.md) | Matriz de paridad funcional con prioridad, fase y estado |

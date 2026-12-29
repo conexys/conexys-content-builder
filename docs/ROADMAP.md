@@ -18,7 +18,7 @@ Objetivo: un paquete **TypeScript + React** para crear y editar contenido HTML c
 | F5 — Biblioteca de bloques | ✅ Completada | 19 bloques, búsqueda/categorías/favoritos; ajustes declarativos desde F6 |
 | F6 — Recursos y texto rico | ✅ Completada | Assets desacoplados, toolbar rica, pickers, modal, formularios declarativos, XSS |
 | F7 — Extras | ✅ Completada (grid anidado diferido y documentado) | i18n, RTL, autosave, plantillas, plugins y accesibilidad |
-| F8 — Paquete npm | ⏳ Siguiente | Build final, README, demo, changesets, CI + publish |
+| F8 — Paquete npm | ⏳ En preparación (bloqueado por accesos) | Build final, README, demo, changesets, CI + publish |
 
 ## Decisiones de arranque (29-12-2026)
 
@@ -206,7 +206,9 @@ Bloques objetivo (además de los 7 de F1):
 
 **Criterio de cierre F7:** cumplido — auditoría axe sin errores críticos/serious, teclado y ARIA básicos, guía de plugins/accesibilidad y documentación de las tres fases; **289 tests** y **9 e2e** en verde.
 
-### F8 — Paquete npm ⬜
+### F8 — Paquete npm ⏳
+
+> Estado (29-12-2026): preparación iniciada; ver [F8-PREP.md](F8-PREP.md). Bloqueado por acceso al repo `conexys/conexys-content-builder` y token npm.
 
 - `tsup` para el paquete público; **empaquetar `core` y `schema`** en `@conexys/content-builder` (o subpaths documentados) con `.d.ts`.
 - Reemplazar la exportación interna a `src/` por `dist/` y validar publicación con `pnpm pack` / `npm publish --dry-run`.
