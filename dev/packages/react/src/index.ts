@@ -4,15 +4,18 @@ export type {
   BlockComponentProps,
   ContentBuilderHandle,
   ContentBuilderProps,
+  PreviewMode,
 } from './ContentBuilder';
 export { useContentBuilder, useEditorSnapshot, useEditorState } from './hooks';
 export type { UseContentBuilderOptions, UseContentBuilderResult } from './hooks';
 export { defaultSanitizeHtml } from './sanitize';
+export { CONTENT_BUILDER_CSS, REACT_UI_CSS } from './ui-css';
 export { EDITOR_CSS, EDITOR_ONLY_CSS } from '@conexys/content-builder-dom';
 export type { DomSelection } from '@conexys/content-builder-dom';
 
 // Re-exportes de conveniencia para consumidores del paquete React.
 export {
+  BASE_CSS,
   Editor,
   createBlock,
   createColumn,
@@ -22,6 +25,8 @@ export {
   findBlock,
   findColumn,
   findRow,
+  renderDocumentToHtml,
+  renderDocumentToStandaloneHtml,
 } from '@conexys/content-builder-core';
 export type {
   Command,

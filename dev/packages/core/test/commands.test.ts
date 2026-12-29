@@ -251,6 +251,82 @@ describe('row/*', () => {
     );
   });
 
+  it('row/set-spans actualiza varios anchos en un solo comando', () => {
+    const doc = sampleDocument();
+    const snapshot = structuredClone(doc);
+    const updated = applyCommand(doc, {
+      type: 'row/set-spans',
+      rowId: 'r1',
+      spans: [
+        { columnId: 'c1', span: 4 },
+        { columnId: 'c2', span: 8 },
+      ],
+    });
+    expect(updated.sections[0]?.rows[0]?.columns.map((column) => column.span)).toEqual([4, 8]);
+    expect(doc).toEqual(snapshot);
+
+    const partial = applyCommand(doc, {
+      type: 'row/set-spans',
+      rowId: 'r1',
+      spans: [{ columnId: 'c1', span: 5 }],
+    });
+    expect(partial.sections[0]?.rows[0]?.columns.map((column) => column.span)).toEqual([5, 6]);
+  });
+
+  it('row/set-spans valida spans, columnas y capacidad', () => {
+    const doc = sampleDocument();
+    expectCommandError(
+      () => applyCommand(doc, { type: 'row/set-spans', rowId: 'nope', spans: [{ columnId: 'c1', span: 1 }] }),
+      'NOT_FOUND',
+    );
+    expectCommandError(
+      () => applyCommand(doc, { type: 'row/set-spans', rowId: 'r1', spans: [] }),
+      'INVALID_VALUE',
+    );
+    expectCommandError(
+      () =>
+        applyCommand(doc, {
+          type: 'row/set-spans',
+          rowId: 'r1',
+          spans: [{ columnId: 'c1', span: 0 }],
+        }),
+      'INVALID_VALUE',
+    );
+    expectCommandError(
+      () =>
+        applyCommand(doc, {
+          type: 'row/set-spans',
+          rowId: 'r1',
+          spans: [
+            { columnId: 'c1', span: 2 },
+            { columnId: 'c1', span: 3 },
+          ],
+        }),
+      'INVALID_VALUE',
+    );
+    expectCommandError(
+      () =>
+        applyCommand(doc, {
+          type: 'row/set-spans',
+          rowId: 'r1',
+          spans: [{ columnId: 'c-otra', span: 2 }],
+        }),
+      'NOT_FOUND',
+    );
+    expectCommandError(
+      () =>
+        applyCommand(doc, {
+          type: 'row/set-spans',
+          rowId: 'r1',
+          spans: [
+            { columnId: 'c1', span: 8 },
+            { columnId: 'c2', span: 8 },
+          ],
+        }),
+      'ROW_CAPACITY',
+    );
+  });
+
   it('limita a 200 filas por sección', () => {
     const rows = Array.from({ length: 200 }, (_, i) =>
       createRow({ id: `r-${i}`, columns: [createColumn({ id: `c-${i}`, span: 12 })] }),

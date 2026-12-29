@@ -1,6 +1,6 @@
-# apps/demo — demo Vite + React (F3)
+# apps/demo — demo Vite + React (F4)
 
-Playground Vite + React que usa el componente público **`<ContentBuilder />`** del monorepo. Incluye un bloque custom React (`notice`) para probar el registro y los portales.
+Playground Vite + React que usa **`<ContentBuilder />`** del monorepo. Incluye un bloque custom React (`notice`) y ejercita la UX de edición de F4.
 
 ## Arrancar
 
@@ -15,27 +15,31 @@ Para parar: `Ctrl + C`.
 
 ## Qué permite probar
 
-- Render del documento con los 7 bloques base y un **bloque custom React** (`notice`, «Aviso React») que cambia de tono con `updateProps`.
-- **Edición inline** de texto y títulos; commit al salir del bloque; JSON en vivo y `revision` en el panel.
-- **Selección** por clic de bloque/columna/fila/sección y borde azul.
-- **Deshacer / Rehacer** vía el handle del componente (`ref.current.editor`).
-- **Añadir párrafo / título** en la columna seleccionada.
-- Conmutador **Modo edición / presentación** ligado a la prop `editable`.
-- Saneado por defecto con **DOMPurify** dentro de `ContentBuilder` (la demo ya no lo cablea a mano).
+- Render con los 7 bloques base + bloque custom React **`notice`** («Aviso React», botón de tono con `updateProps`).
+- **Toolbar flotante** al seleccionar bloque/columna/fila/sección: arrastrar (asa), mover arriba/abajo, duplicar (bloques), eliminar y ajustes (bloques).
+- **Biblioteca** (`＋ Bloque`): clic para insertar en la columna destino o arrastrar un ítem a una columna.
+- **Ajustes por bloque**: formularios de heading, image, button, divider, spacer y html; nota para texto/custom.
+- **Drag & drop** con dnd-kit: bloques entre columnas, columnas entre filas, filas entre secciones y secciones; el bloque en edición se protege.
+- **Resizer** de columnas: arrastra el separador; los spans se actualizan en un solo paso de historial.
+- **Preview** Escritorio / Tableta / Móvil (con apilado forzado en móvil).
+- **Atajos** (fuera de inputs): Ctrl/Cmd+Z, Ctrl/Cmd+Shift+Z/Y, Ctrl/Cmd+D, Delete, Escape.
+- **Deshacer / Rehacer**, **Exportar HTML** (descarga standalone con registry y DOMPurify) y **Modo edición** en la topbar.
+- **JSON en vivo** y estado de revisión/selección en el panel derecho.
 
 ## Archivos
 
-- `index.html` — página Vite.
-- `src/main.tsx` — `<DemoApp />`: estado controlado (`value`/`onChange`), toolbar, panel y `<ContentBuilder />`.
-- `src/sample.ts` — documento de ejemplo (incluye el bloque custom `notice`).
-- `src/customBlocks.tsx` — definición del bloque `notice` (`defineBlock`), registro de la demo y componente `NoticeBlock`.
-- `src/demo.css` — estilos de la carcasa y del bloque custom.
-- `public/hero.svg` — ilustración propia usada por el bloque de imagen.
+- `index.html` — página Vite (título Demo F4).
+- `src/main.tsx` — `<DemoApp />`: estado controlado, topbar, panel, `<ContentBuilder />`.
+- `src/sample.ts` — documento de ejemplo (bloques base + `notice`).
+- `src/customBlocks.tsx` — definición `notice`, registro de la demo y componente `NoticeBlock`.
+- `src/demo.css` — carcasa, preview y bloque custom.
+- `e2e/demo.spec.ts` — tests Playwright (3).
+- `public/hero.svg`.
 
 ## Notas
 
-- La demo importa `@conexys/content-builder` por workspace (`workspace:*`); sus `exports` apuntan a `src/` hasta F8.
-- `vite.config.ts` usa `@vitejs/plugin-react` y `server.host: true` (accesible desde la red local).
-- El bloque custom se renderiza con un portal de React dentro del wrapper del bloque; `DomEditor` lo trata como opaco y no pisa su DOM.
+- `vite.config.ts` usa `@vitejs/plugin-react` y `server.host: true`.
+- El bloque custom se renderiza por portal React; `DomEditor` lo trata como opaco.
+- Playwright: `pnpm e2e` desde `dev/` (webServer en `127.0.0.1:4173`). Si falta Chromium: `pnpm exec playwright install chromium`.
 
-Guía paso a paso: [`docs/pruebas/02-f3-demo.md`](../../../docs/pruebas/02-f3-demo.md). Documentación técnica: [`docs/tecnica/react.md`](../../../docs/tecnica/react.md).
+Guía paso a paso: [`docs/pruebas/03-f4-demo.md`](../../../docs/pruebas/03-f4-demo.md). Técnica: [`docs/tecnica/react.md`](../../../docs/tecnica/react.md).

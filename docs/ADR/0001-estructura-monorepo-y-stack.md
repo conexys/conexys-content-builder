@@ -116,3 +116,11 @@ F2 añade sin cambiar las decisiones anteriores:
 - `packages/react/src/index.ts` re-exporta utilidades seleccionadas de `core`, `schema` y `dom`.
 - TypeScript/ESLint/Vitest/tsup/pnpm se mantienen en las versiones de F1.
 - El paquete sigue publicándose en un único artefacto en F8; ahora `core`, `dom` y `schema` se empaquetarán dentro.
+
+## Adenda F4 (29-12-2026)
+
+- Nueva dependencia de runtime del paquete React: **`@dnd-kit/core` 6.3.1** (peer React ≥16.8), para drag & drop. No se añaden dependencias a `schema`, `core` ni `dom`.
+- Nueva devDependency raíz: **`@playwright/test` 1.66.1** con script `pnpm e2e` y `dev/playwright.config.ts`. Se descargó Chromium/headless shell **v1260** para Playwright 1.66.1 en `~/.cache/ms-playwright` (la caché previa era de otra versión; en una máquina nueva: `pnpm exec playwright install chromium`).
+- `packages/react` añade módulos internos (`helpers.ts`, `drop.ts`, `dom-utils.ts`, `dnd.tsx`, `SettingsPanel.tsx`, `ui-css.ts`). No cambia el empaquetado (sigue `src/` hasta F8).
+- `core` añade el comando `row/set-spans` y `Editor.createId()` sin nuevas dependencias.
+- El resto del stack no cambia.

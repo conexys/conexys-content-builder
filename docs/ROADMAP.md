@@ -14,8 +14,8 @@ Objetivo: un paquete **TypeScript + React** para crear y editar contenido HTML c
 | F1 — Motor (`schema` + `core`) | ✅ Completada | Modelo Zod, comandos, editor, export HTML (90 tests en F1) |
 | F2 — Renderizador | ✅ Completada | DOM vanilla + reconciliación por ID + demo Vite + edición inline (40 tests; 42 tras F3) |
 | F3 — React | ✅ Completada | `<ContentBuilder />`, hooks, bloques custom React, DOMPurify, demo React (22 tests) |
-| F4 — UX de edición | ⏳ Siguiente | Drag & drop, selección, toolbar flotante, resizer, preview |
-| F5 — Biblioteca de bloques | ⬜ Pendiente | 16+ bloques y registro abierto |
+| F4 — UX de edición | ✅ Completada | Toolbar, biblioteca, ajustes, DnD, resizer, preview, atajos, e2e Playwright |
+| F5 — Biblioteca de bloques | ⏳ Siguiente | 16+ bloques y registro abierto |
 | F6 — Recursos y texto rico | ⬜ Pendiente | Asset manager desacoplado, toolbar rica, pickers |
 | F7 — Extras | ⬜ Pendiente | Plantillas, RTL, atajos, i18n, autosave, plugins, accesibilidad |
 | F8 — Paquete npm | ⬜ Pendiente | Build final, README, demo, changesets, CI + publish |
@@ -99,20 +99,34 @@ Objetivo: un paquete **TypeScript + React** para crear y editar contenido HTML c
 
 **Criterio de cierre:** cumplido — `<ContentBuilder />` renderiza y edita un documento controlado en la demo; `pnpm check` está en verde.
 
-### F4 — UX de edición ⏳
+### F4 — UX de edición ✅
 
-- Drag & drop con `dnd-kit`: desde biblioteca, y reordenar secciones, filas, columnas y bloques (incluido mover entre columnas).
-- Selección con borde y toolbar contextual; diferenciar bloque de texto, elemento y columna.
-- Toolbar flotante con acciones P0 (duplicar, eliminar, mover arriba/abajo, ajustes) y toolbar de texto.
-- Resizer de columnas con snap a fracciones de la rejilla y control de `span` (suma ≤ 12).
-- Panel de ajustes por sección, fila, columna y bloque.
-- Preview desktop/tablet/mobile con contenedor de ancho simulado.
-- Atajos: Esc, Supr, Ctrl/Cmd+Z/Y, duplicar, etc. (base para F7).
-- Playwright e2e: añadir bloque, editar texto, mover bloque, deshacer, exportar.
+**Objetivo:** llevar la experiencia de edición a un nivel utilizable de verdad sobre la capa React.
 
-**Criterio de cierre:** flujos clave de la demo cubiertos por e2e y sin errores de consola.
+**Entregado:**
 
-### F5 — Biblioteca de bloques ⬜
+- **Toolbar flotante contextual** al seleccionar bloque/columna/fila/sección: asa de arrastre, etiqueta, mover arriba/abajo, duplicar (bloques), eliminar y ajustes (bloques).
+- **Biblioteca** (`＋ Bloque`): lista bloques incorporados + custom con componente; clic inserta en la columna destino; arrastrar un ítem lo suelta en una columna en el índice del puntero.
+- **Panel de ajustes por bloque** para heading, image, button, divider, spacer y html; nota para texto/custom; cierre por botón, cambio de selección o `editable=false`.
+- **Drag & drop con `@dnd-kit/core` 6.3.1**: bloques y elementos de biblioteca hacia columnas; columnas hacia filas; filas hacia secciones; secciones en la raíz. Zonas virtuales medidas del DOM + `pointerWithin` filtrado; `applyDropToEditor` extraído y testeado; no-ops y `CommandError` ignorados.
+- **Resizer de columnas** con previsualización en DOM y un único comando batch `row/set-spans` al soltar (suma 12, mínimo 1 por columna).
+- **Preview** `desktop | tablet | mobile` con ancho simulado (768/390 px) y apilado forzado en móvil.
+- **Atajos** fuera de inputs: Ctrl/Cmd+Z, Ctrl/Cmd+Shift+Z/Y, Ctrl/Cmd+D (duplicar bloque), Delete/Backspace, Escape.
+- **Core**: comando `row/set-spans` y `Editor.createId()`.
+- **Demo F4**: topbar con Deshacer/Rehacer/Exportar HTML/preview/Modo edición; bloque custom `notice`; export standalone con registry y DOMPurify.
+- **Tests**: core 71, react 57 (jsdom); **e2e Playwright** 3 tests en Chromium: carga/edición/biblioteca/undo-redo, toolbar/ajustes/preview/export, drag & drop real + resizer.
+- ADR-0007, `tecnica/react.md` actualizado, `pruebas/03-f4-demo.md`.
+
+**Desviaciones respecto al plan inicial:**
+
+- El panel de ajustes cubre **bloques** (no secciones/filas/columnas); esas estructuras se manipulan con toolbar/DnD.
+- La biblioteca aún ofrece los 7 bloques base + custom; la biblioteca amplia (16+) es F5.
+- Drag & drop solo con puntero (`PointerSensor`); teclado/ARIA de arrastre queda para F7.
+- E2E solo en Chromium; CI en F8.
+
+**Criterio de cierre:** cumplido — flujos clave cubiertos por e2e real y `pnpm check` + `pnpm e2e` en verde.
+
+### F5 — Biblioteca de bloques ⏳
 
 Bloques objetivo (además de los 7 de F1):
 

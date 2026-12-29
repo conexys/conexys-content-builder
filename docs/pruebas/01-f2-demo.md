@@ -2,7 +2,7 @@
 
 _Actualizada: 29-12-2026_
 
-> **Nota F3:** la demo `apps/demo` ahora usa React (`<ContentBuilder />`) y añade un bloque custom `notice`. El checklist visual de este documento sigue siendo válido en su mayoría, pero para el estado actual usa [02-f3-demo.md](02-f3-demo.md). Para la base F0/F1 y las comprobaciones automáticas generales, ver [00-pruebas-locales.md](00-pruebas-locales.md).
+> **Nota F3/F4:** la demo `apps/demo` ahora usa React (`<ContentBuilder />`) con UX F4 y bloque custom `notice`. El checklist visual de este documento sigue siendo válido en su mayoría, pero para el estado actual usa [03-f4-demo.md](03-f4-demo.md) (y [02-f3-demo.md](02-f3-demo.md) para la capa React). Para la base F0/F1 y las comprobaciones automáticas generales, ver [00-pruebas-locales.md](00-pruebas-locales.md).
 
 Esta guía permite comprobar a mano el renderizador DOM (`packages/dom`), la edición inline y la demo `apps/demo`.
 

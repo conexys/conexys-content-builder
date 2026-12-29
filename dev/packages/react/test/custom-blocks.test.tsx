@@ -159,6 +159,31 @@ describe('ContentBuilder: bloques custom React', () => {
     spy.mockRestore();
   });
 
+  it('muestra la nota genérica en el panel de ajustes del bloque custom', () => {
+    const { container } = render(
+      <ContentBuilder
+        value={makeCustomDocument()}
+        registry={customRegistry}
+        components={{ callout: CalloutView }}
+      />,
+    );
+    const wrapper = container.querySelector<HTMLElement>('[data-ccb-id="b-callout"]');
+    expect(wrapper).not.toBeNull();
+    act(() => {
+      wrapper!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    });
+    const gear = container.querySelector<HTMLButtonElement>('[aria-label="Ajustes del bloque"]');
+    act(() => {
+      gear!.click();
+    });
+    const panel = container.querySelector<HTMLElement>('.ccb-settings-panel');
+    expect(panel?.textContent).toContain('Bloque «callout»');
+    act(() => {
+      container.querySelector<HTMLButtonElement>('[aria-label="Cerrar ajustes"]')!.click();
+    });
+    expect(container.querySelector('.ccb-settings-panel')).toBeNull();
+  });
+
   it('no rompe si components incluye un tipo que no está en el documento', () => {
     const { container } = render(
       <ContentBuilder

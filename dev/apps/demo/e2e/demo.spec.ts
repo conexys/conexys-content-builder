@@ -1,0 +1,127 @@
+import { readFile } from 'node:fs/promises';
+import { expect, test } from '@playwright/test';
+import type { Page } from '@playwright/test';
+
+async function readJsonDocument(page: Page): Promise<{
+  sections: Array<{ rows: Array<{ columns: Array<{ span: number }> }> }>;
+}> {
+  const text = await page.locator('#json').textContent();
+  return JSON.parse(text ?? '{}') as {
+    sections: Array<{ rows: Array<{ columns: Array<{ span: number }> }> }>;
+  };
+}
+
+test.describe('Demo F4 — editor React', () => {
+  test('carga, edita texto, añade bloque y deshace/rehace', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('.demo-brand')).toContainText('demo F4');
+    await expect(page.locator('.ccb-document')).toBeVisible();
+
+    const textBlock = page.locator('[data-ccb-id="hero-text"]');
+    await expect(textBlock).toBeVisible();
+    await textBlock.fill('Texto editado E2E');
+    await page.locator('.demo-brand').click();
+    await expect(page.locator('#json')).toContainText('Texto editado E2E');
+    await expect(page.locator('#status')).toContainText('rev 1');
+
+    const blocksBefore = await page.locator('.ccb-block').count();
+    await page.getByRole('button', { name: 'Añadir bloque' }).click();
+    await expect(page.locator('.ccb-library-panel')).toBeVisible();
+    await page.locator('.ccb-library-item', { hasText: 'Título' }).first().click();
+    await expect(page.locator('.ccb-library-panel')).toHaveCount(0);
+    await expect(page.locator('.ccb-block')).toHaveCount(blocksBefore + 1);
+    await expect(page.locator('[role="toolbar"]')).toBeVisible();
+
+    await page.locator('#btn-undo').click();
+    await expect(page.locator('.ccb-block')).toHaveCount(blocksBefore);
+    await page.locator('#btn-redo').click();
+    await expect(page.locator('.ccb-block')).toHaveCount(blocksBefore + 1);
+    await page.locator('#btn-undo').click();
+    await expect(page.locator('.ccb-block')).toHaveCount(blocksBefore);
+  });
+
+  test('toolbar, ajustes, preview y exportación HTML', async ({ page }) => {
+    await page.goto('/');
+
+    await page.locator('[data-ccb-id="hero-title"]').click();
+    await expect(page.locator('[role="toolbar"]')).toBeVisible();
+    await page.locator('[aria-label="Duplicar"]').click();
+    await expect(page.locator('[data-ccb-id="hero-copy"] .ccb-block--heading')).toHaveCount(2);
+    await page.locator('[aria-label="Eliminar"]').click();
+    await expect(page.locator('[data-ccb-id="hero-copy"] .ccb-block--heading')).toHaveCount(1);
+
+    await page.locator('[data-ccb-id="hero-title"]').click();
+    await page.locator('[aria-label="Ajustes del bloque"]').click();
+    const panel = page.locator('.ccb-settings-panel');
+    await expect(panel).toBeVisible();
+    await panel.locator('label', { hasText: 'Texto' }).locator('input').fill('Título E2E');
+    await expect(page.locator('[data-ccb-id="hero-title"] h1')).toHaveText('Título E2E');
+    await page.locator('[aria-label="Cerrar ajustes"]').click();
+    await expect(panel).toHaveCount(0);
+
+    await page.getByRole('button', { name: 'Móvil' }).click();
+    await expect(page.locator('.ccb-react-viewport--mobile')).toBeVisible();
+    const mobileDirection = await page
+      .locator('.ccb-row--stack')
+      .first()
+      .evaluate((element) => getComputedStyle(element).flexDirection);
+    expect(mobileDirection).toBe('column');
+    await page.getByRole('button', { name: 'Escritorio' }).click();
+
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      page.locator('#btn-export').click(),
+    ]);
+    expect(download.suggestedFilename()).toBe('demo-content-builder.html');
+    const path = await download.path();
+    if (!path) throw new Error('La descarga no tiene ruta local');
+    const html = await readFile(path, 'utf8');
+    expect(html).toContain('<!doctype html>');
+    expect(html).toContain('ccb-document');
+    expect(html).toContain('Título E2E');
+  });
+
+  test('drag & drop de bloque entre columnas y resizer', async ({ page }) => {
+    await page.goto('/');
+    await page.locator('[data-ccb-id="hero-button"]').click();
+    const dragHandle = page.locator('.ccb-editor-toolbar [aria-label^="Arrastrar"]');
+    await expect(dragHandle).toBeVisible();
+    const handleBox = await dragHandle.boundingBox();
+    const targetBox = await page.locator('[data-ccb-id="hero-media"]').boundingBox();
+    if (!handleBox || !targetBox) throw new Error('No hay cajas para el arrastre');
+
+    await page.mouse.move(handleBox.x + handleBox.width / 2, handleBox.y + handleBox.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(handleBox.x + 24, handleBox.y + 12, { steps: 5 });
+    await page.mouse.move(
+      targetBox.x + targetBox.width / 2,
+      targetBox.y + targetBox.height - 16,
+      { steps: 15 },
+    );
+    await page.mouse.up();
+    await expect(
+      page.locator('[data-ccb-id="hero-media"] [data-ccb-id="hero-button"]'),
+    ).toBeVisible();
+
+    const resizer = page.locator('.ccb-column-resizer').first();
+    await expect(resizer).toBeVisible();
+    const resizerBox = await resizer.boundingBox();
+    if (!resizerBox) throw new Error('No hay caja para el resizer');
+    const before = await page.locator('#json').textContent();
+
+    await page.mouse.move(resizerBox.x + resizerBox.width / 2, resizerBox.y + 40);
+    await page.mouse.down();
+    await page.mouse.move(resizerBox.x + resizerBox.width / 2 + 90, resizerBox.y + 40, {
+      steps: 10,
+    });
+    await page.mouse.up();
+
+    await expect
+      .poll(async () => (await page.locator('#json').textContent()) !== before)
+      .toBe(true);
+    const document = await readJsonDocument(page);
+    const columns = document.sections[0]?.rows[0]?.columns ?? [];
+    expect(columns.reduce((sum, column) => sum + column.span, 0)).toBe(12);
+    expect(columns[0]?.span).not.toBe(7);
+  });
+});

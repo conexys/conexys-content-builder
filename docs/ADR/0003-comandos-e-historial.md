@@ -71,3 +71,9 @@ El motor debe permitir editar el árbol del documento de forma segura y predecib
   - No hay `selection` en el snapshot todavía; F4 la añadirá como campo del estado (`selection?: NodeRef`) sin romper la API de suscripción (se ampliará el tipo del evento en ese momento).
   - `block/duplicate` requiere `newId`; la UI/Editor deberá generarlo con `Editor.createBlock` o un método `duplicateBlock` (no existe aún; añadir en F4).
 - **Revisión:** F4 (selección/drag) y F8 (rendimiento/tamaño).
+
+## Adenda F4 (29-12-2026)
+
+- Nuevo comando **`row/set-spans`**: `{ type, rowId, spans: [{ columnId, span }] }`. Actualiza uno o varios anchos de columna de una fila en un solo paso atómico, validando spans 1..12, columnas pertenecientes a la fila, sin duplicados y suma ≤ 12 (`NOT_FOUND` / `INVALID_VALUE` / `ROW_CAPACITY`). Lo usa el resizer para registrar un único paso de historial por arrastre.
+- `Editor.createId()` público: delega en la fábrica de IDs del editor; lo usa la UI para duplicar bloques con `Editor.createId()` + `block/duplicate`.
+- Tests de core ampliados a 71 (incluye 2 de `row/set-spans` y la aserción de `createId`). Cobertura: 96,8 % statements, 94,1 % ramas.

@@ -444,13 +444,16 @@ Puntos clave:
 
 - **Controlado**: `value` + `onChange`. `defaultValue` existe para uso no controlado. Mantén la identidad del documento (`onChange` ya entrega el objeto nuevo).
 - **Cambios externos de `value`**: se aplican con `document/replace`, **sin** disparar `onChange`, y añaden un paso de historial.
-- **`editable`**: alterna modo edición/presentación.
+- **`editable`**: alterna modo edición/presentación. En edición se activa toda la UX F4 (toolbar, biblioteca, ajustes, DnD, resizer, atajos).
+- **`preview`**: `'desktop' | 'tablet' | 'mobile'` — ancho simulado (768/390 px) y apilado forzado en móvil.
 - **`theme`**: variables CSS aplicadas inline a `.ccb-document`; `className`/`style` van al wrapper externo.
-- **Estilos**: `ContentBuilder` inyecta `EDITOR_CSS` una vez (`injectStyles`, por defecto `true`); puedes pasar `injectStyles={false}` si gestionas el CSS.
+- **Estilos**: `ContentBuilder` inyecta `CONTENT_BUILDER_CSS` (`EDITOR_CSS` + `REACT_UI_CSS` de F4) una vez (`injectStyles`, por defecto `true`); puedes pasar `injectStyles={false}` si gestionas el CSS.
+- **UX F4 integrada**: toolbar contextual, biblioteca (`＋ Bloque`), panel de ajustes por bloque, drag & drop (bloques/columnas/filas/secciones y biblioteca), resizer de columnas, preview y atajos (Ctrl/Cmd+Z/Y/D, Supr, Escape). El detalle está en [docs/tecnica/react.md](../tecnica/react.md).
 - **Saneado**: DOMPurify por defecto en navegador; puedes sustituirlo con `sanitizeHtml`.
 - **Handle por `ref`**: `{ editor, domEditor, getSelection(), select() }`.
 - **SSR**: el componente renderiza un wrapper vacío en servidor y monta el editor en cliente.
-- El ejemplo real de integración es [`apps/demo/src/main.tsx`](../../dev/apps/demo/src/main.tsx).
+- **Exportar HTML con bloques custom**: pasa el mismo `registry` a `renderDocumentToStandaloneHtml` (y `sanitizeHtml: defaultSanitizeHtml` en navegador); ambos se re-exportan desde `@conexys/content-builder`. Ejemplo real en `apps/demo/src/main.tsx`.
+- El ejemplo real de integración es [`apps/demo/src/main.tsx`](../../dev/apps/demo/src/main.tsx). La demo actual (F4) incluye toolbar, biblioteca, ajustes, resizer, preview y export; sus e2e están en `apps/demo/e2e/demo.spec.ts` (`pnpm e2e`).
 
 #### Bloque custom en React
 

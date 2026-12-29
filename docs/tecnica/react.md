@@ -1,20 +1,26 @@
 # Documentación técnica — `@conexys/content-builder` (capa React)
 
-_Paquete · versión 0.1.0 · estado F3 · todavía privado (npm en F8)_
+_Paquete · versión 0.1.0 · estado F4 · todavía privado (npm en F8)_
 
 `packages/react` es la capa React del editor. Envuelve el `Editor` de `core` y el `DomEditor` de `dom`; no reimplementa el renderizado de bloques incorporados.
 
 - **Peer dependencies:** `react >= 19.0.0`, `react-dom >= 19.0.0` (probado con 19.3.1).
-- **Dependencias:** `core`, `dom`, `schema` (workspace) y `dompurify` 3.5.2.
+- **Dependencias:** `core`, `dom`, `schema` (workspace), `dompurify` 3.5.2 y `@dnd-kit/core` 6.3.1.
 - Entorno: navegador (usa DOM). Tests en **jsdom** con `react-dom/client` + `act`.
-- Decisión de diseño: [ADR-0006](../ADR/0006-capa-react.md).
+- Decisiones de diseño: [ADR-0006](../ADR/0006-capa-react.md) (capa React) y [ADR-0007](../ADR/0007-ux-edicion-f4.md) (UX de edición F4).
 
 ```text
 packages/react/src/
-├── ContentBuilder.tsx   # componente controlado, portales de bloques custom, error boundary
+├── ContentBuilder.tsx   # componente controlado, portales custom, overlay de edición
+├── SettingsPanel.tsx    # panel de ajustes por tipo de bloque
+├── dnd.tsx              # DropZone, LibraryItem y DragHandle (dnd-kit)
+├── drop.ts              # applyDropToEditor (lógica de drop sin React)
+├── helpers.ts           # selección, acciones, geometría, resizer
+├── dom-utils.ts         # utilidades DOM compartidas
+├── ui-css.ts            # REACT_UI_CSS y CONTENT_BUILDER_CSS
 ├── hooks.ts             # useContentBuilder, useEditorState, useEditorSnapshot
 ├── sanitize.ts          # defaultSanitizeHtml (DOMPurify; fallback SSR)
-└── index.ts             # API pública + re-exportes de core/schema/dom
+└── index.ts             # API pública + re-exportes
 ```
 
 ---
@@ -48,6 +54,7 @@ const ref = useRef<ContentBuilderHandle>(null);
 | `defaultValue` | `Document` | — | Documento inicial si no se usa `value` (no controlado). |
 | `onChange` | `(document, event) => void` | — | Se llama en `dispatch`, `undo` y `redo` internos. `event` es `EditorChangeEvent` (`source`, `command`, `revision`, `canUndo`, `canRedo`, `previousDocument`). |
 | `editable` | `boolean` | `true` | Modo edición o presentación (`DomEditor.setMode`). |
+| `preview` | `'desktop' \| 'tablet' \| 'mobile'` | `'desktop'` | Ancho simulado del viewport (`768px` tableta, `390px` móvil) y apilado forzado en móvil. |
 | `theme` | `Record<string, string>` | — | Variables CSS (`--ccb-*`) aplicadas inline a `.ccb-document`. |
 | `className` | `string` | — | Se añade al wrapper externo `.ccb-react-root`. |
 | `style` | `CSSProperties` | — | Estilo del wrapper externo. |
@@ -56,7 +63,7 @@ const ref = useRef<ContentBuilderHandle>(null);
 | `sanitizeHtml` | `(html: string) => string` | `defaultSanitizeHtml` | Saneador de HTML (texto enriquecido y bloque `html`). |
 | `onSelect` | `(selection: DomSelection \| null) => void` | — | Cambios de selección del `DomEditor`. |
 | `onEditorReady` | `(editor: Editor, domEditor: DomEditor) => void` | — | Se llama al montar el adaptador DOM (útil para integraciones imperativas). |
-| `injectStyles` | `boolean` | `true` | Inyecta `EDITOR_CSS` una vez en `<head>` con `data-ccb-styles="editor"`. |
+| `injectStyles` | `boolean` | `true` | Inyecta `CONTENT_BUILDER_CSS` (`EDITOR_CSS` + `REACT_UI_CSS`) una vez en `<head>` con `data-ccb-styles="editor"`. |
 
 Si no se pasa `value` ni `defaultValue`, el editor crea un documento vacío (una sección con fila y columna).
 
@@ -133,7 +140,7 @@ try {
 
 - `editable` se sincroniza con un `useEffect` llamando `DomEditor.setMode`.
 - `theme` se sincroniza con `DomEditor.setTheme(theme)`; quitar la prop elimina las variables aplicadas.
-- `injectStyles` inyecta `EDITOR_CSS` (`BASE_CSS` + reglas de edición) una sola vez; no se elimina al desmontar (puede haber más instancias).
+- `injectStyles` inyecta `CONTENT_BUILDER_CSS` (`BASE_CSS` + reglas de edición + UI de F4) una sola vez; no se elimina al desmontar (puede haber más instancias).
 - `style`/`className` afectan solo al wrapper externo.
 
 ---
@@ -287,25 +294,46 @@ function Notice({ block, updateProps, selected, editable }: BlockComponentProps)
 
 `@conexys/content-builder` exporta además:
 
-- De `core`: `Editor`, `findBlock`, `findColumn`, `findRow`, `createBlock`, `createDocument`, `createSection`, `createRow`, `createColumn`, tipos `Command`, `EditorChangeEvent`, `EditorSnapshot`.
+- De `core`: `BASE_CSS`, `Editor`, `findBlock`, `findColumn`, `findRow`, `createBlock`, `createDocument`, `createSection`, `createRow`, `createColumn`, `renderDocumentToHtml`, `renderDocumentToStandaloneHtml`, tipos `Command`, `EditorChangeEvent`, `EditorSnapshot`.
+- Propios: `CONTENT_BUILDER_CSS`, `REACT_UI_CSS`, tipo `PreviewMode`.
 - De `schema`: `defineBlock`, `createBlockRegistry`, `builtinBlocks`, `defaultBlockRegistry`, tipos `Block`, `BlockDefinition`, `BlockRegistry`, `Column`, `Document`, `Row`, `Section`.
 - De `dom`: `EDITOR_CSS`, `EDITOR_ONLY_CSS`, tipo `DomSelection`.
 
-Para utilidades menos comunes (export HTML, URLs, etc.) se puede importar `@conexys/content-builder-core` directamente en el monorepo; en F8 se decidirá si se añaden subpaths o más re-exportes.
+Para utilidades menos comunes (URLs, helpers de árbol, etc.) se puede importar `@conexys/content-builder-core` directamente en el monorepo; en F8 se decidirá si se añaden subpaths o más re-exportes.
 
 ---
 
-## 7. Tests
+## 7. UX de edición (F4)
 
-`packages/react/test/` (22 tests, jsdom, React 19 `act` + `createRoot`):
+La UI de edición vive en una capa absoluta `.ccb-react-overlay` (pointer-events: none salvo controles) dentro del viewport, encima del host de `DomEditor`. Se recalcula con `measureOverlay()` (secciones/filas/columnas, selección, resizer y toolbar) tras cambios de documento, selección, `editable`, `preview` y resize.
+
+- **Toolbar contextual**: aparece al seleccionar bloque/columna/fila/sección. Incluye asa de arrastre (dnd-kit), etiqueta del tipo, Mover arriba/abajo, Duplicar (solo bloques), Eliminar y Ajustes (solo bloques). Duplicar usa `Editor.createId()` y selecciona la copia.
+- **Biblioteca**: botón `＋ Bloque` arriba a la izquierda; lista las definiciones del registro que son incorporadas o tienen componente en `components`. Clic inserta en la columna destino; arrastrar (`kind: 'library-block'`) suelta en una columna en el índice del puntero. Aviso si el documento no tiene columnas.
+- **Ajustes**: `SettingsPanel` por tipo (heading, image, button, divider, spacer, html; texto muestra nota; bloques custom nota genérica). Cada campo despacha `block/update`; se cierra al cerrar, al cambiar `editable`, al eliminar el bloque o al seleccionar un no-bloque.
+- **Drag & drop** (`@dnd-kit/core`): `DndContext` con `PointerSensor` (distancia 4 px) y `DragOverlay`. Zonas virtuales `DropZone` (`useDroppable`) sobre secciones, filas, columnas y raíz; `pointerWithin` filtrado por tipo destino (`block/library-block→column`, `column→row`, `row→section`, `section→root`). `applyDropToEditor` (en `drop.ts`) lee los rects de hermanos, calcula el índice con `computeDropIndex` y despacha move/insert; ignora no-ops y captura `CommandError` (p. ej. `ROW_CAPACITY`).
+- **Resizer**: handles en fronteras entre columnas (filas con ≥2 columnas). Durante el arrastre se previsualiza `style.flex`; al soltar se restaura y se despacha un único `row/set-spans` con los dos spans nuevos (`pixelsToGridDelta` + `resizeAdjacentSpans`, mínimo 1 por columna).
+- **Preview**: `preview` añade clase `ccb-react-viewport--tablet|mobile` con `max-width` 768/390 px; el modo móvil fuerza el apilado de `.ccb-row--stack` (las media queries no reaccionan al ancho del contenedor).
+- **Atajos** (`window` keydown, ignorando inputs/textarea/select/contenteditable): `Ctrl/Cmd+Z`, `Ctrl/Cmd+Shift+Z`, `Ctrl/Cmd+Y`, `Ctrl/Cmd+D` (duplica bloque), `Delete`/`Backspace`, y `Escape` (cierra biblioteca → ajustes → limpia selección; dentro de un editable lo gestiona `DomEditor`).
+- **CSS**: `REACT_UI_CSS` contiene toolbar, paneles, drop zones, resizer, preview y drag preview; `CONTENT_BUILDER_CSS = EDITOR_CSS + REACT_UI_CSS`.
+- **Límites de la implementación**: el DnD es solo con puntero (sin teclado ni lector de pantalla; F7); las zonas dependen de rects medidos del DOM; `registry`/`components` se fijan al montar; la biblioteca no tiene búsqueda/categorías colapsables (F5); el panel custom no tiene formulario.
+
+---
+
+## 8. Tests
+
+`packages/react/test/` (57 tests en jsdom con `react-dom/client` + `act`):
 
 | Archivo | Nº | Cobertura funcional |
 | --- | --- | --- |
 | `content-builder.test.tsx` | 12 | Render, className/style/tema/estilos, defaultValue/documento vacío, editable, saneado DOMPurify y custom, tema dinámico, onEditorReady, edición controlada, undo/redo por handle, value externo, selección |
-| `custom-blocks.test.tsx` | 7 | Render por portal, selección, `updateProps`, estado local preservado, editable=false, error boundary, tipo no presente |
+| `custom-blocks.test.tsx` | 8 | Render por portal, selección, `updateProps`, estado local preservado, editable=false, error boundary, ajustes genéricos, tipo no presente |
 | `hooks.test.tsx` | 3 | `useEditorSnapshot`/`useEditorState`, `useContentBuilder` (acciones y snapshot), documento por defecto |
+| `helpers.test.ts` | 8 | `getSelectionInfo`, `targetColumnId`, move/delete/duplicate, `computeDropIndex`, `pixelsToGridDelta`, `resizeAdjacentSpans`, `getClientPoint` |
+| `drop.test.tsx` | 9 | `applyDropToEditor`: bloque/biblioteca/columna/fila/sección, no-ops, capacidad, orígenes/destinos inválidos, `zoneKindForDrag` |
+| `editor-ui.test.tsx` | 14 | Toolbar (mover/duplicar/eliminar por tipo, última columna), biblioteca, ajustes por tipo, cierre de panel, atajos, foco en input, preview, resizer real con rects simulados |
+| `settings-panel.test.tsx` | 3 | Valores por defecto con props incompletas y notas por tipo |
 
-Cobertura medida (29-12-2026): **94,6 % statements, 86,4 % ramas, 97,6 % funciones, 98,4 % líneas**.
+Cobertura medida (29-12-2026): **88,2 % statements, 81,1 % ramas, 94,6 % funciones, 92,7 % líneas**.
 
 ```bash
 pnpm --filter @conexys/content-builder typecheck
@@ -314,19 +342,30 @@ pnpm --filter @conexys/content-builder test:coverage
 pnpm --filter @conexys/content-builder build
 ```
 
-**No hay e2e Playwright todavía**; los tests de F3 son de integración en jsdom. El e2e de navegador real queda para F4/F8.
+### E2E Playwright
+
+`dev/playwright.config.ts` + `apps/demo/e2e/demo.spec.ts` (3 tests, Chromium, `pnpm e2e`):
+
+1. carga, edición de texto con commit, biblioteca (clic), undo/redo;
+2. toolbar (duplicar/eliminar), panel de ajustes, preview móvil con apilado, descarga de HTML y comprobación de contenido;
+3. drag & drop real de un bloque entre columnas y arrastre del resizer con cambio de spans (suma 12).
+
+`webServer` arranca Vite con `--host 127.0.0.1 --port 4173`. Si falta el navegador de la versión de Playwright: `pnpm exec playwright install chromium`. Solo Chromium; CI en F8.
 
 ---
 
-## 8. Limitaciones conocidas de F3
+## 9. Limitaciones conocidas de F4
 
-- Sin drag & drop, toolbar flotante, panel de ajustes, resizer ni preview por dispositivo (F4).
-- Biblioteca de bloques base: 7; el resto en F5.
-- Sin texto rico con toolbar ni gestor de assets (F6).
-- `registry`/`components` fijos al montar (ver arriba).
-- Cambios externos de `value` añaden historial y no disparan `onChange`; no hay API de reset sin historial.
-- El paquete sigue siendo privado; los exports apuntan a `src/` hasta F8.
-- El CSS se inyecta en runtime (`injectStyles`); F8 decidirá hoja empaquetada.
-- SSR: solo se renderiza el wrapper vacío; el contenido se monta en cliente.
-- El `ContentBuilder` no expone `onError` global de bloques; el fallback visual y el log de React son el mecanismo actual.
-- El bundle de demo con React + DOMPurify ronda 390 KB sin minificar/gzip (~120 KB gzip); presupuesto final en F8.
+- Sin biblioteca completa de bloques (7 + custom), ni búsqueda/categorías (F5).
+- Sin texto rico con toolbar, gestor de assets ni pickers (F6).
+- Sin plantillas, RTL, i18n de UI, autosave, API global de plugins ni auditoría de accesibilidad (F7).
+- Drag & drop solo con puntero; sin teclado/ARIA de arrastre (F7).
+- `registry`/`components` fijos al montar.
+- Cambios externos de `value` añaden historial y no disparan `onChange`; sin reset sin historial.
+- Panel de ajustes solo para bloques incorporados; bloques custom muestran nota.
+- El paquete sigue privado; exports a `src/` hasta F8.
+- CSS inyectado en runtime; hoja empaquetada a decidir en F8.
+- SSR: wrapper vacío y montaje en cliente.
+- `ContentBuilder` no expone `onError` global de bloques; fallback visual + log de React.
+- Demo: ~461 KB JS sin gzip (~142 KB gzip) con React + DOMPurify + dnd-kit; presupuesto final en F8.
+- E2E solo Chromium, sin CI todavía.

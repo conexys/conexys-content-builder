@@ -65,22 +65,22 @@ Prioridades: **P0** imprescindible para v0.1/paridad básica; **P1** paridad rel
 
 | Funcionalidad | Referencia | Prio | Fase | Estado | Notas |
 | --- | --- | --- | --- | --- | --- |
-| Añadir bloque desde biblioteca (`+`) | Botón `+` / snippets | P0 | F4/F5 | ⬜ | — |
-| Drag & drop de bloques | Drag & drop | P0 | F4 | ⬜ | `dnd-kit` |
-| Reordenar secciones / filas / columnas / bloques | Sí | P0 | F4 | ⬜ | Comandos de movimiento ya listos |
-| Mover bloques entre columnas | Sí | P0 | F4 | ⬜ | `block/move` ya soporta destino |
-| Selección con borde | Sí | P0 | F2/F4 | 🟡 | Básica por clic en F2; toolbar y acciones en F4 |
-| Toolbar flotante contextual | Toolbar principal/elemento/icono | P0 | F4 | ⬜ | Dos filas configurables |
-| Edición inline de texto | `contenteditable` | P0 | F2/F4 | 🟡 | Texto y títulos editables (commit en blur); toolbar rica F6 |
+| Añadir bloque desde biblioteca (`+`) | Botón `+` / snippets | P0 | F4/F5 | 🟡 | Biblioteca F4 con 7 bloques + custom (clic y arrastre); búsqueda/categorías y 16+ bloques en F5 |
+| Drag & drop de bloques | Drag & drop | P0 | F4 | ✅ | `@dnd-kit/core` (PointerSensor); bloque entre columnas y desde biblioteca |
+| Reordenar secciones / filas / columnas / bloques | Sí | P0 | F4 | ✅ | Asa de arrastre en toolbar + drop zones; botones arriba/abajo; teclado F7 |
+| Mover bloques entre columnas | Sí | P0 | F4 | ✅ | `applyDropToEditor` + `block/move`; no-ops y capacidad controlados |
+| Selección con borde | Sí | P0 | F2/F4 | ✅ | Borde por clic + toolbar contextual por tipo de nodo |
+| Toolbar flotante contextual | Toolbar principal/elemento/icono | P0 | F4 | 🟡 | Una toolbar contextual básica (mover/duplicar/eliminar/ajustes); toolbar rica de texto F6 y dos filas configurables F7 |
+| Edición inline de texto | `contenteditable` | P0 | F2/F4 | ✅ | Texto y títulos editables con commit en blur; formato rico en F6 |
 | Placeholders de bloques vacíos | Sí | P1 | F2 | ✅ | `data-placeholder` + `ccb-editable--empty` |
 | Reconciliación incremental por `data-ccb-id` | — | P0 | F2 | ✅ | Reutiliza/mueve nodos; no pisa el bloque en edición |
 | Toolbar de texto rico | Negrita, enlace, color, alineación, listas… | P0 | F6 | ⬜ | — |
 | Controles tipográficos avanzados (tamaño, interlineado, letter-spacing) | Sí | P1 | F6 | ⬜ | — |
-| Resizer de columnas | Sí | P0 | F4 | 🟡 | Comando `column/update` listo; UI pendiente |
-| Panel de ajustes por sección/fila/columna/bloque | "Preferencias" | P0 | F4 | ⬜ | — |
-| Preview desktop/tablet/mobile | Preview / zoom | P0 | F4 | ⬜ | — |
+| Resizer de columnas | Sí | P0 | F4 | ✅ | Arrastre con preview flex + comando batch `row/set-spans` |
+| Panel de ajustes por sección/fila/columna/bloque | "Preferencias" | P0 | F4 | 🟡 | Formularios por bloque (heading/image/button/divider/spacer/html); estructuras vía toolbar/DnD; custom con nota |
+| Preview desktop/tablet/mobile | Preview / zoom | P0 | F4 | ✅ | Anchos simulados 768/390 px y apilado forzado en móvil |
 | Preview de página / zoom | Sí | P1 | F4/F7 | ⬜ | — |
-| Atajos de teclado | Documentados | P1 | F4/F7 | ⬜ | Base en F4, completa en F7 |
+| Atajos de teclado | Documentados | P1 | F4/F7 | 🟡 | Base F4: undo/redo, duplicar, borrar, Escape; completos y accesibilidad F7 |
 | Búsqueda y reemplazo | `searchreplace` | P2 | F7 | ⬜ | — |
 | Modo canvas | Sí | P2 | F7+ | ⬜ | Evaluar más adelante |
 | Múltiples áreas editables | Sí | P2 | F7 | ⬜ | Evaluar más adelante |
@@ -147,13 +147,13 @@ Prioridades: **P0** imprescindible para v0.1/paridad básica; **P1** paridad rel
 
 | Funcionalidad | Referencia | Prio | Fase | Estado | Notas |
 | --- | --- | --- | --- | --- | --- |
-| Tests unitarios/de integración | — | P0 | F1–F3 | ✅ | 154 tests (21 schema + 69 core + 42 dom + 22 react); cobertura > 96 % líneas en schema/core/dom y 98,4 % en react |
-| Lint + typecheck estrictos | — | P0 | F1–F3 | ✅ | `pnpm check` |
-| Build ESM + `.d.ts` (paquetes internos) | — | P0 | F1–F3 | ✅ | `schema` + `core` + `dom` + `react`; build de la demo Vite |
+| Tests unitarios/de integración | — | P0 | F1–F4 | ✅ | 191 tests (21 schema + 71 core + 42 dom + 57 react); cobertura > 96 % líneas en schema/core/dom y 92,7 % en react |
+| Lint + typecheck estrictos | — | P0 | F1–F4 | ✅ | `pnpm check` |
+| Build ESM + `.d.ts` (paquetes internos) | — | P0 | F1–F4 | ✅ | `schema` + `core` + `dom` + `react`; build de la demo Vite |
 | Build del paquete público único | Paquete npm | P0 | F8 | ⬜ | Pendiente empaquetar core/schema |
 | README + docs de usuario | Docs | P0 | F1/F8 | 🟡 | Docs internas y guías ✅; README público final F8 |
-| Demo Vite | Demo pública | P0 | F2+ | ✅ | `apps/demo` React (F3): JSON en vivo, undo/redo, añadir bloques, modo presentación y bloque custom `notice` |
-| e2e Playwright | — | P0 | F4/F8 | ⬜ | — |
+| Demo Vite | Demo pública | P0 | F2+ | ✅ | `apps/demo` React (F4): toolbar, biblioteca, ajustes, resizer, preview, export HTML, bloque custom `notice` y JSON en vivo |
+| e2e Playwright | — | P0 | F4/F8 | 🟡 | 3 tests en Chromium (F4) ✅; en CI y más flujos en F8 |
 | Changesets + semver | — | P0 | F8 | ⬜ | — |
 | CI + publish con provenance | — | P0 | F8 | ⬜ | — |
 | Presupuesto de bundle en CI | — | P1 | F8 | ⬜ | — |
@@ -164,6 +164,7 @@ Prioridades: **P0** imprescindible para v0.1/paridad básica; **P1** paridad rel
 
 - **F1 (motor + export):** base P0 de documento, comandos, historial, validación y export seguro. Los bloques base existen a nivel de datos/HTML.
 - **F2 (render DOM):** `DomEditor` con modos edición/presentación, selección básica, edición inline de texto/títulos, placeholders, reconciliación incremental y demo Vite.
-- **F3 (React):** `@conexys/content-builder` con `<ContentBuilder />` controlado, hooks, bloques custom por componentes React, DOMPurify por defecto, tema por CSS variables y demo React. Los bloques custom funcionan con `components` + `registry` (API global de plugins en F7).
-- **Pendiente crítico para v0.1:** F4 (drag & drop + toolbar + resizer + preview + e2e) y F5 (biblioteca completa); F8 para npm.
-- **Paridad visual con la demo:** la base visual ya se puede comparar en `apps/demo`; la paridad de UX se evaluará en F4 y se irá marcando aquí sin copiar estilos de la referencia.
+- **F3 (React):** `@conexys/content-builder` con `<ContentBuilder />` controlado, hooks, bloques custom por componentes React, DOMPurify por defecto, tema por CSS variables y demo React.
+- **F4 (UX):** toolbar contextual, biblioteca (clic + arrastre), panel de ajustes por bloque, drag & drop (bloques, columnas, filas y secciones), resizer con comando batch, preview desktop/tablet/mobile, atajos base y e2e Playwright en Chromium.
+- **Pendiente crítico para v0.1:** F5 (biblioteca completa y búsqueda/categorías), F6 (texto rico/assets), F8 (npm/CI).
+- **Paridad visual con la demo:** la base visual y la UX principal ya se pueden comparar en `apps/demo`; la paridad fina de toolbars/atajos/accesibilidad se irá marcando en F5–F7 sin copiar estilos de la referencia.

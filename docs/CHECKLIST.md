@@ -8,11 +8,12 @@ Regla: una casilla se marca solo cuando hay **evidencia** (test, comando verde o
 
 - [x] `pnpm typecheck` en verde (schema, core, dom, react y demo)
 - [x] `pnpm lint` en verde (ESLint 10 + typescript-eslint strict; excepción `!` en tests `.ts`/`.tsx`)
-- [x] `pnpm test` en verde (**154 tests**: 21 schema + 69 core + 42 dom + 22 react)
+- [x] `pnpm test` en verde (**191 tests**: 21 schema + 71 core + 42 dom + 57 react)
 - [x] `pnpm build` en verde (schema + core + dom + react + demo Vite)
-- [x] `pnpm test:coverage` por encima del umbral (schema 98,1 % líneas; core 97,9 %; dom 96,7 % líneas / 83,8 % ramas; react 98,4 % líneas / 86,4 % ramas)
+- [x] `pnpm test:coverage` por encima del umbral (schema 98,1 % líneas; core 97,9 % / 94,1 % ramas; dom 96,7 % / 83,8 %; react 92,7 % / 81,1 %)
 - [x] `pnpm ejemplo` genera `docs/ejemplos/` sin errores
-- [x] `pnpm demo` arranca Vite + React (build de la demo verificado; instrucciones en `pruebas/02-f3-demo.md`)
+- [x] `pnpm demo` arranca Vite + React (instrucciones en `pruebas/03-f4-demo.md`)
+- [x] `pnpm e2e` en verde (3 tests Playwright en Chromium; requiere `pnpm exec playwright install chromium` si falta el navegador)
 - [ ] CI en GitHub Actions (F8)
 - [ ] e2e Playwright (F4 / F8)
 
@@ -157,20 +158,30 @@ Regla: una casilla se marca solo cuando hay **evidencia** (test, comando verde o
 - [ ] Playwright/e2e de navegador real (F4/F8)
 - [ ] API de plugins global (`registerBlock`/`registerAction`) (F7)
 
-## F4 — UX de edición ⏳
+## F4 — UX de edición ✅
 
-- [ ] Dependencia `@dnd-kit/*` aprobada y añadida
-- [ ] Drag & drop desde biblioteca
-- [ ] Reordenar secciones, filas, columnas y bloques; mover entre columnas
-- [ ] Selección con borde y estado
-- [ ] Toolbar flotante contextual (texto / elemento / columna)
-- [ ] Edición inline de texto en el DOM
-- [ ] Resizer de columnas con snap y límite de suma 12
-- [ ] Panel de ajustes por sección/fila/columna/bloque
-- [ ] Preview desktop / tablet / mobile
-- [ ] Atajos básicos (Esc, Supr, Ctrl/Cmd+Z/Y, duplicar)
-- [ ] e2e Playwright: añadir bloque, editar texto, mover bloque, deshacer, exportar
-- [ ] `docs/usuario/guia-usuario.md` actualizada con la UI real
+- [x] ADR-0007 y diseño de la UI como overlay sobre el viewport de `DomEditor`
+- [x] Dependencia `@dnd-kit/core` 6.3.1 añadida al paquete React
+- [x] Core: comando `row/set-spans` (batch atómico) + `Editor.createId()` + tests
+- [x] Toolbar flotante contextual (bloque/columna/fila/sección): asa de arrastre, etiqueta, mover arriba/abajo, duplicar (bloques), eliminar, ajustes (bloques)
+- [x] `measureOverlay`: zonas virtuales, toolbar y resizers relativos al viewport; re-medición con doc/selección/`editable`/`preview`/resize + `ResizeObserver`
+- [x] Biblioteca de bloques (`＋ Bloque`): definiciones incorporadas + custom con componente; clic inserta; arrastre inserta en índice del puntero; aviso sin columnas
+- [x] Panel de ajustes por bloque (heading, image, button, divider, spacer, html) con `block/update`; nota para texto/custom; cierre por botón/selección/`editable`; aviso de saneado en HTML
+- [x] Drag & drop dnd-kit: `PointerSensor` (distancia 4), `DragOverlay`, `DropZone` virtuales, `pointerWithin` filtrado, `applyDropToEditor` en `drop.ts`; bloques/biblioteca/columnas/filas/secciones, no-ops y `CommandError`
+- [x] Resizer de columnas: preview `flex` en DOM, dispatch único `row/set-spans` al soltar, mínimo 1 por columna
+- [x] Preview `desktop | tablet | mobile`: viewport 768/390 px y apilado forzado en móvil; controles en la demo
+- [x] Atajos: Ctrl/Cmd+Z, Ctrl/Cmd+Shift+Z/Y, Ctrl/Cmd+D, Delete/Backspace, Escape; ignorados en inputs/textarea/select/contenteditable
+- [x] `REACT_UI_CSS` + `CONTENT_BUILDER_CSS` inyectados con `injectStyles`
+- [x] Helpers puros: `getSelectionInfo`, `targetColumnId`, move/delete/duplicate, `computeDropIndex`, `pixelsToGridDelta`, `resizeAdjacentSpans`, `getClientPoint`
+- [x] Demo F4: topbar Deshacer/Rehacer/Exportar HTML/preview/Modo edición; bloque custom `notice`; export standalone con registry y DOMPurify
+- [x] Tests: core 71, react 57 (÷ helpers/drop/editor-ui/settings-panel), total **191**
+- [x] Cobertura react 92,7 % líneas / 81,1 % ramas; core 97,9 % / 94,1 %
+- [x] E2E Playwright 1.66.1 (Chromium 1260): 3 tests (edición+biblioteca+undo/redo; toolbar+ajustes+preview+export; drag&drop real + resizer)
+- [x] `pnpm check` y `pnpm e2e` en verde; `playwright.config.ts` con webServer Vite en 4173
+- [x] Documentación: ADR-0007, `tecnica/react.md` actualizada, `pruebas/03-f4-demo.md`, README/ROADMAP/PARITY/ARCHITECTURE/calidad/guías actualizados
+- [ ] Biblioteca amplia de bloques y búsqueda/categorías (F5)
+- [ ] DnD por teclado/ARIA y accesibilidad (F7)
+- [ ] CI con e2e (F8)
 
 ## F5 — Biblioteca de bloques ⬜
 

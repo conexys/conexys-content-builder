@@ -104,6 +104,7 @@ applyCommand(document: Document, command: Command, options?: { registry?: BlockR
 | `row/remove` | `rowId` | Elimina la fila (la sección puede quedar sin filas) | `NOT_FOUND` |
 | `row/move` | `rowId`, `toSectionId?`, `toIndex` | Mueve a otra sección o dentro de la misma; índice final | `NOT_FOUND`, `INVALID_INDEX` |
 | `row/update` | `rowId`, `settings: RowSettings \| null` | Reemplaza/limpia ajustes | `INVALID_VALUE`, `NOT_FOUND` |
+| `row/set-spans` | `rowId`, `spans: Array<{ columnId, span }>` | Actualiza uno o varios anchos de columna de la fila en un solo paso atómico (usado por el resizer) | `NOT_FOUND`, `INVALID_VALUE`, `ROW_CAPACITY` |
 | `column/insert` | `rowId`, `column`, `index?` | Inserta si hay hueco (nº columnas ≤ 12 y suma ≤ 12) | `NOT_FOUND`, `INVALID_VALUE`, `ROW_CAPACITY`, `INVALID_INDEX` |
 | `column/remove` | `columnId` | Elimina; falla si es la última de la fila | `NOT_FOUND`, `LAST_COLUMN` |
 | `column/move` | `columnId`, `toRowId?`, `toIndex` | Mueve dentro o entre filas comprobando capacidad | `NOT_FOUND`, `ROW_CAPACITY`, `INVALID_INDEX` |
@@ -185,6 +186,7 @@ class Editor {
   redo(): boolean;
 
   replaceDocument(document: Document): Document;
+  createId(): string;
   createBlock(type: string, init?: BlockInit): Block;
   insertBlock(columnId: string, type: string, init?: BlockInit, index?: number): Block;
 }
@@ -551,17 +553,17 @@ Recuerda:
 
 ## 9. Tests
 
-`test/` (69 tests):
+`test/` (71 tests):
 
 | Archivo | Cobertura funcional |
 | --- | --- |
 | `factories.test.ts` (19) | defaults, IDs, validaciones, límites, documento por defecto |
-| `commands.test.ts` (22) | todos los comandos, errores, no-ops, inmutabilidad, límites |
-| `editor.test.ts` (12) | dispatch, undo/redo, límite de historial, eventos, suscripción, registro custom |
+| `commands.test.ts` (24) | todos los comandos (incluido `row/set-spans`), errores, no-ops, inmutabilidad, límites |
+| `editor.test.ts` (12) | dispatch, undo/redo, límite de historial, eventos, suscripción, registro custom, `createId` |
 | `escape.test.ts` (5) | escape HTML, `sanitizeUrl` (entidades, esquemas, data:image), `styleString` |
 | `html-export.test.ts` (11) | render de bloques/ajustes, sanitizadores, URLs, custom renderers, standalone, tema |
 
-Cobertura medida (29-12-2026): **96,6 % statements, 94,0 % ramas, 98,4 % funciones, 98,0 % líneas**.
+Cobertura medida (29-12-2026): **96,8 % statements, 94,1 % ramas, 97,7 % funciones, 97,9 % líneas**.
 
 ```bash
 pnpm --filter @conexys/content-builder-core test

@@ -1,11 +1,16 @@
 import { StrictMode, useCallback, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { ContentBuilder, findBlock, findRow } from '@conexys/content-builder';
+import {
+  ContentBuilder,
+  defaultSanitizeHtml,
+  renderDocumentToStandaloneHtml,
+} from '@conexys/content-builder';
 import type {
   ContentBuilderHandle,
   Document,
   DomSelection,
   EditorChangeEvent,
+  PreviewMode,
 } from '@conexys/content-builder';
 import { demoComponents, demoRegistry } from './customBlocks';
 import { createSampleDocument } from './sample';
@@ -17,32 +22,11 @@ interface HistoryState {
   canRedo: boolean;
 }
 
-function firstColumnId(source: Document): string | null {
-  for (const section of source.sections) {
-    for (const row of section.rows) {
-      const column = row.columns[0];
-      if (column) return column.id;
-    }
-  }
-  return null;
-}
-
-function targetColumnId(source: Document, selection: DomSelection | null): string | null {
-  if (selection) {
-    if (selection.kind === 'column') return selection.id;
-    if (selection.kind === 'block') {
-      return findBlock(source, selection.id)?.column.id ?? firstColumnId(source);
-    }
-    if (selection.kind === 'row') {
-      return findRow(source, selection.id)?.row.columns[0]?.id ?? firstColumnId(source);
-    }
-    if (selection.kind === 'section') {
-      const section = source.sections.find((item) => item.id === selection.id);
-      return section?.rows[0]?.columns[0]?.id ?? firstColumnId(source);
-    }
-  }
-  return firstColumnId(source);
-}
+const PREVIEWS: ReadonlyArray<{ mode: PreviewMode; label: string }> = [
+  { mode: 'desktop', label: 'Escritorio' },
+  { mode: 'tablet', label: 'Tableta' },
+  { mode: 'mobile', label: 'Móvil' },
+];
 
 function DemoApp() {
   const [doc, setDoc] = useState<Document>(() => createSampleDocument());
@@ -53,6 +37,7 @@ function DemoApp() {
   });
   const [selection, setSelection] = useState<DomSelection | null>(null);
   const [editable, setEditable] = useState(true);
+  const [preview, setPreview] = useState<PreviewMode>('desktop');
   const handle = useRef<ContentBuilderHandle>(null);
 
   const handleChange = useCallback((next: Document, event: EditorChangeEvent) => {
@@ -68,36 +53,33 @@ function DemoApp() {
     setSelection(next);
   }, []);
 
-  const columnId = targetColumnId(doc, selection);
-  const canAdd = editable && columnId !== null;
-
-  function addBlock(kind: 'text' | 'heading'): void {
-    if (!editable || !columnId) return;
-    const editor = handle.current?.editor;
-    if (!editor) return;
-    const block = editor.insertBlock(
-      columnId,
-      kind,
-      kind === 'text' ? { props: { html: '' } } : { props: { text: '' } },
-    );
-    handle.current?.select({ id: block.id, kind: 'block', blockType: kind });
-    const blockSelector = `[data-ccb-id="${block.id}"]`;
-    const element = window.document.querySelector<HTMLElement>(
-      `${blockSelector}[data-ccb-editable], ${blockSelector} [data-ccb-editable]`,
-    );
-    element?.focus();
-  }
-
   const selectionLabel = selection
     ? `${selection.kind}${selection.blockType ? `:${selection.blockType}` : ''} (${selection.id})`
     : 'ninguna';
+
+  function exportHtml(): void {
+    const html = renderDocumentToStandaloneHtml(doc, {
+      sanitizeHtml: defaultSanitizeHtml,
+      title: 'Demo F4 — @conexys/content-builder',
+      registry: demoRegistry,
+    });
+    const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'demo-content-builder.html';
+    document.body.append(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
 
   return (
     <div className="demo-shell">
       <header className="demo-topbar">
         <div className="demo-brand">
           content-builder
-          <span>demo F3 · React</span>
+          <span>demo F4 · React</span>
         </div>
         <div className="demo-actions">
           <button
@@ -116,22 +98,26 @@ function DemoApp() {
           >
             Rehacer
           </button>
-          <button
-            id="btn-add-text"
-            type="button"
-            disabled={!canAdd}
-            onClick={() => addBlock('text')}
-          >
-            Añadir párrafo
+          <button id="btn-export" type="button" onClick={exportHtml}>
+            Exportar HTML
           </button>
-          <button
-            id="btn-add-heading"
-            type="button"
-            disabled={!canAdd}
-            onClick={() => addBlock('heading')}
-          >
-            Añadir título
-          </button>
+          <div className="demo-preview-group" role="group" aria-label="Ancho de previsualización">
+            {PREVIEWS.map((item) => (
+              <button
+                key={item.mode}
+                type="button"
+                className={
+                  preview === item.mode
+                    ? 'demo-preview-btn demo-preview-btn--active'
+                    : 'demo-preview-btn'
+                }
+                aria-pressed={preview === item.mode}
+                onClick={() => setPreview(item.mode)}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
           <label className="demo-toggle">
             <input
               id="toggle-edit"
@@ -151,6 +137,7 @@ function DemoApp() {
             onChange={handleChange}
             onSelect={handleSelect}
             editable={editable}
+            preview={preview}
             registry={demoRegistry}
             components={demoComponents}
             className="demo-canvas"
@@ -165,12 +152,11 @@ function DemoApp() {
             </span>
           </div>
           <p className="demo-hint">
-            Demo con el componente React controlado{' '}
-            <code>&lt;ContentBuilder value onChange /&gt;</code>. Haz clic en un texto o
-            título y escribe; al salir del bloque el cambio se confirma y el JSON se
-            actualiza. El bloque «Aviso React» es un componente custom que cambia de tono
-            con <code>updateProps</code>. Añadir párrafo o título lo hace en la columna
-            seleccionada.
+            Demo de <code>&lt;ContentBuilder /&gt;</code>: selecciona un bloque y usa la
+            toolbar flotante para arrastrar, mover, duplicar, eliminar o abrir sus ajustes.
+            Pulsa <strong>＋ Bloque</strong> para la biblioteca (clic o arrastra a una
+            columna). Arrastra los separadores entre columnas para redimensionar. El bloque
+            «Aviso React» es un componente custom que cambia de tono.
           </p>
           <pre id="json" className="demo-json">
             {JSON.stringify(doc, null, 2)}

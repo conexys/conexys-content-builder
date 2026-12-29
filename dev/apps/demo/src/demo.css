@@ -114,11 +114,39 @@ body {
 
 .demo-canvas {
   min-height: 70vh;
-  overflow: hidden;
   background: var(--demo-surface);
   border: 1px solid var(--demo-border);
   border-radius: 14px;
   box-shadow: 0 12px 32px rgba(15, 23, 42, 0.06);
+}
+
+.demo-canvas .ccb-react-host {
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.demo-canvas .ccb-react-viewport {
+  transition: max-width 160ms ease;
+}
+
+.demo-preview-group {
+  display: inline-flex;
+  padding: 2px;
+  border: 1px solid var(--demo-border);
+  border-radius: 9px;
+  background: #f8fafc;
+}
+
+.demo-preview-btn {
+  border: 0 !important;
+  border-radius: 6px !important;
+  background: transparent !important;
+  padding: 5px 9px !important;
+}
+
+.demo-preview-btn--active {
+  background: var(--demo-accent) !important;
+  color: #ffffff !important;
 }
 
 .demo-side {

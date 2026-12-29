@@ -156,6 +156,11 @@ export class Editor {
     return this.dispatch({ type: 'document/replace', document });
   }
 
+  /** Genera un ID nuevo con la fábrica del editor (útil para duplicar). */
+  createId(): string {
+    return this.#idFactory();
+  }
+
   /** Crea un bloque con el registro y la fábrica de IDs del editor. */
   createBlock(type: string, init: BlockInit = {}): Block {
     return createBlock(type, init, {

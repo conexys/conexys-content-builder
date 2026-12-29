@@ -1,6 +1,6 @@
 # Documentación — @conexys/content-builder
 
-_Actualizada: 29-12-2026 · estado: F0 ✅ · F1 ✅ · F2 ✅ · F3 ✅ · F4 siguiente_
+_Actualizada: 29-12-2026 · estado: F0 ✅ · F1 ✅ · F2 ✅ · F3 ✅ · F4 ✅ · F5 siguiente_
 
 Este directorio es la documentación viva del proyecto. El código de desarrollo está en [`../dev/`](../dev/).
 
@@ -26,6 +26,7 @@ Este directorio es la documentación viva del proyecto. El código de desarrollo
 | [ADR/0004](ADR/0004-export-html-y-sanitizacion.md) | Export HTML, CSS propio, puerto de saneamiento y URLs seguras |
 | [ADR/0005](ADR/0005-renderizador-dom.md) | Renderizador DOM vanilla: HTML canónico, reconciliación por `data-ccb-id`, edición inline |
 | [ADR/0006](ADR/0006-capa-react.md) | Capa React: `ContentBuilder` controlado, hooks, portales para bloques custom, DOMPurify |
+| [ADR/0007](ADR/0007-ux-edicion-f4.md) | UX F4: toolbar, biblioteca, ajustes, resizer, preview, atajos y drag & drop con dnd-kit |
 
 ### Documentación técnica (para desarrollar)
 
@@ -34,7 +35,7 @@ Este directorio es la documentación viva del proyecto. El código de desarrollo
 | [tecnica/schema.md](tecnica/schema.md) | Referencia completa del modelo Zod, bloques, registro, validación y migraciones |
 | [tecnica/core.md](tecnica/core.md) | Factories, comandos, `Editor`, historial, export HTML, renderers y recetas |
 | [tecnica/dom.md](tecnica/dom.md) | `DomEditor`: API, DOM contract, reconciliación, edición inline, selección, CSS y límites |
-| [tecnica/react.md](tecnica/react.md) | `@conexys/content-builder`: `ContentBuilder`, props, handle, valor controlado, hooks, bloques custom, saneado y límites |
+| [tecnica/react.md](tecnica/react.md) | `@conexys/content-builder`: `ContentBuilder`, props, handle, valor controlado, hooks, bloques custom, UX F4, saneado y límites |
 | [tecnica/calidad.md](tecnica/calidad.md) | Tooling, versiones, reglas, cobertura, build y definición de "hecho" |
 
 ### Documentación de usuario y desarrollador consumidor
@@ -51,6 +52,7 @@ Este directorio es la documentación viva del proyecto. El código de desarrollo
 | [pruebas/00-pruebas-locales.md](pruebas/00-pruebas-locales.md) | Instrucciones paso a paso para reproducir el estado verde y probar el ejemplo |
 | [pruebas/01-f2-demo.md](pruebas/01-f2-demo.md) | Instrucciones para probar la demo F2 en el navegador (edición inline, JSON, undo/redo) |
 | [pruebas/02-f3-demo.md](pruebas/02-f3-demo.md) | Instrucciones para probar la demo React F3 (controlado, bloque custom, handle) |
+| [pruebas/03-f4-demo.md](pruebas/03-f4-demo.md) | Instrucciones para probar la UX F4 (toolbar, biblioteca, ajustes, DnD, resizer, preview, e2e) |
 | [ejemplos/documento-ejemplo.json](ejemplos/documento-ejemplo.json) | Documento JSON de ejemplo con los 7 bloques base |
 | [ejemplos/export-ejemplo.html](ejemplos/export-ejemplo.html) | Export standalone real del motor, con CSS y tema embebidos |
 
@@ -78,11 +80,10 @@ Este directorio es la documentación viva del proyecto. El código de desarrollo
 
 Los números de versión de herramientas, recuentos de tests y porcentajes de cobertura tienen fecha de medición; si cambian, se actualizan.
 
-## Siguientes pasos (F4)
+## Siguientes pasos (F5)
 
-- [ ] Drag & drop con `dnd-kit`: biblioteca, secciones, filas, columnas y bloques.
-- [ ] Toolbar flotante contextual y acciones (duplicar, eliminar, mover, ajustes).
-- [ ] Edición de texto con toolbar rica (base) y panel de ajustes.
-- [ ] Resizer de columnas y preview desktop/tablet/mobile.
-- [ ] Playwright e2e de los flujos clave.
-- [ ] ADR de F4, actualización de docs/pruebas y demo.
+- [ ] Biblioteca completa de bloques (lista, cita, vídeo, audio, formulario, tabla, acordeón, tabs, grid, cards…).
+- [ ] Registro de bloques con defaults, renderer HTML y componente React por tipo.
+- [ ] Panel de ajustes por bloque nuevo; plantillas/snippets.
+- [ ] Tests por bloque y e2e de inserción.
+- [ ] ADR de F5 y actualización de docs/pruebas.

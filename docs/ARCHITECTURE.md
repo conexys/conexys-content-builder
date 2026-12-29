@@ -120,32 +120,36 @@ Detalle completo en [docs/tecnica/schema.md](tecnica/schema.md) y [ADR-0002](ADR
 - Demo Vite + Playwright en `apps/demo`; CI en GitHub Actions con `pnpm check`; changesets; publish con provenance y **OK explícito de Braulio**.
 - Presupuesto de bundle pendiente de definir en F8; punto de partida: el paquete no debe arrastrar jQuery ni librerías de UI pesadas.
 
-## Capa React (F3)
+## Capa React (F3) y UX de edición (F4)
 
-`packages/react` publica `@conexys/content-builder` (privado hasta F8). Ver [docs/tecnica/react.md](tecnica/react.md) y [ADR-0006](ADR/0006-capa-react.md).
+`packages/react` publica `@conexys/content-builder` (privado hasta F8). Ver [docs/tecnica/react.md](tecnica/react.md), [ADR-0006](ADR/0006-capa-react.md) y [ADR-0007](ADR/0007-ux-edicion-f4.md).
 
-- `ContentBuilder` es un envoltorio fino de `DomEditor`: no existe un segundo renderizador de bloques.
+- `ContentBuilder` es un envoltorio de `DomEditor`: no existe un segundo renderizador de bloques.
 - Valor controlado (`value`/`defaultValue`/`onChange`) con contrato de identidad de documento; cambios externos usan `document/replace` con `onChange` suprimido.
 - Hooks `useContentBuilder`, `useEditorState`, `useEditorSnapshot` con `useSyncExternalStore`.
 - Bloques custom: renderer placeholder + `opaqueBlockTypes` + portales React por `data-ccb-react-root` + `BlockErrorBoundary`; el componente recibe `{ block, updateProps, selected, editable }`.
 - `defaultSanitizeHtml` con DOMPurify en navegador (fallback de escape en SSR); `sanitizeHtml` sustituible.
-- Tema por variables CSS inline en `.ccb-document`; `EDITOR_CSS` inyectado una vez (`injectStyles`).
-- `apps/demo` es una app Vite + React que ejercita el componente y un bloque custom `notice`.
+- Tema por variables CSS inline en `.ccb-document`; `CONTENT_BUILDER_CSS` (`EDITOR_CSS` + `REACT_UI_CSS`) inyectado una vez (`injectStyles`).
+- **UI F4**: overlay absoluto sobre el viewport con toolbar contextual, biblioteca (`＋ Bloque`, clic/arrastre), panel de ajustes por bloque, resizer de columnas y drag & drop con `@dnd-kit/core` (`PointerSensor`, `DragOverlay`, zonas virtuales `DropZone` y `pointerWithin` filtrado).
+- `applyDropToEditor` (`drop.ts`) es lógica pura sin React; los helpers de selección/geometría/resizer viven en `helpers.ts`.
+- `preview` cambia el ancho del viewport (768/390 px) y fuerza el apilado en móvil.
+- Atajos globales fuera de inputs: undo/redo, duplicar bloque, borrar, Escape.
+- `apps/demo` es una app Vite + React (F4) que ejercita todo lo anterior y un bloque custom `notice`; incluye tests Playwright en `apps/demo/e2e/`.
 
-## Límites conocidos (tras F3)
+## Límites conocidos (tras F4)
 
-- La edición inline se limita a `text` y `heading`; el resto de bloques necesita panel de ajustes/toolbar (F4–F6).
-- No hay drag & drop, toolbar flotante, resizer ni preview por dispositivo (F4).
+- La edición inline se limita a `text` y `heading`; el formato rico con toolbar llega en F6.
+- El panel de ajustes cubre bloques incorporados; secciones/filas/columnas se manipulan con toolbar/DnD. Bloques custom solo muestran nota (cada componente gestiona sus props).
+- Drag & drop y resizer solo con puntero; sin teclado/ARIA de arrastre (F7).
+- La selección es estado del adaptador DOM; no está en el snapshot del `Editor` ni se comparte entre adaptadores.
 - El commit de texto es en blur: no cambia tecla a tecla y cada edición confirmada es un paso de historial.
-- La selección es estado del adaptador DOM; no está en el snapshot del `Editor` ni se comparte entre adaptadores (se decidirá en F4).
 - El historial guarda snapshots completos; aceptable para tamaños de página normales, a revisar con medición.
-- `block/duplicate` exige `newId` en el comando (el `Editor` aún no tiene atajo de duplicar).
-- Los bloques incorporados son 7; la biblioteca completa llega en F5.
+- La reconciliación DOM regenera el HTML completo en memoria en cada cambio.
+- Los bloques incorporados son 7 + custom; la biblioteca completa y su búsqueda/categorías llegan en F5.
 - En React, `registry` y las claves de `components` se fijan al montar; cambiarlos requiere remontar.
 - Los cambios externos de `value` añaden historial y no disparan `onChange`; no hay reset sin historial.
-- La API global de plugins (`registerBlock`/`registerAction`) llega en F7; hoy los bloques custom se pasan por props.
-- La reconciliación DOM regenera el HTML completo en memoria en cada cambio; medir en F4.
-- Sin e2e de navegador real todavía (los tests de F3 son jsdom).
+- La API global de plugins (`registerBlock`/`registerAction`) llega en F7.
+- E2E Playwright solo en Chromium y sin CI todavía (F8).
 - Los paquetes internos (`schema`, `core`, `dom`, `react`) exportan `src/` mientras son privados; no consumir desde npm todavía.
 
 ## Decisiones registradas
@@ -156,3 +160,4 @@ Detalle completo en [docs/tecnica/schema.md](tecnica/schema.md) y [ADR-0002](ADR
 - [ADR-0004 — Export HTML y sanitización](ADR/0004-export-html-y-sanitizacion.md)
 - [ADR-0005 — Renderizador DOM vanilla](ADR/0005-renderizador-dom.md)
 - [ADR-0006 — Capa React](ADR/0006-capa-react.md)
+- [ADR-0007 — UX de edición F4](ADR/0007-ux-edicion-f4.md)

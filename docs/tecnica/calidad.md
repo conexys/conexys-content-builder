@@ -1,6 +1,6 @@
 # Calidad, tooling y métricas
 
-_Última medición: 29-12-2026 (tras F3)_
+_Última medición: 29-12-2026 (tras F4)_
 
 ## 1. Puerta de calidad
 
@@ -10,15 +10,16 @@ Antes de dar una tarea por hecha, desde `dev/`:
 pnpm check   # typecheck && lint && test && build
 ```
 
-| Comando | Qué hace | Estado F3 |
+| Comando | Qué hace | Estado F4 |
 | --- | --- | --- |
 | `pnpm typecheck` | `tsc --noEmit` en cada paquete y en la demo | ✅ |
 | `pnpm lint` | ESLint 10 sobre el monorepo | ✅ |
-| `pnpm test` | Vitest en schema, core, dom y react | ✅ 154 tests |
+| `pnpm test` | Vitest en schema, core, dom y react | ✅ 191 tests |
 | `pnpm build` | tsup ESM + `.d.ts` + sourcemaps y `vite build` de la demo | ✅ |
 | `pnpm test:coverage` | Cobertura v8 con umbrales por paquete | ✅ |
 | `pnpm ejemplo` | Regenera `docs/ejemplos/` | ✅ |
 | `pnpm demo` | Arranca Vite + React en local para probar la demo (manual) | ✅ |
+| `pnpm e2e` | Playwright/Chromium (3 tests) con webServer Vite en 4173 | ✅ |
 
 Condición de cierre: los cinco primeros en verde y documentación actualizada (CHECKLIST, CONTEXT, guía de pruebas).
 
@@ -40,6 +41,8 @@ Condición de cierre: los cinco primeros en verde y documentación actualizada (
 | React / React DOM | 19.3.1 | `peerDependencies >=19` del paquete React; devDependencies para tests |
 | @types/react / @types/react-dom | 19.3.4 / 19.3.0 | types de desarrollo |
 | @vitejs/plugin-react | 6.4.0 | plugin Vite de la demo (peer Vite `^8`) |
+| @dnd-kit/core | 6.3.1 | drag & drop del paquete React (peer React ≥16.8) |
+| @playwright/test | 1.66.1 | e2e en Chromium (navegador v1260 descargado con `playwright install chromium`) |
 
 `dev/package.json` fija el rango con `^` para cada una. Si se actualiza TypeScript a 7.x, hay que esperar a que `typescript-eslint` lo soporte (o cambiar de linter).
 
@@ -100,11 +103,11 @@ Configuración por paquete (`vitest.config.ts`):
 | Paquete | Tests | Archivos | Statements | Ramas | Funciones | Líneas |
 | --- | --- | --- | --- | --- | --- | --- |
 | `schema` | 21 | 1 | 97,32 % | 91,66 % | 100 % | 98,13 % |
-| `core` | 69 | 5 | 96,62 % | 93,95 % | 98,41 % | 97,95 % |
+| `core` | 71 | 5 | 96,80 % | 94,06 % | 97,74 % | 97,89 % |
 | `dom` | 42 | 1 | 91,94 % | 83,76 % | 98,14 % | 96,68 % |
-| `react` | 22 | 3 | 94,55 % | 86,36 % | 97,61 % | 98,43 % |
+| `react` | 57 | 7 | 88,24 % | 81,12 % | 94,59 % | 92,71 % |
 
-Desglose relevante en `core`: `commands.ts` 99,6 % líneas, `editor.ts` 98,5 %, `html/export.ts` 100 %, `html/blocks.ts` 100 %, `css.ts` 100 %. En `dom`, `dom-editor.ts` tiene 96,7 % líneas y 83,8 % ramas. En `react`, `ContentBuilder.tsx` tiene 98,1 % líneas y 88,5 % ramas; `hooks.ts` 100 %.
+Desglose relevante en `core`: `commands.ts` 99,6 % líneas, `editor.ts` 98,5 %, `html/export.ts` 100 %, `html/blocks.ts` 100 %, `css.ts` 100 %. En `dom`, `dom-editor.ts` tiene 96,7 % líneas y 83,8 % ramas. En `react`, `ContentBuilder.tsx` tiene 88,9 % líneas y 74,6 % ramas (la UI F4 añade ramas de interacción cubiertas por tests de jsdom y e2e); `helpers.ts` 97,0 %, `drop.ts` 98,4 %, `SettingsPanel.tsx` 100 %, `hooks.ts` 100 %.
 
 Entorno de tests: `schema` y `core` en Node; `dom` y `react` en **jsdom** (DOMPurify real en las pruebas de saneado de ambos).
 
@@ -114,24 +117,28 @@ Cobertura funcional por archivo de test:
 | --- | --- | --- |
 | `schema/test/schema.test.ts` | 21 | Modelo, validación, registro, migraciones/errores de versión |
 | `core/test/factories.test.ts` | 19 | Factories, defaults, validaciones, límites |
-| `core/test/commands.test.ts` | 22 | Todos los comandos, errores, no-ops, límites, inmutabilidad |
+| `core/test/commands.test.ts` | 24 | Todos los comandos (incluido `row/set-spans`), errores, no-ops, límites, inmutabilidad |
 | `core/test/editor.test.ts` | 12 | Dispatch, historial, límite, eventos, suscripción, registro custom |
 | `core/test/escape.test.ts` | 5 | Escape HTML, `sanitizeUrl`, `styleString` |
 | `core/test/html-export.test.ts` | 11 | Render, seguridad, URLs, renderers custom, standalone |
 | `dom/test/dom-editor.test.ts` | 42 | Montaje/modos, selección, edición inline, pegado, saneado, reconciliación, tema, bloques opacos, límites |
 | `react/test/content-builder.test.tsx` | 12 | Render/props/tema, defaultValue, editable, saneado, onChange, undo/redo, value externo, selección |
-| `react/test/custom-blocks.test.tsx` | 7 | Portales custom, selección, updateProps, estado local, editable=false, error boundary |
+| `react/test/custom-blocks.test.tsx` | 8 | Portales custom, selección, updateProps, estado local, editable=false, error boundary, ajustes genéricos |
 | `react/test/hooks.test.tsx` | 3 | useEditorSnapshot/useEditorState, useContentBuilder |
+| `react/test/helpers.test.ts` | 8 | Selección/acciones, geometría, resizer, puntos de evento |
+| `react/test/drop.test.tsx` | 9 | `applyDropToEditor` (bloque/biblioteca/columna/fila/sección), no-ops, capacidad, `zoneKindForDrag` |
+| `react/test/editor-ui.test.tsx` | 14 | Toolbar, biblioteca, ajustes, atajos, preview, resizer con rects simulados |
+| `react/test/settings-panel.test.tsx` | 3 | Valores por defecto y notas del panel de ajustes |
 
-**Brechas conocidas:** la rama de migración exitosa (`documentMigrations[1]`) no está cubierta hasta que exista la primera migración real; el fallback de `createId` sin `crypto.randomUUID` no se ejecuta en Node; las líneas `index.ts` aparecen al 0 % porque son re-exports. En `dom` quedan ramas defensivas sin cubrir (elementos sin `data-ccb-id`, selección nula, ramas imposibles tras `destroy`); el umbral de ramas se cumple con 83,8 %. En `react`, `sanitize.ts` deja sin cubrir la rama sin `window` (SSR) y el fallback cuando DOMPurify no tiene `sanitize`; `ContentBuilder.tsx` deja sin cubrir el early-return de `components` vacío en portales (líneas 306-307) y algún guard defensivo.
+**Brechas conocidas:** la rama de migración exitosa (`documentMigrations[1]`) no está cubierta hasta que exista la primera migración real; el fallback de `createId` sin `crypto.randomUUID` no se ejecuta en Node; las líneas `index.ts` aparecen al 0 % porque son re-exports. En `dom` quedan ramas defensivas sin cubrir (elementos sin `data-ccb-id`, selección nula, ramas imposibles tras `destroy`); el umbral de ramas se cumple con 83,8 %. En `react`, `sanitize.ts` deja sin cubrir la rama sin `window` (SSR) y el fallback cuando DOMPurify no tiene `sanitize`; `ContentBuilder.tsx` deja ramas defensivas de eventos/medida no alcanzables en jsdom; el e2e Playwright cubre la interacción real de drag & drop, resizer y exportación.
 
 ## 6. Build
 
 - `schema`: `dist/index.js` (~12,6 KB), `dist/index.d.ts` (~21 KB), sourcemap.
-- `core`: `dist/index.js` (~46,2 KB), `dist/index.d.ts` (~14,4 KB), sourcemap.
+- `core`: `dist/index.js` (~47,8 KB), `dist/index.d.ts` (~14,7 KB), sourcemap.
 - `dom`: `dist/index.js` (~23,4 KB), `dist/index.d.ts` (~8,7 KB), sourcemap.
-- `react`: `dist/index.js` (~10,5 KB), `dist/index.d.ts` (~4,9 KB), sourcemap. `react`/`react-dom` quedan como peers externos; `dompurify` y los paquetes internos son dependencias.
-- `apps/demo`: `vite build` genera `dist/index.html` y assets hasheados (~3,6 KB CSS, ~390,9 KB JS antes de gzip; ~120,9 KB gzip). Es el tamaño de la demo con React + DOMPurify + bloques custom, no del paquete.
+- `react`: `dist/index.js` (~61,6 KB), `dist/index.d.ts` (~24,2 KB), sourcemap. `react`/`react-dom` quedan como peers externos; `dompurify`, `@dnd-kit/core` y los paquetes internos son dependencias.
+- `apps/demo`: `vite build` genera `dist/index.html` y assets hasheados (~4,0 KB CSS, ~461 KB JS antes de gzip; ~142 KB gzip). Es el tamaño de la demo con React + DOMPurify + dnd-kit + bloques custom, no del paquete.
 - `core`, `dom` y `react` dejan los paquetes internos como dependencias externas en el bundle (se resolverán/empaquetarán en F8).
 - `src/index.ts` de los paquetes es re-export puro (sin lógica; por eso aparece 0 % en cobertura).
 - Los tamaños **no** son los finales del paquete público: el bundle incluirá schema + core + dom y `dompurify`; React será peer.
@@ -141,9 +148,9 @@ Cobertura funcional por archivo de test:
 - `schema`: dependencia `zod`.
 - `core`: dependencia `@conexys/content-builder-schema`; `zod` como devDependency (solo tests).
 - `dom`: dependencias `@conexys/content-builder-core` y `@conexys/content-builder-schema` (tipos/registro); devDependencies `dompurify` y `jsdom` (tests).
-- `react` (`@conexys/content-builder`): dependencias `core`, `dom`, `schema` y `dompurify`; peers `react >=19`, `react-dom >=19`; devDependencies React/React DOM 19.3.1, `@types/react`, `@types/react-dom`, `jsdom`, `zod` (tests).
+- `react` (`@conexys/content-builder`): dependencias `core`, `dom`, `schema`, `dompurify` y `@dnd-kit/core`; peers `react >=19`, `react-dom >=19`; devDependencies React/React DOM 19.3.1, `@types/react`, `@types/react-dom`, `jsdom`, `zod` (tests).
 - `apps/demo`: dependencias `@conexys/content-builder`, `react`, `react-dom` y `zod` (bloque custom); devDependencies `vite` y `@vitejs/plugin-react`.
-- Raíz `dev`: TypeScript, ESLint, typescript-eslint, Vitest, coverage, tsup, `@types/node`, `@eslint/js`, `zod` (para el script de ejemplo).
+- Raíz `dev`: TypeScript, ESLint, typescript-eslint, Vitest, coverage, tsup, `@types/node`, `@eslint/js`, `zod` (script de ejemplo) y `@playwright/test` (e2e).
 - **Prohibido**: jQuery, librerías de UI pesadas, CSS de la referencia. Cualquier dependencia nueva se justifica en el PR/ADR y se mide su impacto.
 - Convención de nombres: clases `ccb-*`; variables CSS `--ccb-*`; IDs de bloque `[a-z][a-z0-9-]*`.
 - `ref/` está ignorado por git; nunca se copian archivos de la referencia a `src/`, `docs/` ni `docs/ejemplos/`.
@@ -151,12 +158,12 @@ Cobertura funcional por archivo de test:
 ## 8. Lo que aún no hay
 
 - CI (GitHub Actions) → F8.
-- Playwright/e2e → F4 (primero) y F8 (CI).
+- Playwright e2e en CI y más flujos → F8.
 - Presupuesto de bundle → F8.
 - Changesets → F8.
 - Auditoría de accesibilidad → F7.
-- Tests de integración en navegador real / e2e → F4 y F8 (F3 pruebas React en jsdom).
-- Empaquetado CSS del paquete React → F8 (hoy `EDITOR_CSS` se inyecta en runtime).
+- E2E más amplios y en CI → F8 (hoy 3 tests Chromium locales).
+- Empaquetado CSS del paquete React → F8 (hoy `CONTENT_BUILDER_CSS` se inyecta en runtime).
 
 ## 9. Definición de "hecho" para una funcionalidad
 

@@ -230,5 +230,6 @@ describe('Editor: dispatch, historial y eventos', () => {
     const block = editor.createBlock('heading', { props: { text: 'Hola' } });
     expect(block.id).toBe('b-5');
     expect(editor.document).toBe(before);
+    expect(editor.createId()).toBe('b-6');
   });
 });

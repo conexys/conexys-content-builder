@@ -2,6 +2,8 @@
 
 _Actualizada: 29-12-2026_
 
+> **Nota F4:** la demo actual es F4 (toolbar, biblioteca, ajustes, DnD, resizer, preview, export). Usa [03-f4-demo.md](03-f4-demo.md) para el checklist vigente; este documento conserva el de F3 para la capa React y el bloque custom.
+
 Esta guía comprueba a mano la capa React: componente controlado `<ContentBuilder value onChange />`, edición inline, handle imperativo, tema y bloque custom React. Para la base del renderizador DOM (F2), ver [01-f2-demo.md](01-f2-demo.md); para el motor/export, [00-pruebas-locales.md](00-pruebas-locales.md).
 
 ## 1. Arrancar la demo

@@ -4,7 +4,7 @@ _Última actualización: 29-12-2026_
 
 Instrucciones para que Braulio (o cualquier desarrollador) reproduzca el estado verde y pruebe el motor y el export a mano.
 
-> **F2 y F3 añadidas:** el `pnpm check` actual ejecuta también los tests de `dom` (42) y `react` (22) y el build de la demo React. La demo actual (React) se prueba con [02-f3-demo.md](02-f3-demo.md); [01-f2-demo.md](01-f2-demo.md) conserva el checklist del renderizador F2. Este documento mantiene el detalle de la base F0/F1 y los recuentos actualizados del monorepo.
+> **F2–F4 añadidas:** el `pnpm check` actual ejecuta también los tests de `dom` (42) y `react` (57) y el build de la demo React; el e2e se ejecuta aparte con `pnpm e2e` (Playwright/Chromium). La demo actual (F4) se prueba con [03-f4-demo.md](03-f4-demo.md); [02-f3-demo.md](02-f3-demo.md) y [01-f2-demo.md](01-f2-demo.md) conservan checklists anteriores. Este documento mantiene el detalle de la base F0/F1 y los recuentos actualizados del monorepo.
 
 ## 1. Requisitos
 
@@ -41,7 +41,7 @@ pnpm check
 | --- | --- |
 | `typecheck` | `schema`, `core`, `dom`, `react` y `demo`: `Done` |
 | `lint` | termina sin errores ni warnings (`eslint .` sin salida) |
-| `test` | schema: **21**; core: **69**; dom: **42**; react: **22**; total **154** |
+| `test` | schema: **21**; core: **71**; dom: **42**; react: **57**; total **191** |
 | `build` | `schema`, `core`, `dom` y `react`: `Build success` (ESM + DTS); `demo`: `vite build` correcto |
 | código de salida | `0` |
 
@@ -74,7 +74,7 @@ pnpm --filter @conexys/content-builder-core exec vitest run test/escape.test.ts
 pnpm --filter @conexys/content-builder-core exec vitest run test/factories.test.ts
 ```
 
-**Esperado por archivo (core):** editor 12, html-export 11, commands 22, escape 5, factories 19. **Schema:** 21. **Dom:** `dom-editor.test.ts` con 42 tests. **React:** `content-builder.test.tsx` 12, `custom-blocks.test.tsx` 7, `hooks.test.tsx` 3.
+**Esperado por archivo (core):** editor 12, html-export 11, commands 24, escape 5, factories 19 (total 71). **Schema:** 21. **Dom:** `dom-editor.test.ts` 42. **React:** `content-builder.test.tsx` 12, `custom-blocks.test.tsx` 8, `hooks.test.tsx` 3, `helpers.test.ts` 8, `drop.test.tsx` 9, `editor-ui.test.tsx` 14, `settings-panel.test.tsx` 3 (total 57).
 
 ## 5. Cobertura
 
@@ -90,9 +90,9 @@ pnpm test:coverage
 | Paquete | Statements | Ramas | Funciones | Líneas |
 | --- | --- | --- | --- | --- |
 | schema | 97,32 % | 91,66 % | 100 % | 98,13 % |
-| core | 96,62 % | 93,95 % | 98,41 % | 97,95 % |
+| core | 96,80 % | 94,06 % | 97,74 % | 97,89 % |
 | dom | 91,94 % | 83,76 % | 98,14 % | 96,68 % |
-| react | 94,55 % | 86,36 % | 97,61 % | 98,43 % |
+| react | 88,24 % | 81,12 % | 94,59 % | 92,71 % |
 
 Se genera un informe HTML en `packages/<paquete>/coverage/index.html` (ignorado por git). Puedes abrirlo en el navegador para ver líneas sin cubrir.
 
@@ -111,10 +111,10 @@ pnpm build
 **Esperado:**
 
 - `packages/schema/dist/index.js` (~12,6 KB) + `index.js.map` + `index.d.ts` (~21 KB).
-- `packages/core/dist/index.js` (~46,2 KB) + `index.js.map` + `index.d.ts` (~14,4 KB).
+- `packages/core/dist/index.js` (~47,8 KB) + `index.js.map` + `index.d.ts` (~14,7 KB).
 - `packages/dom/dist/index.js` (~23,4 KB) + `index.js.map` + `index.d.ts` (~8,7 KB).
-- `packages/react/dist/index.js` (~10,5 KB) + `index.js.map` + `index.d.ts` (~4,9 KB).
-- `apps/demo/dist/` con `index.html` y assets (Vite + React: ~3,6 KB CSS y ~390,9 KB JS antes de gzip, ~120,9 KB gzip).
+- `packages/react/dist/index.js` (~61,6 KB) + `index.js.map` + `index.d.ts` (~24,2 KB).
+- `apps/demo/dist/` con `index.html` y assets (Vite + React + dnd-kit: ~4,0 KB CSS y ~461 KB JS antes de gzip, ~142 KB gzip).
 - `Build success` en ESM y DTS para los cuatro paquetes; `vite build` correcto para la demo.
 
 Los tamaños son orientativos; pueden variar unas décimas al cambiar el código. No son aún el tamaño del paquete público (F8).
@@ -267,12 +267,11 @@ Debe imprimir los mensajes `OK`.
 
 ## 13. Qué todavía no se puede probar
 
-- Render DOM y React ya están disponibles: usa [02-f3-demo.md](02-f3-demo.md) para la demo actual; aquí quedan las pruebas de motor/export.
-- Drag & drop, toolbar flotante, resizer de columnas, panel de ajustes y preview por dispositivo (F4).
-- Biblioteca completa de bloques (F5).
+- Render DOM, React y UX F4 ya están disponibles: usa [03-f4-demo.md](03-f4-demo.md) para la demo actual y `pnpm e2e`; aquí quedan las pruebas de motor/export.
+- Biblioteca completa de bloques con búsqueda/categorías (F5).
 - Subida de imágenes/texto rico/pickers (F6).
 - Plantillas, RTL, i18n, atajos completos, plugins, accesibilidad (F7).
 - Instalación desde npm (F8).
-- E2E con navegador real / Playwright (F4/F8); los tests de UI actuales son jsdom.
+- E2E adicionales/en CI (F4 ya tiene 3 tests Chromium; CI y más flujos en F8).
 
 Cuando esas fases estén implementadas, se añadirán aquí sus instrucciones.

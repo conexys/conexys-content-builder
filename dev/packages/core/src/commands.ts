@@ -46,6 +46,11 @@ export type Command =
   | { type: 'row/remove'; rowId: string }
   | { type: 'row/move'; rowId: string; toSectionId?: string; toIndex: number }
   | { type: 'row/update'; rowId: string; settings: RowSettings | null }
+  | {
+      type: 'row/set-spans';
+      rowId: string;
+      spans: ReadonlyArray<{ columnId: string; span: number }>;
+    }
   | { type: 'column/insert'; rowId: string; column: Column; index?: number }
   | { type: 'column/remove'; columnId: string }
   | { type: 'column/move'; columnId: string; toRowId?: string; toIndex: number }
@@ -377,6 +382,45 @@ export function applyCommand(
         const { settings: _old, ...rest } = row;
         return settings ? { ...rest, settings } : rest;
       });
+    }
+    case 'row/set-spans': {
+      const loc = findRow(document, command.rowId);
+      if (!loc) fail('NOT_FOUND', `Fila no encontrada: "${command.rowId}"`);
+      if (command.spans.length === 0) {
+        fail('INVALID_VALUE', 'row/set-spans requiere al menos una columna');
+      }
+      const updates = new Map<string, number>();
+      for (const item of command.spans) {
+        if (
+          !Number.isInteger(item.span) ||
+          item.span < 1 ||
+          item.span > GRID_COLUMNS
+        ) {
+          fail(
+            'INVALID_VALUE',
+            `span inválido para "${item.columnId}": ${String(item.span)} (1..${GRID_COLUMNS})`,
+          );
+        }
+        if (updates.has(item.columnId)) {
+          fail('INVALID_VALUE', `Columna duplicada en spans: "${item.columnId}"`);
+        }
+        if (!loc.row.columns.some((column) => column.id === item.columnId)) {
+          fail('NOT_FOUND', `Columna no encontrada en la fila: "${item.columnId}"`);
+        }
+        updates.set(item.columnId, item.span);
+      }
+      const nextColumns = loc.row.columns.map((column) => {
+        const span = updates.get(column.id);
+        return span === undefined ? column : { ...column, span };
+      });
+      const totalSpan = nextColumns.reduce((sum, column) => sum + column.span, 0);
+      if (totalSpan > GRID_COLUMNS) {
+        fail(
+          'ROW_CAPACITY',
+          `La fila sumaría ${totalSpan} de ${GRID_COLUMNS} columnas de ancho`,
+        );
+      }
+      return updateRowById(document, loc.row.id, (row) => ({ ...row, columns: nextColumns }));
     }
 
     /* ------------------------------ Columnas ------------------------------- */
