@@ -24,6 +24,8 @@ VITE v8.x  ready in … ms
 
 Abre esa URL en el navegador. Si el puerto 5173 está ocupado, Vite elegirá otro; usa la URL que imprima. Para parar el servidor: `Ctrl + C` en el terminal.
 
+La configuración usa `server.host: true`, así que Vite escucha en todas las interfaces y muestra también una URL **Network** (por ejemplo `http://192.168.1.245:5173/`). Desde otro equipo de la misma red se abre esa URL; si no carga, comprueba que el firewall del servidor permita el puerto (5173 o el que Vite indique).
+
 Alternativa sin servidor de desarrollo (build ya hecho):
 
 ```bash
