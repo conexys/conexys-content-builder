@@ -1,6 +1,6 @@
 # Calidad, tooling y métricas
 
-_Última medición: 29-12-2026 (tras F7-A)_
+_Última medición: 29-12-2026 (tras F7-B)_
 
 ## 1. Puerta de calidad
 
@@ -14,12 +14,12 @@ pnpm check   # typecheck && lint && test && build
 | --- | --- | --- |
 | `pnpm typecheck` | `tsc --noEmit` en cada paquete y en la demo | ✅ |
 | `pnpm lint` | ESLint 10 sobre el monorepo | ✅ |
-| `pnpm test` | Vitest en schema, core, dom y react | ✅ 258 tests |
+| `pnpm test` | Vitest en schema, core, dom y react | ✅ 271 tests |
 | `pnpm build` | tsup ESM + `.d.ts` + sourcemaps y `vite build` de la demo | ✅ |
 | `pnpm test:coverage` | Cobertura v8 con umbrales por paquete | ✅ |
 | `pnpm ejemplo` | Regenera `docs/ejemplos/` | ✅ |
 | `pnpm demo` | Arranca Vite + React en local para probar la demo (manual) | ✅ |
-| `pnpm e2e` | Playwright/Chromium (7 tests) con webServer Vite en 4173 | ✅ |
+| `pnpm e2e` | Playwright/Chromium (8 tests) con webServer Vite en 4173 | ✅ |
 
 Condición de cierre: los cinco primeros en verde y documentación actualizada (CHECKLIST, CONTEXT, guía de pruebas).
 
@@ -105,9 +105,9 @@ Configuración por paquete (`vitest.config.ts`):
 | `schema` | 25 | 1 | 97,94 % | 92,1 % | 100 % | 98,58 % |
 | `core` | 86 | 6 | 96,63 % | 90,5 % | 98,19 % | 98,32 % |
 | `dom` | 46 | 1 | 91,6 % | 82,2 % | 98,24 % | 96,93 % |
-| `react` | 101 | 11 | 88,63 % | 80,53 % | 95,29 % | 92,72 % |
+| `react` | 114 | 12 | 88,45 % | 80,22 % | 95,52 % | 92,86 % |
 
-Desglose: en `core`, `commands.ts` 99,6 % líneas, `editor.ts` 98,5 %, `html/export.ts` 100 %, `html/blocks.ts` cubre los 19 renderers y `renderText` aplica estilos F6, `html/css.ts` incluye `BASE_CSS` + `NEW_BLOCK_CSS`/`TABS_CSS`. En `dom`, `dom-editor.ts` ~96,8 % líneas y 82,9 % ramas (`commitEditing` F6). En `react`, la UI F4–F7-A suma ramas de interacción cubiertas por jsdom y e2e; `SettingsPanel.tsx` con formularios declarativos, `AssetField.tsx`, `MediaPicker.tsx`, `RichTextToolbar.tsx`, `Modal.tsx` (focus trap), `i18n.tsx`, `autosave.ts`, `shortcuts.ts`; las utilidades de `assets.ts` están en `f6-units` y F7-A en `f7a`.
+Desglose: en `core`, `commands.ts` 99,6 % líneas, `editor.ts` 98,5 %, `html/export.ts` 100 %, `html/blocks.ts` cubre los 19 renderers y `renderText` aplica estilos F6, `html/css.ts` incluye `BASE_CSS` + `NEW_BLOCK_CSS`/`TABS_CSS`. En `dom`, `dom-editor.ts` ~96,8 % líneas y 82,9 % ramas (`commitEditing` F6). En `react`, la UI F4–F7-B suma ramas de interacción cubiertas por jsdom y e2e; `SettingsPanel.tsx`, `AssetField.tsx`, `MediaPicker.tsx`, `RichTextToolbar.tsx`, `Modal.tsx`, `TemplatesModal.tsx`, `i18n.tsx`, `autosave.ts`, `shortcuts.ts`, `templates.ts`, `snippets.ts` y `plugins.ts`; las utilidades de `assets.ts` están en `f6-units`, F7-A en `f7a` y F7-B en `f7b`.
 
 Entorno de tests: `schema` y `core` en Node; `dom` y `react` en **jsdom** (DOMPurify real en las pruebas de saneado de ambos).
 
@@ -134,6 +134,7 @@ Cobertura funcional por archivo de test:
 | `react/test/f6-units.test.tsx` | 6 | `normalizeUploadResult`, `defaultAssetAccept`, `Modal`, `ColorPicker`, `IconPicker`, `MediaPicker` |
 | `react/test/sections.test.tsx` | 4 | Diálogo nueva sección, columnas 1–12, inserción tras selección/al final, undo, Escape |
 | `react/test/f7a.test.tsx` | 10 | i18n en/override, SettingsPanel traducido, RTL prop/meta, autosave (debounce/estado/error), atajos configurables, Modal focus trap |
+| `react/test/f7b.test.tsx` | 13 | Plantillas/snippets (`loadSnippets`, adaptadores), UI de plantillas/snippets, plugins por prop/globales y `PluginRegistry` |
 | `react/test/settings-panel.test.tsx` | 3 | Valores por defecto y notas del panel de ajustes |
 
 **Brechas conocidas:** la rama de migración exitosa (`documentMigrations[1]`) no está cubierta hasta que exista la primera migración real; el fallback de `createId` sin `crypto.randomUUID` no se ejecuta en Node; las líneas `index.ts` aparecen al 0 % porque son re-exports. En `dom` quedan ramas defensivas sin cubrir (elementos sin `data-ccb-id`, selección nula, ramas imposibles tras `destroy`); el umbral de ramas se cumple con 83,8 %. En `react`, `sanitize.ts` deja sin cubrir la rama sin `window` (SSR) y el fallback cuando DOMPurify no tiene `sanitize`; `ContentBuilder.tsx` deja ramas defensivas de eventos/medida no alcanzables en jsdom; el e2e Playwright cubre la interacción real de drag & drop, resizer y exportación.
@@ -168,7 +169,7 @@ Cobertura funcional por archivo de test:
 - Presupuesto de bundle → F8.
 - Changesets → F8.
 - Auditoría de accesibilidad → F7.
-- E2E más amplios y en CI → F8 (hoy 7 tests Chromium locales).
+- E2E más amplios y en CI → F8 (hoy 8 tests Chromium locales).
 - Empaquetado CSS del paquete React → F8 (hoy `CONTENT_BUILDER_CSS` se inyecta en runtime).
 
 ## 9. Definición de "hecho" para una funcionalidad

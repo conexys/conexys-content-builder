@@ -17,7 +17,7 @@ Objetivo: un paquete **TypeScript + React** para crear y editar contenido HTML c
 | F4 — UX de edición | ✅ Completada | Toolbar, biblioteca, ajustes, DnD, resizer, preview, atajos, e2e Playwright |
 | F5 — Biblioteca de bloques | ✅ Completada | 19 bloques, búsqueda/categorías/favoritos; ajustes declarativos desde F6 |
 | F6 — Recursos y texto rico | ✅ Completada | Assets desacoplados, toolbar rica, pickers, modal, formularios declarativos, XSS |
-| F7 — Extras | ⏳ En curso (F7-A ✅, F7-B siguiente) | i18n, RTL, autosave, foco; plantillas, plugins y accesibilidad |
+| F7 — Extras | ⏳ En curso (F7-A ✅, F7-B ✅, F7-C siguiente) | i18n, RTL, autosave, plantillas, plugins y accesibilidad |
 | F8 — Paquete npm | ⬜ Pendiente | Build final, README, demo, changesets, CI + publish |
 
 ## Decisiones de arranque (29-12-2026)
@@ -184,14 +184,18 @@ Bloques objetivo (además de los 7 de F1):
 
 **Desviaciones:** sin pluralización/fechas; padding de sección físico; autosave sin reintentos; modal sin `inert`; atajos simples; DnD teclado/axe en F7-C.
 
-#### F7-B — Plantillas y plugins ⏳
+#### F7-B — Plantillas y plugins ✅
 
 - Plantillas de página incorporadas y propias (guardar/cargar), modal de plantillas con vista previa y aplicar con undo; `templateAdapter` + fallback `localStorage`.
 - Snippets/bloques reutilizables y `loadSnippets`.
 - API de plugins: `registerBlock`, `registerAction`, hooks `onChange`/`onSelect` y eventos públicos; guía y ejemplo.
 - Tests y ADR-0012.
 
-#### F7-C — Accesibilidad completa y extras ⬜
+**Entregado:** `BUILTIN_TEMPLATES` (landing y contacto), `TemplateAdapter`/local (`ccb-user-templates-v1`), `SnippetAdapter`/local (`ccb-user-snippets-v1`), `loadSnippets` (array/JSON/URL), `TemplatesModal` con pestañas, vista previa saneada, aplicar con undo, guardar/eliminar plantillas y snippets, insertar snips con IDs nuevos; `definePlugin`/`PluginRegistry`/`registerBlock`/`registerAction`/`registerPlugin`/`resetPlugins`, `plugins` prop y acciones en toolbar; demo con `Plantillas` y `demoPlugin`; 271 tests (114 react) y 8 e2e; ADR-0012 y `pruebas/08-f7b-demo.md`.
+
+**Criterio de cierre F7-B:** cumplido — plantillas y snippets operativos, plugins registrables y `pnpm check`/`pnpm test:coverage`/`pnpm e2e` en verde.
+
+#### F7-C — Accesibilidad completa y extras ⏳
 
 - DnD por teclado (`KeyboardSensor`), navegación/selección con teclado, ARIA completa, anuncios, contraste y auditoría axe.
 - Pegado HTML limpio, picker de SVG subido, `embed`, grid anidado controlado y búsqueda/reemplazo (si se decide).

@@ -3,6 +3,7 @@ import {
   builtinBlocks,
   createBlockRegistry,
   defineBlock,
+  definePlugin,
 } from '@conexys/content-builder';
 import type { BlockComponentProps } from '@conexys/content-builder';
 
@@ -52,3 +53,29 @@ export function NoticeBlock({
 
 /** Mapa de componentes React por tipo de bloque para la demo. */
 export const demoComponents = { notice: NoticeBlock };
+
+/** Plugin de ejemplo F7-B: una acción de toolbar que inserta un bloque HTML. */
+export const demoPlugin = definePlugin({
+  id: 'demo-plugin',
+  actions: [
+    {
+      id: 'insert-plugin-note',
+      label: 'Insertar aviso plugin',
+      title: 'Insertar un aviso de ejemplo con una acción de plugin',
+      icon: '✦',
+      isEnabled: ({ document }) =>
+        document.sections.some((section) =>
+          section.rows.some((row) => row.columns.length > 0),
+        ),
+      run: ({ editor, document }) => {
+        const column = document.sections[0]?.rows[0]?.columns[0];
+        if (!column) return;
+        editor.insertBlock(column.id, 'html', {
+          props: {
+            html: '<aside class="demo-callout"><strong>Acción de plugin:</strong> bloque insertado mediante una acción registrada.</aside>',
+          },
+        });
+      },
+    },
+  ],
+});

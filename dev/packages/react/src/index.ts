@@ -19,6 +19,24 @@ export type {
 export { DEFAULT_AUTOSAVE_DELAY_MS } from './autosave';
 export { DEFAULT_SHORTCUTS, matchesShortcut, resolveShortcuts } from './shortcuts';
 export type { ShortcutsConfig, ResolvedShortcuts } from './shortcuts';
+export {
+  BUILTIN_TEMPLATES,
+  cloneDocument,
+  createLocalTemplateAdapter,
+} from './templates';
+export type { TemplateAdapter, TemplateDefinition } from './templates';
+export { createLocalSnippetAdapter, loadSnippets } from './snippets';
+export type { SnippetAdapter, SnippetDefinition } from './snippets';
+export {
+  PluginRegistry,
+  defaultPluginRegistry,
+  definePlugin,
+  registerAction,
+  registerBlock,
+  registerPlugin,
+  resetPlugins,
+} from './plugins';
+export type { PluginAction, PluginActionContext, PluginDefinition } from './plugins';
 export { defaultSanitizeHtml } from './sanitize';
 export type {
   AssetItem,

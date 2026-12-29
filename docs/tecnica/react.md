@@ -1,13 +1,13 @@
 # Documentación técnica — `@conexys/content-builder` (capa React)
 
-_Paquete · versión 0.1.0 · estado F7-A · todavía privado (npm en F8)_
+_Paquete · versión 0.1.0 · estado F7-B · todavía privado (npm en F8)_
 
 `packages/react` es la capa React del editor. Envuelve el `Editor` de `core` y el `DomEditor` de `dom`; no reimplementa el renderizado de bloques incorporados.
 
 - **Peer dependencies:** `react >= 19.0.0`, `react-dom >= 19.0.0` (probado con 19.3.1).
 - **Dependencias:** `core`, `dom`, `schema` (workspace), `dompurify` 3.5.2 y `@dnd-kit/core` 6.3.1.
 - Entorno: navegador (usa DOM). Tests en **jsdom** con `react-dom/client` + `act`.
-- Decisiones de diseño: [ADR-0006](../ADR/0006-capa-react.md) (capa React), [ADR-0007](../ADR/0007-ux-edicion-f4.md) (UX F4), [ADR-0008](../ADR/0008-biblioteca-bloques-f5.md) (biblioteca F5) y [ADR-0009](../ADR/0009-recursos-texto-rico-f6.md) (F6) y [ADR-0011](../ADR/0011-base-f7-a-i18n-rtl-autosave.md) (F7-A).
+- Decisiones de diseño: [ADR-0006](../ADR/0006-capa-react.md) (capa React), [ADR-0007](../ADR/0007-ux-edicion-f4.md) (UX F4), [ADR-0008](../ADR/0008-biblioteca-bloques-f5.md) (biblioteca F5) y [ADR-0009](../ADR/0009-recursos-texto-rico-f6.md) (F6) y [ADR-0011](../ADR/0011-base-f7-a-i18n-rtl-autosave.md) (F7-A) y [ADR-0012](../ADR/0012-plantillas-snippets-plugins-f7-b.md) (F7-B).
 
 ```text
 packages/react/src/
@@ -21,6 +21,10 @@ packages/react/src/
 ├── i18n.tsx             # mensajes es/en, I18nProvider y useT (F7-A)
 ├── autosave.ts          # interfaces AutosaveAdapter/Estado (F7-A)
 ├── shortcuts.ts         # atajos configurables y matcher (F7-A)
+├── templates.ts         # plantillas incorporadas, adaptador local y cloneDocument (F7-B)
+├── snippets.ts          # snippets, adaptador local y loadSnippets (F7-B)
+├── plugins.ts           # PluginRegistry, registerBlock/registerAction y definePlugin (F7-B)
+├── TemplatesModal.tsx   # modal de plantillas y snippets (F7-B)
 ├── ColorPicker.tsx      # input color + paleta (F6)
 ├── IconPicker.tsx       # select + rejilla de iconos (F6)
 ├── dnd.tsx              # DropZone, LibraryItem y DragHandle (dnd-kit)
@@ -82,6 +86,9 @@ const ref = useRef<ContentBuilderHandle>(null);
 | `autosaveAdapter` | `AutosaveAdapter` | — | Autosave con debounce (`save(document, {revision, source, command, signal})`, `delayMs`). |
 | `onAutosaveStatus` | `(state: AutosaveState) => void` | — | Estado `pending/saving/saved/error` + revisión/error. |
 | `shortcuts` | `ShortcutsConfig` | defaults | Atajos configurables; `null` desactiva uno (F7-A). |
+| `plugins` | `readonly PluginDefinition[]` | — | Plugins declarativos: bloques, componentes y acciones (F7-B). |
+| `templateAdapter` | `TemplateAdapter` | local (`localStorage`) | Plantillas de usuario; las incorporadas (`BUILTIN_TEMPLATES`) siempre están. |
+| `snippetAdapter` | `SnippetAdapter` | local (`localStorage`) | Snippets guardados/eliminables. |
 
 Si no se pasa `value` ni `defaultValue`, el editor crea un documento vacío (una sección con fila y columna).
 
@@ -359,9 +366,16 @@ La UI de edición vive en una capa absoluta `.ccb-react-overlay` (pointer-events
 - **Atajos**: `matchesShortcut` compara `Mod`/`Ctrl`/`Meta`/`Shift`/`Alt` y tecla de forma estricta; defaults `Mod+Z`, `Mod+Shift+Z`, `Mod+Y`, `Mod+D`, `Delete|Backspace`, `Escape`. Se ignoran dentro de inputs/contenteditable.
 - **Tema/documento**: la dirección no cambia la selección ni el historial; `meta.direction` es opcional y aditivo (sin cambio de versión).
 
+## 8ter. F7-B: plantillas, snippets y plugins
+
+- **Plantillas**: `templates.ts` define `TemplateDefinition`/`TemplateAdapter`, `BUILTIN_TEMPLATES` (Landing básica y Página de contacto), `cloneDocument` y `createLocalTemplateAdapter` (`localStorage` `ccb-user-templates-v1` + memoria; valida documentos al leer). `TemplatesModal` (botón `Plantillas`) muestra lista + vista previa (HTML de `renderDocumentToHtml` con el saneador), aplica con `editor.replaceDocument(cloneDocument)` (un paso de historial) y permite guardar/eliminar propias.
+- **Snippets**: `snippets.ts` define `SnippetDefinition` (bloque único) y `SnippetAdapter`; adaptador local en `ccb-user-snippets-v1`; `loadSnippets` acepta array, JSON, `{snippets}` o URL; valida bloques con `blockSchema`. La pestaña Snippets guarda el bloque seleccionado, inserta con `editor.insertBlock` (IDs nuevos) y elimina.
+- **Plugins**: `plugins.ts` expone `definePlugin`, `PluginRegistry`, `defaultPluginRegistry`, `registerBlock`, `registerAction`, `registerPlugin` y `resetPlugins`; `ContentBuilderProps.plugins` combina bloques/componentes/acciones con el registro global. Los bloques se añaden al registro si no existen; componentes se mezclan (prop `components` gana); acciones se renderizan en la toolbar con `PluginActionContext { editor, document, selection }` y `isEnabled`. Hooks/eventos: `onChange`/`onSelect` y `editor.subscribe`.
+- **Demo**: botón `Plantillas`, `demoPlugin` con la acción «Insertar aviso plugin».
+
 ## 9. Tests
 
-`packages/react/test/` (101 tests en jsdom con `react-dom/client` + `act`):
+`packages/react/test/` (114 tests en jsdom con `react-dom/client` + `act`):
 
 | Archivo | Nº | Cobertura funcional |
 | --- | --- | --- |
@@ -376,8 +390,9 @@ La UI de edición vive en una capa absoluta `.ccb-react-overlay` (pointer-events
 | `f6-units.test.tsx` | 6 | `normalizeUploadResult`, `defaultAssetAccept`, `Modal` (Escape/fondo), `ColorPicker`, `IconPicker`, `MediaPicker` |
 | `sections.test.tsx` | 4 | Diálogo «Nueva sección», 3 columnas tras la seleccionada, 2 al final por defecto + undo, 5 columnas entre secciones, Escape |
 | `f7a.test.tsx` | 10 | i18n en/override, SettingsPanel traducido, RTL prop/meta, autosave (debounce/estados/error/sin adaptador), atajos remapeados, Modal focus trap y restauración |
+| `f7b.test.tsx` | 13 | Plantillas/snippets (`loadSnippets`, adaptadores), UI de plantillas y snippets, plugins por prop/globales y `PluginRegistry` |
 
-Cobertura medida (29-12-2026): **88,63 % statements, 80,53 % ramas, 95,29 % funciones, 92,72 % líneas**.
+Cobertura medida (29-12-2026): **88,45 % statements, 80,22 % ramas, 95,52 % funciones, 92,86 % líneas**.
 
 ```bash
 pnpm --filter @conexys/content-builder typecheck
@@ -388,7 +403,7 @@ pnpm --filter @conexys/content-builder build
 
 ### E2E Playwright
 
-`dev/playwright.config.ts` + `apps/demo/e2e/demo.spec.ts` (7 tests, Chromium, `pnpm e2e`):
+`dev/playwright.config.ts` + `apps/demo/e2e/demo.spec.ts` (8 tests, Chromium, `pnpm e2e`):
 
 1. carga, edición de texto con commit, biblioteca (clic), undo/redo;
 2. toolbar (duplicar/eliminar), panel de ajustes, preview móvil con apilado, descarga de HTML y comprobación de contenido;
@@ -397,18 +412,20 @@ pnpm --filter @conexys/content-builder build
 5. F6: negrita y alineación en el texto del hero, selección de recurso desde la biblioteca de medios y subida con el adaptador de ejemplo.
 6. F6.1: nueva sección con 3 columnas creada desde `＋ Sección` (suma 12 y sección seleccionada).
 7. F7-A: cambio a inglés, activación de RTL, inserción de un bloque y espera de `autosave: saved`.
+8. F7-B: acción de plugin, aplicación/undo de plantilla, guardado e inserción de snippet.
 
 `webServer` arranca Vite con `--host 127.0.0.1 --port 4173`. Si falta el navegador de la versión de Playwright: `pnpm exec playwright install chromium`. Solo Chromium; CI en F8.
 
 ---
 
-## 10. Limitaciones conocidas de F7-A
+## 10. Limitaciones conocidas de F7-B
 
 - El formato inline depende de `document.execCommand` (obsoleto pero ampliamente soportado); está aislado en `RichTextToolbar`. En navegadores sin soporte, los controles de bloque siguen funcionando.
 - `fontSize`, `lineHeight` y `letterSpacing` se aplican al bloque completo, no a una selección parcial.
 - La toolbar rica solo existe para `text`; `heading` sigue siendo texto plano.
 - i18n es/en sin pluralización avanzada ni formatos de fecha/número; el padding de sección sigue siendo físico (top/right/bottom/left).
 - Autosave sin reintentos/backoff y sin guardar cambios externos de `value`; el foco del `Modal` no usa `inert` en el fondo; atajos solo combinaciones simples; DnD por teclado y auditoría axe quedan para F7-C.
+- F7-B: snippets de un solo bloque; sin miniaturas/versionado de plantillas; `loadSnippets` descarta inválidos en silencio; plugins/componentes se fijan al montar; acciones de plugin solo con selección; sin `registerHook` adicional (se usan `onChange`/`onSelect` y `editor.subscribe`).
 - `Modal` no tiene focus trap ni restaura el foco al cerrar (F7); `MediaPicker` carga la lista y filtra en cliente, sin paginación.
 - `AssetField` no cancela subidas (`AbortSignal` se expone en el tipo pero no se usa) ni muestra progreso; sin adaptador no hay subida.
 - Los formularios declarativos añaden/quitan entradas al final (sin reordenar); los límites están en el esquema.

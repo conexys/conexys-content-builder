@@ -17,7 +17,7 @@ import type {
   PreviewMode,
   UploadAdapter,
 } from '@conexys/content-builder';
-import { demoComponents, demoRegistry } from './customBlocks';
+import { demoComponents, demoPlugin, demoRegistry } from './customBlocks';
 import { createSampleDocument } from './sample';
 import './demo.css';
 
@@ -133,7 +133,7 @@ function DemoApp() {
   function exportHtml(): void {
     const html = renderDocumentToStandaloneHtml(doc, {
       sanitizeHtml: defaultSanitizeHtml,
-      title: 'Demo F7-A — @conexys/content-builder',
+      title: 'Demo F7-B — @conexys/content-builder',
       registry: demoRegistry,
       dir: direction,
     });
@@ -153,7 +153,7 @@ function DemoApp() {
       <header className="demo-topbar">
         <div className="demo-brand">
           content-builder
-          <span>demo F7-A · React</span>
+          <span>demo F7-B · React</span>
         </div>
         <div className="demo-actions">
           <button
@@ -244,6 +244,7 @@ function DemoApp() {
             components={demoComponents}
             uploadAdapter={demoUploadAdapter}
             mediaLibrary={demoMediaLibrary}
+            plugins={[demoPlugin]}
             className="demo-canvas"
           />
         </section>
@@ -263,7 +264,8 @@ function DemoApp() {
             de columnas que elijas. Arrastra los separadores entre columnas para redimensionar.
             El bloque «Aviso React» es un componente custom que cambia de tono. Selecciona el
             texto del hero para la barra de formato rico; en imágenes, vídeo o audio puedes
-            subir un archivo o elegir de la biblioteca de medios.
+            subir un archivo o elegir de la biblioteca de medios. Pulsa <strong>Plantillas</strong>
+            para aplicar/guardar plantillas y snippets, o la acción ★ de plugin en la toolbar.
           </p>
           <pre id="json" className="demo-json">
             {JSON.stringify(doc, null, 2)}

@@ -239,14 +239,17 @@ Regla: una casilla se marca solo cuando hay **evidencia** (test, comando verde o
 - [x] `pnpm check`, `pnpm test:coverage` y `pnpm e2e` (7 tests) en verde
 - [x] Documentación: ADR-0011, `pruebas/07-f7a-demo.md`, README/ROADMAP/PARITY/ARCHITECTURE/técnica/guías
 
-### F7-B — Plantillas y plugins ⬜
+### F7-B — Plantillas y plugins ✅
 
-- [ ] Plantillas de página incorporadas y plantillas propias (modal, vista previa, aplicar con undo)
-- [ ] Adaptador de plantillas (`templateAdapter`) y fallback `localStorage`
-- [ ] Snippets/bloques reutilizables y `loadSnippets`
-- [ ] API de plugins: `registerBlock`, `registerAction`, hooks `onChange`/`onSelect` y eventos públicos
-- [ ] Guía de plugins y ejemplo en la demo
-- [ ] Tests y documentación (ADR-0012)
+- [x] Plantillas de página incorporadas (`Landing básica`, `Página de contacto`) y propias (`TemplateDefinition`/`TemplateAdapter`)
+- [x] `TemplatesModal` con pestañas Plantillas/Snippets, vista previa saneada, aplicar con `document/replace` y undo, guardar/eliminar
+- [x] Adaptador local de plantillas (`localStorage` `ccb-user-templates-v1`) y de snippets (`ccb-user-snippets-v1`) + memoria
+- [x] Snippets de bloque: guardar bloque seleccionado, insertar con `editor.insertBlock` (IDs nuevos), eliminar; `loadSnippets` (array/JSON/URL/`{snippets}`)
+- [x] API de plugins: `definePlugin`, `PluginRegistry`, `registerBlock`, `registerAction`, `registerPlugin`, `resetPlugins`, `plugins` prop, acciones en toolbar con contexto
+- [x] Hooks `onChange`/`onSelect` y `editor.subscribe` documentados; guía de plugins y `demoPlugin` («Insertar aviso plugin») en la demo
+- [x] Tests: schema 25, core 86, dom 46, react 114; total **271**; e2e 8.º (plantilla, undo, snippet y plugin)
+- [x] `pnpm check`, `pnpm test:coverage` y `pnpm e2e` (8 tests) en verde; cobertura react 88,45 % / 80,22 % ramas
+- [x] Documentación: ADR-0012, `pruebas/08-f7b-demo.md`, README/ROADMAP/PARITY/ARCHITECTURE/técnica/guías
 
 ### F7-C — Accesibilidad completa y extras ⬜
 

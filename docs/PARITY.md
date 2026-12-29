@@ -47,7 +47,7 @@ Prioridades: **P0** imprescindible para v0.1/paridad básica; **P1** paridad rel
 | Saneado de URLs (javascript:, data:, entidades) | — | P0 | F1 | ✅ | `sanitizeUrl` con tests |
 | Renderers personalizados de bloque | Plugins | P1 | F1 | ✅ | `options.renderers` |
 | Runtime de presentación (interactividad) | Runtime separado | P1 | F5/F7 | 🟡 | Tabs sin JS (radio+CSS) y acordeón nativo `<details>`; resto de runtime en F7 |
-| Export a plantilla / JSON portable | Snippets | P1 | F7 | ⬜ | Plantillas propias en F7 |
+| Export a plantilla / JSON portable | Snippets | P1 | F7-B | ✅ | Plantillas de página + propias (JSON) con vista previa y apply/undo |
 
 ## 3. Render y React
 
@@ -132,12 +132,12 @@ Prioridades: **P0** imprescindible para v0.1/paridad básica; **P1** paridad rel
 
 | Funcionalidad | Referencia | Prio | Fase | Estado | Notas |
 | --- | --- | --- | --- | --- | --- |
-| Plantillas de página | Templates | P1 | F7 | ⬜ | — |
-| Biblioteca de bloques descargable/archivo | `loadSnippets` | P1 | F7 | ⬜ | Plantillas/snippets propios en F7 |
+| Plantillas de página | Templates | P1 | F7-B | ✅ | 2 incorporadas + propias, modal con pestañas, vista previa y undo |
+| Biblioteca de bloques descargable/archivo | `loadSnippets` | P1 | F7-B | ✅ | Snippets locales (`ccb-user-snippets-v1`) y `loadSnippets` desde array/JSON/URL |
 | i18n de UI (es/en) | Language files | P1 | F7-A | ✅ | Catálogos es/en, `locale`, `messages`, placeholders y etiquetas de bloques |
 | RTL | Sí | P1 | F7-A | ✅ | `dir`/`meta.direction`, export con `dir`, CSS lógico |
 | Autosave adapter | — | P2 | F7-A | ✅ | `autosaveAdapter.save` con debounce, estados y `AbortSignal` |
-| API de plugins (`registerBlock`, `registerAction`, hooks) | Plugin guide | P1 | F7 | ⬜ | Registro base ya en F1 |
+| API de plugins (`registerBlock`, `registerAction`, hooks) | Plugin guide | P1 | F7-B | ✅ | Registro global/declarativo, acciones en toolbar, `onChange`/`onSelect` + `editor.subscribe` |
 | Accesibilidad (teclado, ARIA, foco) | Documentada | P0 | F7-A/F7-C | 🟡 | F7-A: focus trap, restauración y aria básica; teclado DnD y axe en F7-C |
 | Modo solo lectura | Viewing mode | P1 | F2/F7 | ✅ | `editable={false}` desde F2; documentado en F7-A/F7-C |
 | AI Code Chat / generación de imágenes | Sí (v6) | — | — | ❌ | Fuera de v1 |
@@ -148,13 +148,13 @@ Prioridades: **P0** imprescindible para v0.1/paridad básica; **P1** paridad rel
 
 | Funcionalidad | Referencia | Prio | Fase | Estado | Notas |
 | --- | --- | --- | --- | --- | --- |
-| Tests unitarios/de integración | — | P0 | F1–F7-A | ✅ | 258 tests (25 schema + 86 core + 46 dom + 101 react); cobertura schema 98,6 % / core 98,3 % / dom 96,9 % / react 93,0 % líneas |
+| Tests unitarios/de integración | — | P0 | F1–F7-B | ✅ | 271 tests (25 schema + 86 core + 46 dom + 114 react); cobertura schema 98,6 % / core 98,3 % / dom 96,9 % / react 92,9 % líneas |
 | Lint + typecheck estrictos | — | P0 | F1–F4 | ✅ | `pnpm check` |
 | Build ESM + `.d.ts` (paquetes internos) | — | P0 | F1–F4 | ✅ | `schema` + `core` + `dom` + `react`; build de la demo Vite |
 | Build del paquete público único | Paquete npm | P0 | F8 | ⬜ | Pendiente empaquetar core/schema |
 | README + docs de usuario | Docs | P0 | F1/F8 | 🟡 | Docs internas y guías ✅; README público final F8 |
 | Demo Vite | Demo pública | P0 | F2+ | ✅ | `apps/demo` React (F4): toolbar, biblioteca, ajustes, resizer, preview, export HTML, bloque custom `notice` y JSON en vivo |
-| e2e Playwright | — | P0 | F4/F6/F7/F8 | 🟡 | 7 tests en Chromium (F4–F7-A) ✅; en CI y más flujos en F8 |
+| e2e Playwright | — | P0 | F4/F6/F7/F8 | 🟡 | 8 tests en Chromium (F4–F7-B) ✅; en CI y más flujos en F8 |
 | Changesets + semver | — | P0 | F8 | ⬜ | — |
 | CI + publish con provenance | — | P0 | F8 | ⬜ | — |
 | Presupuesto de bundle en CI | — | P1 | F8 | ⬜ | — |

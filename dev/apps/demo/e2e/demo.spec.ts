@@ -11,10 +11,10 @@ async function readJsonDocument(page: Page): Promise<{
   };
 }
 
-test.describe('Demo F7-A — editor React', () => {
+test.describe('Demo F7-B — editor React', () => {
   test('carga, edita texto, añade bloque y deshace/rehace', async ({ page }) => {
     await page.goto('/');
-    await expect(page.locator('.demo-brand')).toContainText('demo F7-A');
+    await expect(page.locator('.demo-brand')).toContainText('demo F7-B');
     await expect(page.locator('.ccb-document')).toBeVisible();
 
     const textBlock = page.locator('[data-ccb-id="hero-text"]');
@@ -227,4 +227,33 @@ test('F7-A: idioma inglés, RTL y autosave', async ({ page }) => {
   await page.getByRole('button', { name: 'Add block' }).click();
   await page.locator('.ccb-library-item').first().click();
   await expect(page.locator('#autosave-status')).toContainText('saved');
+});
+
+test('F7-B: plantillas, snippets y acción de plugin', async ({ page }) => {
+  await page.goto('/');
+
+  await page.locator('[data-ccb-id="hero-text"]').click();
+  await page.getByRole('button', { name: 'Insertar aviso plugin' }).click();
+  await expect(page.locator('#json')).toContainText('Acción de plugin');
+
+  await page.getByRole('button', { name: 'Plantillas' }).click();
+  const modal = page.getByRole('dialog', { name: 'Plantillas y snippets' });
+  await expect(modal).toBeVisible();
+  await modal.getByRole('button', { name: /Página de contacto/ }).click();
+  await expect(modal.locator('.ccb-template-preview')).toContainText('Hablemos');
+  await modal.getByRole('button', { name: 'Aplicar plantilla' }).click();
+  await expect(modal).toHaveCount(0);
+  await expect(page.locator('#json')).toContainText('Página de contacto');
+
+  await page.locator('#btn-undo').click();
+  await expect(page.locator('#json')).toContainText('demo-document');
+
+  await page.locator('[data-ccb-id="hero-text"]').click();
+  await page.getByRole('button', { name: 'Plantillas' }).click();
+  await modal.getByRole('tab', { name: 'Snippets' }).click();
+  await modal.getByLabel('Nombre del snippet').fill('Aviso e2e');
+  await modal.getByRole('button', { name: 'Guardar bloque seleccionado' }).click();
+  await expect(modal.getByRole('button', { name: 'Insertar Aviso e2e' })).toBeVisible();
+  await modal.getByRole('button', { name: 'Insertar Aviso e2e' }).click();
+  await expect(modal).toHaveCount(0);
 });

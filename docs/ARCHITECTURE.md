@@ -162,7 +162,15 @@ Detalle completo en [docs/tecnica/schema.md](tecnica/schema.md) y [ADR-0002](ADR
 - **Atajos**: `ShortcutsConfig` + `matchesShortcut`/`resolveShortcuts`; props `shortcuts`; `null` desactiva; atajos ignorados en inputs.
 - Ver [ADR-0011](ADR/0011-base-f7-a-i18n-rtl-autosave.md).
 
-## Límites conocidos (tras F7-A)
+## F7-B — Plantillas, snippets y plugins
+
+- **Plantillas**: `BUILTIN_TEMPLATES` (landing y contacto), `TemplateAdapter`, `createLocalTemplateAdapter` (`localStorage` `ccb-user-templates-v1` + memoria), `cloneDocument`; modal con vista previa saneada, aplicar con `document/replace` (un paso de undo), guardar/eliminar plantillas propias.
+- **Snippets**: `SnippetDefinition` (bloque único), `SnippetAdapter`, `createLocalSnippetAdapter` (`ccb-user-snippets-v1`), `loadSnippets` (array/JSON/URL/`{snippets}`); guardar bloque seleccionado e insertar con `editor.insertBlock` (IDs nuevos).
+- **Plugins**: `definePlugin`, `PluginRegistry`/`defaultPluginRegistry`, `registerBlock`, `registerAction`, `registerPlugin`, `resetPlugins`; `ContentBuilderProps.plugins` combina bloques/componentes/acciones con el registro base; acciones en la toolbar con `PluginActionContext` (`editor`, `document`, `selection`). `onChange`/`onSelect` y `editor.subscribe` siguen siendo los hooks/eventos públicos.
+- **UI**: botón `Plantillas`, `TemplatesModal` (pestañas Plantillas/Snippets), preview HTML saneada; demo con `demoPlugin` (acción «Insertar aviso plugin»).
+- Ver [ADR-0012](ADR/0012-plantillas-snippets-plugins-f7-b.md).
+
+## Límites conocidos (tras F7-B)
 
 - La edición inline sigue siendo de `text` y `heading`; el texto rico de F6 añade una toolbar flotante para `text` (formato inline + estilos de bloque).
 - El panel de ajustes cubre bloques incorporados; secciones/filas/columnas se manipulan con toolbar/DnD. Bloques custom solo muestran nota (cada componente gestiona sus props).
@@ -174,8 +182,8 @@ Detalle completo en [docs/tecnica/schema.md](tecnica/schema.md) y [ADR-0002](ADR
 - Los bloques complejos se ajustan con formularios declarativos; los formularios emiten HTML estándar sin envío/validación JS. El formato inline depende de `execCommand` (aislado en `RichTextToolbar`); tamaño/interlineado/espaciado son del bloque completo.
 - En React, `registry` y las claves de `components` se fijan al montar; cambiarlos requiere remontar.
 - Los cambios externos de `value` añaden historial y no disparan `onChange`; no hay reset sin historial.
-- La API global de plugins (`registerBlock`/`registerAction`) llega en F7-B.
-- F7-A: i18n es/en sin pluralización/fechas; padding de sección físico; autosave sin reintentos/backoff; modal sin `inert` en el fondo; atajos solo combinaciones simples; DnD por teclado y auditoría axe quedan en F7-C.
+- La API global de plugins (`registerBlock`/`registerAction`/`registerPlugin`) está disponible desde F7-B; los plugins se fijan al montar.
+- F7-A/F7-B: snippets de un solo bloque; sin miniaturas ni versionado de plantillas; `loadSnippets` descarta inválidos en silencio; plugins/componentes se fijan al montar; acciones de plugin solo con selección; DnD por teclado y axe quedan en F7-C.
 - E2E Playwright solo en Chromium y sin CI todavía (F8).
 - Los paquetes internos (`schema`, `core`, `dom`, `react`) exportan `src/` mientras son privados; no consumir desde npm todavía.
 
@@ -192,3 +200,4 @@ Detalle completo en [docs/tecnica/schema.md](tecnica/schema.md) y [ADR-0002](ADR
 - [ADR-0009 — Recursos, texto rico y pickers F6](ADR/0009-recursos-texto-rico-f6.md)
 - [ADR-0010 — Nueva sección con número de columnas](ADR/0010-nueva-seccion-columnas.md)
 - [ADR-0011 — F7-A: i18n, RTL, autosave, foco y atajos](ADR/0011-base-f7-a-i18n-rtl-autosave.md)
+- [ADR-0012 — F7-B: plantillas, snippets y API de plugins](ADR/0012-plantillas-snippets-plugins-f7-b.md)

@@ -502,6 +502,67 @@ export const REACT_UI_CSS = `/* UI de edición (F4) */
   font-size: 11px;
 }
 .ccb-rich-error { margin: 2px 0 0; color: #fca5a5; font-size: 11px; }
+
+
+/* F7-B: plantillas, snippets y plugins */
+.ccb-templates-modal { width: 760px; max-width: 100%; }
+.ccb-organizer-tabs { display: flex; gap: 6px; margin-bottom: 8px; }
+.ccb-organizer-tab {
+  padding: 5px 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #334155;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.ccb-organizer-tab--active { border-color: #0f766e; background: #f0fdfa; color: #0f766e; font-weight: 700; }
+.ccb-organizer-columns { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 12px; }
+.ccb-template-list, .ccb-snippet-list { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; max-height: 300px; overflow: auto; }
+.ccb-template-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  padding: 7px 9px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: #f8fafc;
+  color: #0f172a;
+  font: inherit;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+.ccb-template-item small { color: #64748b; font-size: 10px; }
+.ccb-template-item--active { border-color: #0f766e; background: #f0fdfa; }
+.ccb-template-detail-head { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 6px; font-size: 12px; color: #475569; }
+.ccb-template-preview {
+  max-height: 230px;
+  overflow: auto;
+  padding: 8px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: #ffffff;
+}
+.ccb-template-preview .ccb-document { padding: 0; }
+.ccb-template-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.ccb-organizer-save { display: flex; align-items: flex-end; gap: 8px; margin-top: 10px; }
+.ccb-organizer-save label { flex: 1; display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: #475569; }
+.ccb-organizer-save input { padding: 6px 8px; border: 1px solid #cbd5e1; border-radius: 6px; font: inherit; font-size: 12px; }
+.ccb-snippet-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: #f8fafc;
+}
+.ccb-snippet-name { flex: 1; display: flex; flex-direction: column; gap: 2px; font-size: 12px; }
+.ccb-snippet-name small { color: #64748b; font-size: 10px; }
 `;
 
 /** Hoja completa del componente React: base + editor + UI. */

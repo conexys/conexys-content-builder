@@ -20,8 +20,13 @@ import {
   useSensors,
 } from '@dnd-kit/core';
 import type { CollisionDetection, DragEndEvent, DragStartEvent } from '@dnd-kit/core';
-import { defaultBlockRegistry } from '@conexys/content-builder-schema';
-import type { Block, BlockRegistry, Document } from '@conexys/content-builder-schema';
+import { createBlockRegistry, defaultBlockRegistry } from '@conexys/content-builder-schema';
+import type {
+  Block,
+  BlockDefinition,
+  BlockRegistry,
+  Document,
+} from '@conexys/content-builder-schema';
 import {
   CommandError,
   Editor,
@@ -50,6 +55,13 @@ import type { AutosaveAdapter, AutosaveState } from './autosave';
 import { DEFAULT_AUTOSAVE_DELAY_MS } from './autosave';
 import { matchesShortcut, resolveShortcuts } from './shortcuts';
 import type { ShortcutsConfig } from './shortcuts';
+import { defaultPluginRegistry } from './plugins';
+import type { PluginAction, PluginDefinition } from './plugins';
+import { BUILTIN_TEMPLATES, cloneDocument, createLocalTemplateAdapter } from './templates';
+import type { TemplateAdapter, TemplateDefinition } from './templates';
+import { createLocalSnippetAdapter } from './snippets';
+import type { SnippetAdapter, SnippetDefinition } from './snippets';
+import { TemplatesModal } from './TemplatesModal';
 import { DragHandle, DropZone, LibraryItem, zoneKindForDrag } from './dnd';
 import type { DragSourceData, DropData, ZoneRect } from './dnd';
 import {
@@ -133,6 +145,12 @@ export interface ContentBuilderProps {
   onAutosaveStatus?: (state: AutosaveState) => void;
   /** Atajos de teclado configurables; `null` desactiva uno. */
   shortcuts?: ShortcutsConfig;
+  /** Plugins declarativos (bloques, componentes y acciones). */
+  plugins?: readonly PluginDefinition[];
+  /** Adaptador de plantillas de usuario; por defecto localStorage. */
+  templateAdapter?: TemplateAdapter;
+  /** Adaptador de snippets; por defecto localStorage. */
+  snippetAdapter?: SnippetAdapter;
 }
 
 interface PortalEntry {
@@ -366,9 +384,45 @@ export const ContentBuilder = forwardRef<ContentBuilderHandle, ContentBuilderPro
       autosaveAdapter,
       onAutosaveStatus,
       shortcuts,
+      plugins,
+      templateAdapter,
+      snippetAdapter,
     } = props;
 
-    const resolvedRegistry = registry ?? defaultBlockRegistry;
+    const pluginData = useMemo(() => {
+      const blocks: BlockDefinition<unknown>[] = [...defaultPluginRegistry.blocks];
+      const pluginComponents: Record<string, BlockComponent> = {
+        ...defaultPluginRegistry.components,
+      };
+      const actions: PluginAction[] = [...defaultPluginRegistry.actions];
+      for (const plugin of plugins ?? []) {
+        blocks.push(...(plugin.blocks ?? []));
+        Object.assign(pluginComponents, plugin.components ?? {});
+        actions.push(...(plugin.actions ?? []));
+      }
+      const seenBlocks = new Set<string>();
+      const uniqueBlocks = blocks.filter((definition) => {
+        if (seenBlocks.has(definition.type)) return false;
+        seenBlocks.add(definition.type);
+        return true;
+      });
+      const seenActions = new Set<string>();
+      const uniqueActions = actions.filter((action) => {
+        if (seenActions.has(action.id)) return false;
+        seenActions.add(action.id);
+        return true;
+      });
+      return { blocks: uniqueBlocks, components: pluginComponents, actions: uniqueActions };
+    }, [plugins]);
+    const resolvedRegistry = useMemo(() => {
+      const base = registry ?? defaultBlockRegistry;
+      const extras = pluginData.blocks.filter((definition) => !base.has(definition.type));
+      return extras.length === 0 ? base : createBlockRegistry(...base.list(), ...extras);
+    }, [registry, pluginData.blocks]);
+    const resolvedComponents = useMemo(
+      () => ({ ...pluginData.components, ...(components ?? {}) }),
+      [pluginData.components, components],
+    );
     const [editor] = useState(
       () =>
         new Editor(value ?? defaultValue ?? createDocument({}, { registry: resolvedRegistry }), {
@@ -397,6 +451,19 @@ export const ContentBuilder = forwardRef<ContentBuilderHandle, ContentBuilderPro
     const [sectionDialogOpen, setSectionDialogOpen] = useState(false);
     const [sectionColumns, setSectionColumns] = useState(2);
     const [sectionError, setSectionError] = useState<string | null>(null);
+    const [organizerOpen, setOrganizerOpen] = useState(false);
+    const [organizerLoading, setOrganizerLoading] = useState(false);
+    const [organizerError, setOrganizerError] = useState<string | null>(null);
+    const [templates, setTemplates] = useState<readonly TemplateDefinition[]>(BUILTIN_TEMPLATES);
+    const [snippets, setSnippets] = useState<readonly SnippetDefinition[]>([]);
+    const resolvedTemplateAdapter = useMemo(
+      () => templateAdapter ?? createLocalTemplateAdapter(),
+      [templateAdapter],
+    );
+    const resolvedSnippetAdapter = useMemo(
+      () => snippetAdapter ?? createLocalSnippetAdapter(),
+      [snippetAdapter],
+    );
     const [activeDrag, setActiveDrag] = useState<DragSourceData | null>(null);
     const lastExternalValueRef = useRef<Document | undefined>(value);
     const syncingExternalRef = useRef(false);
@@ -433,7 +500,7 @@ export const ContentBuilder = forwardRef<ContentBuilderHandle, ContentBuilderPro
       const host = hostRef.current;
       if (!host) return;
 
-      const componentsAtMount = components ?? {};
+      const componentsAtMount = resolvedComponents;
       const customTypes = new Set<string>(Object.keys(componentsAtMount));
       const renderers: Record<string, BlockHtmlRenderer> = {};
       for (const type of customTypes) {
@@ -489,6 +556,7 @@ export const ContentBuilder = forwardRef<ContentBuilderHandle, ContentBuilderPro
         setLibraryOpen(false);
         setSettingsOpen(false);
         setSectionDialogOpen(false);
+        setOrganizerOpen(false);
       }
     }, [editable]);
 
@@ -585,6 +653,36 @@ export const ContentBuilder = forwardRef<ContentBuilderHandle, ContentBuilderPro
       };
     }, [editor, autosaveAdapter]);
 
+    // Plantillas y snippets: carga inicial al abrir el organizador.
+    useEffect(() => {
+      if (!organizerOpen) return;
+      let active = true;
+      setOrganizerLoading(true);
+      setOrganizerError(null);
+      Promise.all([
+        Promise.resolve(resolvedTemplateAdapter.list()),
+        Promise.resolve(resolvedSnippetAdapter.list()),
+      ])
+        .then(([userTemplates, userSnippets]) => {
+          if (!active) return;
+          const builtinIds = new Set(BUILTIN_TEMPLATES.map((item) => item.id));
+          setTemplates([
+            ...BUILTIN_TEMPLATES,
+            ...userTemplates.filter((item) => !builtinIds.has(item.id)),
+          ]);
+          setSnippets(userSnippets);
+          setOrganizerLoading(false);
+        })
+        .catch(() => {
+          if (!active) return;
+          setOrganizerError(t('organizer.error'));
+          setOrganizerLoading(false);
+        });
+      return () => {
+        active = false;
+      };
+    }, [organizerOpen, resolvedTemplateAdapter, resolvedSnippetAdapter, t]);
+
     // Sincronización de `value` controlado cuando cambia desde fuera.
     useEffect(() => {
       if (value === undefined) return;
@@ -615,7 +713,7 @@ export const ContentBuilder = forwardRef<ContentBuilderHandle, ContentBuilderPro
 
     // Bloques custom presentes en el documento actual.
     const customBlocks = useMemo(() => {
-      const map = components ?? {};
+      const map = resolvedComponents;
       const list: Block[] = [];
       for (const section of snapshot.document.sections) {
         for (const row of section.rows) {
@@ -627,7 +725,7 @@ export const ContentBuilder = forwardRef<ContentBuilderHandle, ContentBuilderPro
         }
       }
       return list;
-    }, [snapshot.document, components]);
+    }, [snapshot.document, resolvedComponents]);
 
     // Localiza los placeholders del DOM tras cada reconciliación y actualiza portales.
     useLayoutEffect(() => {
@@ -900,6 +998,105 @@ export const ContentBuilder = forwardRef<ContentBuilderHandle, ContentBuilderPro
       }
     }
 
+    async function refreshOrganizer(): Promise<void> {
+      try {
+        const [userTemplates, userSnippets] = await Promise.all([
+          Promise.resolve(resolvedTemplateAdapter.list()),
+          Promise.resolve(resolvedSnippetAdapter.list()),
+        ]);
+        const builtinIds = new Set(BUILTIN_TEMPLATES.map((item) => item.id));
+        setTemplates([
+          ...BUILTIN_TEMPLATES,
+          ...userTemplates.filter((item) => !builtinIds.has(item.id)),
+        ]);
+        setSnippets(userSnippets);
+      } catch {
+        setOrganizerError(t('organizer.error'));
+      }
+    }
+
+    function applyTemplate(template: TemplateDefinition): void {
+      try {
+        editor.replaceDocument(cloneDocument(template.document));
+        domEditorRef.current?.select(null);
+        setOrganizerOpen(false);
+      } catch (error) {
+        if (error instanceof CommandError) setOrganizerError(error.message);
+        else throw error;
+      }
+    }
+
+    async function saveTemplate(name: string): Promise<void> {
+      if (!resolvedTemplateAdapter.save) return;
+      const template: TemplateDefinition = {
+        id: `tpl-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
+        name: name.trim(),
+        document: cloneDocument(editor.document),
+      };
+      try {
+        await resolvedTemplateAdapter.save(template);
+        await refreshOrganizer();
+      } catch {
+        setOrganizerError(t('organizer.error'));
+      }
+    }
+
+    async function deleteTemplate(template: TemplateDefinition): Promise<void> {
+      if (!resolvedTemplateAdapter.remove) return;
+      try {
+        await resolvedTemplateAdapter.remove(template.id);
+        await refreshOrganizer();
+      } catch {
+        setOrganizerError(t('organizer.error'));
+      }
+    }
+
+    async function saveSnippet(name: string): Promise<void> {
+      if (!resolvedSnippetAdapter.save) return;
+      const block = selectionInfo?.kind === 'block' ? selectionInfo.block : undefined;
+      if (!block) return;
+      const snippet: SnippetDefinition = {
+        id: `snip-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
+        name: name.trim(),
+        block: JSON.parse(JSON.stringify(block)) as Block,
+      };
+      try {
+        await resolvedSnippetAdapter.save(snippet);
+        await refreshOrganizer();
+      } catch {
+        setOrganizerError(t('organizer.error'));
+      }
+    }
+
+    function insertSnippet(snippet: SnippetDefinition): void {
+      const columnId = targetColumnId(editor.document, selection);
+      if (!columnId) {
+        setOrganizerError(t('library.noColumns'));
+        return;
+      }
+      try {
+        const inserted = editor.insertBlock(columnId, snippet.block.type, {
+          props: snippet.block.props,
+          meta: snippet.block.meta,
+        });
+        domEditorRef.current?.select({ id: inserted.id, kind: 'block', blockType: inserted.type });
+        setOrganizerOpen(false);
+      } catch (error) {
+        if (error instanceof CommandError) setOrganizerError(error.message);
+        else throw error;
+      }
+    }
+
+    async function deleteSnippet(snippet: SnippetDefinition): Promise<void> {
+      if (!resolvedSnippetAdapter.remove) return;
+      try {
+        await resolvedSnippetAdapter.remove(snippet.id);
+        await refreshOrganizer();
+      } catch {
+        setOrganizerError(t('organizer.error'));
+      }
+    }
+
     function updateBlockProps(blockId: string, patch: Record<string, unknown>): void {
       try {
         editor.dispatch({ type: 'block/update', blockId, props: patch });
@@ -1073,7 +1270,7 @@ export const ContentBuilder = forwardRef<ContentBuilderHandle, ContentBuilderPro
       .filter(
         (definition) =>
           DEFAULT_BLOCK_TYPES.has(definition.type) ||
-          (components !== undefined && components[definition.type] !== undefined),
+          (resolvedComponents[definition.type] !== undefined),
       );
     const normalizedQuery = libraryQuery.trim().toLowerCase();
     const localizedLabel = (type: string, fallback: string): string => {
@@ -1102,6 +1299,11 @@ export const ContentBuilder = forwardRef<ContentBuilderHandle, ContentBuilderPro
       };
     }).filter((group) => group.items.length > 0);
     const dragLabel = activeDrag?.label ?? t('common.move');
+    const actionContext = { editor, document: snapshot.document, selection };
+    const selectedBlockForOrganizer =
+      selectionInfo?.kind === 'block' ? selectionInfo.block : undefined;
+    const safeSanitize = (html: string): string =>
+      (latestRef.current.sanitizeHtml ?? defaultSanitizeHtml)(html);
     const toolbarStyle = toolbarPosition
       ? { top: toolbarPosition.top, left: toolbarPosition.left }
       : { top: 8, left: 8 };
@@ -1124,7 +1326,7 @@ export const ContentBuilder = forwardRef<ContentBuilderHandle, ContentBuilderPro
           <div ref={viewportRef} className={viewportClassName}>
             <div ref={hostRef} className="ccb-react-host" />
             {portals.map((entry) => {
-              const BlockView = components?.[entry.block.type];
+              const BlockView = resolvedComponents[entry.block.type];
               if (!BlockView) return null;
               return createPortal(
                 <BlockErrorBoundary
@@ -1190,6 +1392,18 @@ export const ContentBuilder = forwardRef<ContentBuilderHandle, ContentBuilderPro
                   >
                     {t('section.add')}
                   </button>
+                  <button
+                    type="button"
+                    className="ccb-library-trigger ccb-templates-trigger"
+                    aria-label={t('organizer.open')}
+                    aria-expanded={organizerOpen}
+                    onClick={() => {
+                      setOrganizerError(null);
+                      setOrganizerOpen(true);
+                    }}
+                  >
+                    {t('organizer.open')}
+                  </button>
                 </div>
 
                 {sectionDialogOpen ? (
@@ -1241,6 +1455,27 @@ export const ContentBuilder = forwardRef<ContentBuilderHandle, ContentBuilderPro
                       </button>
                     </div>
                   </Modal>
+                ) : null}
+
+                {organizerOpen ? (
+                  <TemplatesModal
+                    templates={templates}
+                    snippets={snippets}
+                    loading={organizerLoading}
+                    error={organizerError}
+                    selectedBlock={selectedBlockForOrganizer}
+                    registry={resolvedRegistry}
+                    sanitizeHtml={safeSanitize}
+                    canSaveTemplate={typeof resolvedTemplateAdapter.save === 'function'}
+                    canSaveSnippet={typeof resolvedSnippetAdapter.save === 'function'}
+                    onClose={() => setOrganizerOpen(false)}
+                    onApplyTemplate={applyTemplate}
+                    onDeleteTemplate={(template) => void deleteTemplate(template)}
+                    onSaveTemplate={(name) => void saveTemplate(name)}
+                    onInsertSnippet={insertSnippet}
+                    onDeleteSnippet={(snippet) => void deleteSnippet(snippet)}
+                    onSaveSnippet={(name) => void saveSnippet(name)}
+                  />
                 ) : null}
 
                 {libraryOpen ? (
@@ -1404,6 +1639,32 @@ export const ContentBuilder = forwardRef<ContentBuilderHandle, ContentBuilderPro
                         ⚙
                       </button>
                     ) : null}
+                    {pluginData.actions.length > 0 ? (
+                      <span className="ccb-toolbar-sep" aria-hidden="true" />
+                    ) : null}
+                    {pluginData.actions.map((action) => {
+                      const enabled = action.isEnabled ? action.isEnabled(actionContext) : true;
+                      return (
+                        <button
+                          key={action.id}
+                          type="button"
+                          className="ccb-toolbar-btn"
+                          aria-label={action.label}
+                          title={action.title ?? action.label}
+                          disabled={!enabled}
+                          onClick={() => {
+                            if (!enabled) return;
+                            try {
+                              action.run(actionContext);
+                            } catch (error) {
+                              if (!(error instanceof CommandError)) throw error;
+                            }
+                          }}
+                        >
+                          {action.icon ?? '⚡'}
+                        </button>
+                      );
+                    })}
                   </div>
                 ) : null}
 

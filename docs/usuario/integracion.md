@@ -403,7 +403,7 @@ dom.subscribeSelection((selection) => {
 - La API completa (reconciliación, eventos, atributos, CSS, límites) está en [docs/tecnica/dom.md](../tecnica/dom.md).
 - La demo actual `apps/demo` usa React (`<ContentBuilder />`); para un uso directo de `DomEditor`, mira los tests de `packages/dom` y [docs/tecnica/dom.md](../tecnica/dom.md).
 
-### 7.2 React: `<ContentBuilder />` (F3/F7-A, disponible en el monorepo)
+### 7.2 React: `<ContentBuilder />` (F3/F7-B, disponible en el monorepo)
 
 > El paquete `@conexys/content-builder` ya existe en `packages/react`, pero sigue privado hasta F8 (no está en npm). En la app consumidora deben estar `react >= 19` y `react-dom >= 19`.
 
@@ -444,7 +444,7 @@ Puntos clave:
 
 - **Controlado**: `value` + `onChange`. `defaultValue` existe para uso no controlado. Mantén la identidad del documento (`onChange` ya entrega el objeto nuevo).
 - **Cambios externos de `value`**: se aplican con `document/replace`, **sin** disparar `onChange`, y añaden un paso de historial.
-- **`editable`**: alterna modo edición/presentación. En edición se activa toda la UX F4–F7-A (toolbar, biblioteca, ajustes, texto rico, assets, DnD, resizer, atajos).
+- **`editable`**: alterna modo edición/presentación. En edición se activa toda la UX F4–F7-B (toolbar, biblioteca, plantillas/snippets, ajustes, texto rico, assets, DnD, resizer, atajos).
 - **`preview`**: `'desktop' | 'tablet' | 'mobile'` — ancho simulado (768/390 px) y apilado forzado en móvil.
 - **`theme`**: variables CSS aplicadas inline a `.ccb-document`; `className`/`style` van al wrapper externo.
 - **Estilos**: `ContentBuilder` inyecta `CONTENT_BUILDER_CSS` (`EDITOR_CSS` + `REACT_UI_CSS`) una vez (`injectStyles`, por defecto `true`); puedes pasar `injectStyles={false}` si gestionas el CSS.
@@ -457,11 +457,13 @@ Puntos clave:
 - **RTL (F7-A)**: prop `dir?: 'ltr' | 'rtl'` o `document.meta.direction`; el wrapper, `.ccb-document`, el DOM y el export (`renderDocumentToStandaloneHtml(..., { dir })`) emiten `dir`. El CSS base usa propiedades lógicas.
 - **Autosave (F7-A)**: `autosaveAdapter?: { save(document, { revision, source, command, signal }): Promise<void> | void; delayMs?: number }` y `onAutosaveStatus?: (state) => void` con estados `pending/saving/saved/error`; debounce por defecto 800 ms y `AbortSignal` al desmontar. No guarda en el montaje ni cambios externos de `value`.
 - **Atajos (F7-A)**: `shortcuts?: { undo?, redo?, redoAlt?, duplicate?, delete?, escape? }` con valores como `'Mod+Z'`, lista para `delete` y `null` para desactivar; helpers `matchesShortcut`, `resolveShortcuts`, `DEFAULT_SHORTCUTS`.
+- **Plantillas y snippets (F7-B)**: `templateAdapter` (`TemplateAdapter`) y `snippetAdapter` (`SnippetAdapter`) inyectables; por defecto adaptadores locales en `localStorage` (`ccb-user-templates-v1`, `ccb-user-snippets-v1`). Se exportan `BUILTIN_TEMPLATES`, `cloneDocument`, `createLocalTemplateAdapter`, `createLocalSnippetAdapter` y `loadSnippets` (array, JSON, `{snippets}` o URL). La UI se abre con **Plantillas**: aplicar plantilla usa `document/replace` (undo en un paso); insertar snippet usa `editor.insertBlock` (ID nuevo).
+- **Plugins (F7-B)**: `definePlugin({ id, blocks?, components?, actions? })`, `plugins` prop, `PluginRegistry`, `defaultPluginRegistry`, `registerBlock(definición, componente?)`, `registerAction(acción)`, `registerPlugin(plugin)` y `resetPlugins()`. Las acciones reciben `{ editor, document, selection }` y se muestran en la toolbar si `isEnabled` es true; los bloques se añaden al registro base si no existen. Hooks/eventos: `onChange`/`onSelect` y `editor.subscribe`.
 - **Saneado**: DOMPurify por defecto en navegador; puedes sustituirlo con `sanitizeHtml`.
 - **Handle por `ref`**: `{ editor, domEditor, getSelection(), select() }`.
 - **SSR**: el componente renderiza un wrapper vacío en servidor y monta el editor en cliente.
 - **Exportar HTML con bloques custom**: pasa el mismo `registry` a `renderDocumentToStandaloneHtml` (y `sanitizeHtml: defaultSanitizeHtml` en navegador); ambos se re-exportan desde `@conexys/content-builder`. Ejemplo real en `apps/demo/src/main.tsx`.
-- El ejemplo real de integración es [`apps/demo/src/main.tsx`](../../dev/apps/demo/src/main.tsx). La demo actual (F7-A) incluye toolbar, biblioteca, ajustes, texto rico, recursos, i18n/RTL/autosave y export; sus e2e están en `apps/demo/e2e/demo.spec.ts` (`pnpm e2e`, 7 tests).
+- El ejemplo real de integración es [`apps/demo/src/main.tsx`](../../dev/apps/demo/src/main.tsx). La demo actual (F7-B) incluye toolbar, biblioteca, plantillas/snippets, plugin de ejemplo, ajustes, texto rico, recursos, i18n/RTL/autosave y export; sus e2e están en `apps/demo/e2e/demo.spec.ts` (`pnpm e2e`, 8 tests).
 
 #### Bloque custom en React
 
