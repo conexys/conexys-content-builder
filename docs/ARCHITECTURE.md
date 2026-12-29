@@ -122,7 +122,7 @@ Detalle completo en [docs/tecnica/schema.md](tecnica/schema.md) y [ADR-0002](ADR
 
 ## Capa React (F3) y UX de edición (F4)
 
-`packages/react` publica `@conexys/content-builder` (privado hasta F8). Ver [docs/tecnica/react.md](tecnica/react.md), [ADR-0006](ADR/0006-capa-react.md), [ADR-0007](ADR/0007-ux-edicion-f4.md) y [ADR-0008](ADR/0008-biblioteca-bloques-f5.md).
+`packages/react` publica `@conexys/content-builder` (privado hasta F8). Ver [docs/tecnica/react.md](tecnica/react.md), [ADR-0006](ADR/0006-capa-react.md), [ADR-0007](ADR/0007-ux-edicion-f4.md), [ADR-0008](ADR/0008-biblioteca-bloques-f5.md) y [ADR-0009](ADR/0009-recursos-texto-rico-f6.md).
 
 - `ContentBuilder` es un envoltorio de `DomEditor`: no existe un segundo renderizador de bloques.
 - Valor controlado (`value`/`defaultValue`/`onChange`) con contrato de identidad de documento; cambios externos usan `document/replace` con `onChange` suprimido.
@@ -143,16 +143,24 @@ Detalle completo en [docs/tecnica/schema.md](tecnica/schema.md) y [ADR-0002](ADR
 - La biblioteca (`＋ Bloque`) añade búsqueda, filtro/agrupación por categoría y favoritos en `localStorage` (`ccb-library-favorites-v1`).
 - Ajustes: formularios para los bloques simples y editor JSON de props (`JsonPropsEditor`) para form/table/cards/stats/accordion/tabs.
 
-## Límites conocidos (tras F5)
+## Recursos y texto rico (F6)
 
-- La edición inline se limita a `text` y `heading`; el formato rico con toolbar llega en F6.
+- **Assets desacoplados**: `ContentBuilder` acepta `uploadAdapter` y `mediaLibrary`; `AssetField` ofrece URL manual, subida (con `accept`, `maxSizeBytes` y estados) y `MediaPicker` (biblioteca en modal con búsqueda). También se pasan a bloques custom.
+- **Texto rico**: `text` admite `align`, `fontSize`, `lineHeight` y `letterSpacing` opcionales; `renderText` los aplica con validación. `RichTextToolbar` actúa sobre el bloque `text` seleccionado (inline con `execCommand`: negrita/cursiva/subrayado/listas/formato/color/enlace; props de bloque para alineación/tamaño/interlineado/espaciado) y confirma con `DomEditor.commitEditing()`.
+- **Pickers y modal**: `ColorPicker`, `IconPicker` y `Modal` reutilizable (lo usan `SettingsPanel` y `MediaPicker`).
+- **Ajustes declarativos**: form/table/cards/stats/accordion/tabs se editan con formularios (sin editor JSON); las tarjetas usan `AssetField` para su imagen.
+- **Saneado**: DOMPurify sigue siendo el saneador por defecto en React; enlaces de la toolbar pasan por `sanitizeUrl`; tests XSS en DOM, saneador y enlaces.
+
+## Límites conocidos (tras F6)
+
+- La edición inline sigue siendo de `text` y `heading`; el texto rico de F6 añade una toolbar flotante para `text` (formato inline + estilos de bloque).
 - El panel de ajustes cubre bloques incorporados; secciones/filas/columnas se manipulan con toolbar/DnD. Bloques custom solo muestran nota (cada componente gestiona sus props).
 - Drag & drop y resizer solo con puntero; sin teclado/ARIA de arrastre (F7).
 - La selección es estado del adaptador DOM; no está en el snapshot del `Editor` ni se comparte entre adaptadores.
 - El commit de texto es en blur: no cambia tecla a tecla y cada edición confirmada es un paso de historial.
 - El historial guarda snapshots completos; aceptable para tamaños de página normales, a revisar con medición.
 - La reconciliación DOM regenera el HTML completo en memoria en cada cambio.
-- Los bloques complejos (form/table/cards/stats/accordion/tabs) se ajustan con un editor JSON; F6 los sustituirá por formularios declarativos. Los formularios emiten HTML estándar sin envío/validación JS.
+- Los bloques complejos se ajustan con formularios declarativos; los formularios emiten HTML estándar sin envío/validación JS. El formato inline depende de `execCommand` (aislado en `RichTextToolbar`); tamaño/interlineado/espaciado son del bloque completo.
 - En React, `registry` y las claves de `components` se fijan al montar; cambiarlos requiere remontar.
 - Los cambios externos de `value` añaden historial y no disparan `onChange`; no hay reset sin historial.
 - La API global de plugins (`registerBlock`/`registerAction`) llega en F7.
@@ -169,3 +177,4 @@ Detalle completo en [docs/tecnica/schema.md](tecnica/schema.md) y [ADR-0002](ADR
 - [ADR-0006 — Capa React](ADR/0006-capa-react.md)
 - [ADR-0007 — UX de edición F4](ADR/0007-ux-edicion-f4.md)
 - [ADR-0008 — Biblioteca de bloques F5](ADR/0008-biblioteca-bloques-f5.md)
+- [ADR-0009 — Recursos, texto rico y pickers F6](ADR/0009-recursos-texto-rico-f6.md)

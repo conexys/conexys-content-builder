@@ -9,6 +9,14 @@ export type {
 export { useContentBuilder, useEditorSnapshot, useEditorState } from './hooks';
 export type { UseContentBuilderOptions, UseContentBuilderResult } from './hooks';
 export { defaultSanitizeHtml } from './sanitize';
+export type {
+  AssetItem,
+  AssetKind,
+  MediaLibrary,
+  MediaLibraryQuery,
+  UploadAdapter,
+  UploadContext,
+} from './assets';
 export { CONTENT_BUILDER_CSS, REACT_UI_CSS } from './ui-css';
 export { EDITOR_CSS, EDITOR_ONLY_CSS } from '@conexys/content-builder-dom';
 export type { DomSelection } from '@conexys/content-builder-dom';

@@ -1,12 +1,17 @@
-import { useState } from 'react';
 import type { ReactNode } from 'react';
-import { ICON_NAMES } from '@conexys/content-builder-schema';
 import type { Block } from '@conexys/content-builder-schema';
+import { AssetField } from './AssetField';
+import type { MediaLibrary, UploadAdapter } from './assets';
+import { ColorPicker } from './ColorPicker';
+import { IconPicker } from './IconPicker';
+import { Modal } from './Modal';
 
 export interface SettingsPanelProps {
   block: Block;
   onChange: (patch: Record<string, unknown>) => void;
   onClose: () => void;
+  uploadAdapter?: UploadAdapter;
+  mediaLibrary?: MediaLibrary;
 }
 
 function asText(value: unknown): string {
@@ -20,6 +25,26 @@ function asNumber(value: unknown, fallback: number): number {
 function asHexColor(value: unknown): string {
   const text = asText(value);
   return /^#[0-9a-f]{6}$/i.test(text) ? text : '#e5e7eb';
+}
+
+function asRecords(value: unknown): Record<string, unknown>[] {
+  if (!Array.isArray(value)) return [];
+  return value.filter(
+    (item): item is Record<string, unknown> =>
+      typeof item === 'object' && item !== null && !Array.isArray(item),
+  );
+}
+
+function asStrings(value: unknown): string[] {
+  return Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : [];
+}
+
+function replaceAt<T>(items: readonly T[], index: number, patch: Partial<T>): T[] {
+  return items.map((item, itemIndex) => (itemIndex === index ? { ...item, ...patch } : item));
+}
+
+function removeAt<T>(items: readonly T[], index: number): T[] {
+  return items.filter((_, itemIndex) => itemIndex !== index);
 }
 
 function AlignSelect({
@@ -41,16 +66,506 @@ function AlignSelect({
   );
 }
 
-function fieldsFor(block: Block, onChange: (patch: Record<string, unknown>) => void): ReactNode {
-  const props = block.props;
+interface FieldContext {
+  props: Record<string, unknown>;
+  onChange: (patch: Record<string, unknown>) => void;
+  uploadAdapter?: UploadAdapter;
+  mediaLibrary?: MediaLibrary;
+}
+
+function AddButton({
+  label,
+  disabled,
+  onClick,
+}: {
+  label: string;
+  disabled?: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      className="ccb-settings-apply ccb-settings-add"
+      aria-label={label}
+      disabled={disabled}
+      onClick={onClick}
+    >
+      + {label}
+    </button>
+  );
+}
+
+function RemoveButton({
+  label,
+  disabled,
+  onClick,
+}: {
+  label: string;
+  disabled?: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      className="ccb-settings-apply ccb-settings-remove"
+      aria-label={label}
+      disabled={disabled}
+      onClick={onClick}
+    >
+      Quitar
+    </button>
+  );
+}
+
+function FormEditor({ props, onChange }: FieldContext) {
+  const fields = asRecords(props['fields']);
+  return (
+    <>
+      <label>
+        Título
+        <input
+          type="text"
+          value={asText(props['title'])}
+          onChange={(event) => onChange({ title: event.target.value })}
+        />
+      </label>
+      {fields.map((field, index) => (
+        <div className="ccb-settings-item" key={index}>
+          <div className="ccb-settings-item-head">
+            <strong>Campo {index + 1}</strong>
+            <RemoveButton
+              label={`Quitar campo ${index + 1}`}
+              disabled={fields.length <= 1}
+              onClick={() => onChange({ fields: removeAt(fields, index) })}
+            />
+          </div>
+          <label>
+            Etiqueta del campo
+            <input
+              type="text"
+              value={asText(field['label'])}
+              onChange={(event) =>
+                onChange({ fields: replaceAt(fields, index, { label: event.target.value }) })
+              }
+            />
+          </label>
+          <label>
+            Tipo del campo
+            <select
+              value={asText(field['type']) || 'text'}
+              onChange={(event) =>
+                onChange({ fields: replaceAt(fields, index, { type: event.target.value }) })
+              }
+            >
+              <option value="text">Texto</option>
+              <option value="email">Email</option>
+              <option value="tel">Teléfono</option>
+              <option value="textarea">Área de texto</option>
+            </select>
+          </label>
+          <label className="ccb-settings-check">
+            <input
+              type="checkbox"
+              checked={field['required'] === true}
+              onChange={(event) =>
+                onChange({
+                  fields: replaceAt(fields, index, { required: event.target.checked }),
+                })
+              }
+            />
+            Obligatorio
+          </label>
+        </div>
+      ))}
+      <AddButton
+        label="Añadir campo"
+        disabled={fields.length >= 12}
+        onClick={() => onChange({ fields: [...fields, { label: 'Nuevo campo', type: 'text' }] })}
+      />
+      <label>
+        Texto del botón
+        <input
+          type="text"
+          value={asText(props['submitLabel'])}
+          onChange={(event) => onChange({ submitLabel: event.target.value })}
+        />
+      </label>
+      <label>
+        Acción (URL opcional)
+        <input
+          type="text"
+          value={asText(props['action'])}
+          placeholder="https://… o /enviar"
+          onChange={(event) => onChange({ action: event.target.value })}
+        />
+      </label>
+    </>
+  );
+}
+
+function TableEditor({ props, onChange }: FieldContext) {
+  const headers = asStrings(props['headers']);
+  const rows = Array.isArray(props['rows'])
+    ? props['rows'].map((row) => asStrings(row))
+    : [];
+  return (
+    <>
+      <label>
+        Pie de tabla
+        <input
+          type="text"
+          value={asText(props['caption'])}
+          onChange={(event) => onChange({ caption: event.target.value })}
+        />
+      </label>
+      <div className="ccb-settings-item">
+        <div className="ccb-settings-item-head">
+          <strong>Cabeceras</strong>
+          <AddButton
+            label="Añadir columna"
+            disabled={headers.length >= 10}
+            onClick={() =>
+              onChange({
+                headers: [...headers, `Columna ${headers.length + 1}`],
+                rows: rows.map((row) => [...row, '']),
+              })
+            }
+          />
+        </div>
+        {headers.map((header, columnIndex) => (
+          <div className="ccb-settings-row" key={columnIndex}>
+            <input
+              type="text"
+              aria-label={`Cabecera ${columnIndex + 1}`}
+              value={header}
+              onChange={(event) => {
+                const next = [...headers];
+                next[columnIndex] = event.target.value;
+                onChange({ headers: next });
+              }}
+            />
+            <RemoveButton
+              label={`Quitar columna ${columnIndex + 1}`}
+              disabled={headers.length <= 1}
+              onClick={() =>
+                onChange({
+                  headers: removeAt(headers, columnIndex),
+                  rows: rows.map((row) => removeAt(row, columnIndex)),
+                })
+              }
+            />
+          </div>
+        ))}
+      </div>
+      {rows.map((row, rowIndex) => (
+        <div className="ccb-settings-item" key={rowIndex}>
+          <div className="ccb-settings-item-head">
+            <strong>Fila {rowIndex + 1}</strong>
+            <RemoveButton
+              label={`Quitar fila ${rowIndex + 1}`}
+              disabled={rows.length <= 1}
+              onClick={() => onChange({ rows: removeAt(rows, rowIndex) })}
+            />
+          </div>
+          {headers.map((_, columnIndex) => (
+            <input
+              key={columnIndex}
+              type="text"
+              aria-label={`Fila ${rowIndex + 1}, celda ${columnIndex + 1}`}
+              value={row[columnIndex] ?? ''}
+              onChange={(event) => {
+                const nextRow = [...(rows[rowIndex] ?? [])];
+                nextRow[columnIndex] = event.target.value;
+                const nextRows = [...rows];
+                nextRows[rowIndex] = nextRow;
+                onChange({ rows: nextRows });
+              }}
+            />
+          ))}
+        </div>
+      ))}
+      <AddButton
+        label="Añadir fila"
+        onClick={() => onChange({ rows: [...rows, headers.map(() => '')] })}
+      />
+    </>
+  );
+}
+
+function CardsEditor({ props, onChange, uploadAdapter, mediaLibrary }: FieldContext) {
+  const items = asRecords(props['items']);
+  return (
+    <>
+      <label>
+        Columnas
+        <select
+          value={String(asNumber(props['columns'], 3))}
+          onChange={(event) => onChange({ columns: Number(event.target.value) })}
+        >
+          <option value="2">2 columnas</option>
+          <option value="3">3 columnas</option>
+          <option value="4">4 columnas</option>
+        </select>
+      </label>
+      {items.map((item, index) => (
+        <div className="ccb-settings-item" key={index}>
+          <div className="ccb-settings-item-head">
+            <strong>Tarjeta {index + 1}</strong>
+            <RemoveButton
+              label={`Quitar tarjeta ${index + 1}`}
+              disabled={items.length <= 1}
+              onClick={() => onChange({ items: removeAt(items, index) })}
+            />
+          </div>
+          <label>
+            Título de la tarjeta
+            <input
+              type="text"
+              value={asText(item['title'])}
+              onChange={(event) =>
+                onChange({ items: replaceAt(items, index, { title: event.target.value }) })
+              }
+            />
+          </label>
+          <label>
+            Texto de la tarjeta
+            <textarea
+              value={asText(item['text'])}
+              onChange={(event) =>
+                onChange({ items: replaceAt(items, index, { text: event.target.value }) })
+              }
+            />
+          </label>
+          <AssetField
+            label={`Imagen de tarjeta ${index + 1}`}
+            kind="image"
+            value={asText(item['image'])}
+            uploadAdapter={uploadAdapter}
+            mediaLibrary={mediaLibrary}
+            onChange={(value) => onChange({ items: replaceAt(items, index, { image: value }) })}
+          />
+          <label>
+            Enlace de la tarjeta
+            <input
+              type="text"
+              value={asText(item['href'])}
+              onChange={(event) =>
+                onChange({ items: replaceAt(items, index, { href: event.target.value }) })
+              }
+            />
+          </label>
+        </div>
+      ))}
+      <AddButton
+        label="Añadir tarjeta"
+        disabled={items.length >= 12}
+        onClick={() =>
+          onChange({ items: [...items, { title: 'Nueva tarjeta', text: 'Describe la tarjeta.' }] })
+        }
+      />
+    </>
+  );
+}
+
+function StatsEditor({ props, onChange }: FieldContext) {
+  const items = asRecords(props['items']);
+  return (
+    <>
+      {items.map((item, index) => (
+        <div className="ccb-settings-item" key={index}>
+          <div className="ccb-settings-item-head">
+            <strong>Cifra {index + 1}</strong>
+            <RemoveButton
+              label={`Quitar cifra ${index + 1}`}
+              disabled={items.length <= 1}
+              onClick={() => onChange({ items: removeAt(items, index) })}
+            />
+          </div>
+          <label>
+            Valor
+            <input
+              type="text"
+              value={asText(item['value'])}
+              onChange={(event) =>
+                onChange({ items: replaceAt(items, index, { value: event.target.value }) })
+              }
+            />
+          </label>
+          <label>
+            Etiqueta
+            <input
+              type="text"
+              value={asText(item['label'])}
+              onChange={(event) =>
+                onChange({ items: replaceAt(items, index, { label: event.target.value }) })
+              }
+            />
+          </label>
+        </div>
+      ))}
+      <AddButton
+        label="Añadir cifra"
+        disabled={items.length >= 8}
+        onClick={() => onChange({ items: [...items, { value: '0', label: 'Nueva cifra' }] })}
+      />
+    </>
+  );
+}
+
+function AccordionEditor({ props, onChange }: FieldContext) {
+  const items = asRecords(props['items']);
+  return (
+    <>
+      {items.map((item, index) => (
+        <div className="ccb-settings-item" key={index}>
+          <div className="ccb-settings-item-head">
+            <strong>Elemento {index + 1}</strong>
+            <RemoveButton
+              label={`Quitar elemento ${index + 1}`}
+              disabled={items.length <= 1}
+              onClick={() => onChange({ items: removeAt(items, index) })}
+            />
+          </div>
+          <label>
+            Título del elemento
+            <input
+              type="text"
+              value={asText(item['title'])}
+              onChange={(event) =>
+                onChange({ items: replaceAt(items, index, { title: event.target.value }) })
+              }
+            />
+          </label>
+          <label>
+            Contenido del elemento
+            <textarea
+              value={asText(item['content'])}
+              onChange={(event) =>
+                onChange({ items: replaceAt(items, index, { content: event.target.value }) })
+              }
+            />
+          </label>
+        </div>
+      ))}
+      <AddButton
+        label="Añadir elemento"
+        disabled={items.length >= 12}
+        onClick={() =>
+          onChange({ items: [...items, { title: 'Nuevo elemento', content: 'Contenido.' }] })
+        }
+      />
+    </>
+  );
+}
+
+function TabsEditor({ props, onChange }: FieldContext) {
+  const tabs = asRecords(props['tabs']);
+  return (
+    <>
+      {tabs.map((tab, index) => (
+        <div className="ccb-settings-item" key={index}>
+          <div className="ccb-settings-item-head">
+            <strong>Pestaña {index + 1}</strong>
+            <RemoveButton
+              label={`Quitar pestaña ${index + 1}`}
+              disabled={tabs.length <= 1}
+              onClick={() => onChange({ tabs: removeAt(tabs, index) })}
+            />
+          </div>
+          <label>
+            Título de la pestaña
+            <input
+              type="text"
+              value={asText(tab['title'])}
+              onChange={(event) =>
+                onChange({ tabs: replaceAt(tabs, index, { title: event.target.value }) })
+              }
+            />
+          </label>
+          <label>
+            Contenido de la pestaña
+            <textarea
+              value={asText(tab['content'])}
+              onChange={(event) =>
+                onChange({ tabs: replaceAt(tabs, index, { content: event.target.value }) })
+              }
+            />
+          </label>
+        </div>
+      ))}
+      <AddButton
+        label="Añadir pestaña"
+        disabled={tabs.length >= 8}
+        onClick={() =>
+          onChange({ tabs: [...tabs, { title: 'Nueva pestaña', content: 'Contenido.' }] })
+        }
+      />
+    </>
+  );
+}
+
+function fieldsFor(block: Block, ctx: FieldContext): ReactNode {
+  const props = ctx.props;
+  const { onChange, uploadAdapter, mediaLibrary } = ctx;
 
   switch (block.type) {
     case 'text':
       return (
-        <p className="ccb-settings-note">
-          El texto enriquecido se edita directamente en el lienzo. Haz clic en el bloque y
-          escribe.
-        </p>
+        <>
+          <p className="ccb-settings-note">
+            El texto enriquecido se edita directamente en el lienzo. Selecciona texto y usa la
+            barra de formato.
+          </p>
+          <label>
+            Alineación
+            <AlignSelect
+              value={asText(props['align']) || 'left'}
+              includeEmpty
+              onChange={(value) => onChange({ align: value === '' ? undefined : value })}
+            />
+          </label>
+          <label>
+            Tamaño de letra (px)
+            <input
+              type="number"
+              min={10}
+              max={96}
+              value={asNumber(props['fontSize'], 16)}
+              onChange={(event) => {
+                const value = Number(event.target.value);
+                if (Number.isFinite(value)) onChange({ fontSize: event.target.value === '' ? undefined : Math.min(96, Math.max(10, Math.round(value))) });
+              }}
+            />
+          </label>
+          <label>
+            Interlineado
+            <input
+              type="number"
+              min={0.8}
+              max={4}
+              step={0.05}
+              value={asNumber(props['lineHeight'], 1.5)}
+              onChange={(event) => {
+                const value = Number(event.target.value);
+                if (Number.isFinite(value)) onChange({ lineHeight: event.target.value === '' ? undefined : Math.min(4, Math.max(0.8, value)) });
+              }}
+            />
+          </label>
+          <label>
+            Espaciado entre letras (px)
+            <input
+              type="number"
+              min={-2}
+              max={20}
+              step={0.5}
+              value={asNumber(props['letterSpacing'], 0)}
+              onChange={(event) => {
+                const value = Number(event.target.value);
+                if (Number.isFinite(value)) onChange({ letterSpacing: event.target.value === '' ? undefined : Math.min(20, Math.max(-2, value)) });
+              }}
+            />
+          </label>
+        </>
       );
 
     case 'heading':
@@ -91,15 +606,15 @@ function fieldsFor(block: Block, onChange: (patch: Record<string, unknown>) => v
     case 'image':
       return (
         <>
-          <label>
-            URL de imagen
-            <input
-              type="text"
-              value={asText(props['src'])}
-              placeholder="https://… o /ruta.png"
-              onChange={(event) => onChange({ src: event.target.value })}
-            />
-          </label>
+          <AssetField
+            label="URL de imagen"
+            kind="image"
+            value={asText(props['src'])}
+            placeholder="https://… o /ruta.png"
+            uploadAdapter={uploadAdapter}
+            mediaLibrary={mediaLibrary}
+            onChange={(value) => onChange({ src: value })}
+          />
           <label>
             Texto alternativo
             <input
@@ -197,14 +712,11 @@ function fieldsFor(block: Block, onChange: (patch: Record<string, unknown>) => v
               <option value="dotted">Punteado</option>
             </select>
           </label>
-          <label>
-            Color
-            <input
-              type="color"
-              value={asHexColor(props['color'])}
-              onChange={(event) => onChange({ color: event.target.value })}
-            />
-          </label>
+          <ColorPicker
+            label="Color"
+            value={asHexColor(props['color'])}
+            onChange={(value) => onChange({ color: value })}
+          />
         </>
       );
 
@@ -233,7 +745,7 @@ function fieldsFor(block: Block, onChange: (patch: Record<string, unknown>) => v
           <label>
             Elementos (uno por línea)
             <textarea
-              value={(Array.isArray(props['items']) ? (props['items'] as string[]) : []).join('\n')}
+              value={asStrings(props['items']).join('\n')}
               onChange={(event) =>
                 onChange({
                   items: event.target.value
@@ -322,15 +834,15 @@ function fieldsFor(block: Block, onChange: (patch: Record<string, unknown>) => v
     case 'video':
       return (
         <>
-          <label>
-            URL del vídeo
-            <input
-              type="text"
-              value={asText(props['src'])}
-              placeholder="YouTube, Vimeo o .mp4"
-              onChange={(event) => onChange({ src: event.target.value })}
-            />
-          </label>
+          <AssetField
+            label="URL del vídeo"
+            kind="video"
+            value={asText(props['src'])}
+            placeholder="YouTube, Vimeo o .mp4"
+            uploadAdapter={uploadAdapter}
+            mediaLibrary={mediaLibrary}
+            onChange={(value) => onChange({ src: value })}
+          />
           <label>
             Título (accesibilidad)
             <input
@@ -364,15 +876,15 @@ function fieldsFor(block: Block, onChange: (patch: Record<string, unknown>) => v
     case 'audio':
       return (
         <>
-          <label>
-            URL del audio
-            <input
-              type="text"
-              value={asText(props['src'])}
-              placeholder="https://…/audio.mp3"
-              onChange={(event) => onChange({ src: event.target.value })}
-            />
-          </label>
+          <AssetField
+            label="URL del audio"
+            kind="audio"
+            value={asText(props['src'])}
+            placeholder="https://…/audio.mp3"
+            uploadAdapter={uploadAdapter}
+            mediaLibrary={mediaLibrary}
+            onChange={(value) => onChange({ src: value })}
+          />
           <label>
             Título
             <input
@@ -395,19 +907,10 @@ function fieldsFor(block: Block, onChange: (patch: Record<string, unknown>) => v
     case 'icon':
       return (
         <>
-          <label>
-            Icono
-            <select
-              value={asText(props['name']) || 'star'}
-              onChange={(event) => onChange({ name: event.target.value })}
-            >
-              {ICON_NAMES.map((name) => (
-                <option key={name} value={name}>
-                  {name}
-                </option>
-              ))}
-            </select>
-          </label>
+          <IconPicker
+            value={asText(props['name']) || 'star'}
+            onChange={(value) => onChange({ name: value })}
+          />
           <label>
             Tamaño (px)
             <input
@@ -423,14 +926,11 @@ function fieldsFor(block: Block, onChange: (patch: Record<string, unknown>) => v
               }}
             />
           </label>
-          <label>
-            Color
-            <input
-              type="color"
-              value={asHexColor(props['color'] ?? '#0f766e')}
-              onChange={(event) => onChange({ color: event.target.value })}
-            />
-          </label>
+          <ColorPicker
+            label="Color"
+            value={asHexColor(props['color'] ?? '#0f766e')}
+            onChange={(value) => onChange({ color: value })}
+          />
           <label>
             Alineación
             <AlignSelect
@@ -442,12 +942,17 @@ function fieldsFor(block: Block, onChange: (patch: Record<string, unknown>) => v
       );
 
     case 'form':
+      return <FormEditor {...ctx} />;
     case 'table':
+      return <TableEditor {...ctx} />;
     case 'cards':
+      return <CardsEditor {...ctx} />;
     case 'stats':
+      return <StatsEditor {...ctx} />;
     case 'accordion':
+      return <AccordionEditor {...ctx} />;
     case 'tabs':
-      return <JsonPropsEditor key={block.id} block={block} onChange={onChange} />;
+      return <TabsEditor {...ctx} />;
 
     case 'html':
       return (
@@ -476,73 +981,29 @@ function fieldsFor(block: Block, onChange: (patch: Record<string, unknown>) => v
   }
 }
 
-function JsonPropsEditor({
+/** Panel de ajustes de las props del bloque seleccionado. */
+export function SettingsPanel({
   block,
   onChange,
-}: {
-  block: Block;
-  onChange: (patch: Record<string, unknown>) => void;
-}) {
-  const [draft, setDraft] = useState(() => JSON.stringify(block.props, null, 2));
-  const [error, setError] = useState<string | null>(null);
+  onClose,
+  uploadAdapter,
+  mediaLibrary,
+}: SettingsPanelProps) {
   return (
-    <div className="ccb-settings-json-editor">
-      <label>
-        Props (JSON)
-        <textarea
-          value={draft}
-          spellCheck={false}
-          onChange={(event) => setDraft(event.target.value)}
-        />
-      </label>
-      {error ? (
-        <p className="ccb-settings-warning" role="alert">
-          {error}
-        </p>
-      ) : null}
-      <button
-        type="button"
-        className="ccb-settings-apply"
-        onClick={() => {
-          try {
-            const parsed: unknown = JSON.parse(draft);
-            if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
-              setError('Las props deben ser un objeto JSON.');
-              return;
-            }
-            setError(null);
-            onChange(parsed as Record<string, unknown>);
-          } catch {
-            setError('JSON no válido.');
-          }
-        }}
-      >
-        Aplicar JSON
-      </button>
-    </div>
-  );
-}
-
-/** Panel de ajustes de las props del bloque seleccionado. */
-export function SettingsPanel({ block, onChange, onClose }: SettingsPanelProps) {
-  return (
-    <aside
+    <Modal
+      title={`Ajustes · ${block.type}`}
+      onClose={onClose}
+      variant="panel"
       className="ccb-settings-panel"
-      role="dialog"
-      aria-label={`Ajustes del bloque ${block.type}`}
+      ariaLabel={`Ajustes del bloque ${block.type}`}
+      closeLabel="Cerrar ajustes"
     >
-      <div className="ccb-panel-head">
-        <h3 className="ccb-panel-title">Ajustes · {block.type}</h3>
-        <button
-          type="button"
-          className="ccb-panel-close"
-          aria-label="Cerrar ajustes"
-          onClick={onClose}
-        >
-          ×
-        </button>
-      </div>
-      {fieldsFor(block, onChange)}
-    </aside>
+      {fieldsFor(block, {
+        props: block.props,
+        onChange,
+        uploadAdapter,
+        mediaLibrary,
+      })}
+    </Modal>
   );
 }

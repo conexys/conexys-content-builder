@@ -2,6 +2,8 @@
 
 _Actualizada: 29-12-2026_
 
+> **Nota (F6):** este checklist documenta F5 tal como se cerró. La demo actual es F6 ([05-f6-demo.md](05-f6-demo.md)); el editor JSON de props complejas se sustituyó por formularios declarativos y la topbar muestra «demo F6». Los pasos de biblioteca/búsqueda/favoritos siguen siendo válidos.
+
 Guía para comprobar a mano la biblioteca F5 (19 bloques, búsqueda, categorías, favoritos, panel de ajustes con formularios y editor JSON) y ejecutar el e2e. Para F4: [03-f4-demo.md](03-f4-demo.md); base del motor: [00-pruebas-locales.md](00-pruebas-locales.md).
 
 ## 1. Arrancar la demo

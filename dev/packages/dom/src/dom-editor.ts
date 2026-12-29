@@ -270,6 +270,32 @@ export class DomEditor {
     this.#setSelection(selection);
   }
 
+  /**
+   * Confirma la edición inline activa y actualiza el documento. Útil para
+   * toolbars de formato que modifican el DOM editable sin quitar el foco.
+   */
+  commitEditing(): void {
+    if (this.#destroyed || this.#mode !== 'edit') return;
+    const document = this.#container.ownerDocument;
+    const active = document.activeElement;
+    let editable = active ? this.#findEditable(active) : null;
+    if (!editable) {
+      const selection = document.getSelection();
+      const anchor = selection?.anchorNode ?? null;
+      if (anchor) {
+        const target = anchor.nodeType === 3 ? anchor.parentElement : (anchor as Element);
+        editable = this.#findEditable(target);
+      }
+    }
+    if (!editable) return;
+    const block = this.#blockElementOf(editable);
+    const blockId = block?.getAttribute('data-ccb-id');
+    if (!blockId) return;
+    const kind = editable.getAttribute('data-ccb-editable') === 'heading' ? 'heading' : 'text';
+    this.#editableDirty = false;
+    this.#commitEditable(editable, blockId, kind);
+  }
+
   /** Suscribe cambios de selección; devuelve la función de baja. */
   subscribeSelection(listener: DomSelectionListener): () => void {
     this.#selectionListeners.add(listener);

@@ -553,7 +553,7 @@ Recuerda:
 
 ## 9. Tests
 
-`test/` (82 tests):
+`test/` (84 tests):
 
 | Archivo | Cobertura funcional |
 | --- | --- |
@@ -562,9 +562,9 @@ Recuerda:
 | `editor.test.ts` (12) | dispatch, undo/redo, límite de historial, eventos, suscripción, registro custom, `createId` |
 | `escape.test.ts` (5) | escape HTML, `sanitizeUrl` (entidades, esquemas, data:image), `styleString` |
 | `html-export.test.ts` (11) | render de bloques/ajustes, sanitizadores, URLs, custom renderers, standalone, tema |
-| `blocks-extra.test.ts` (11) | renderers de list, quote, subtitle, video (YouTube/youtu.be/Vimeo/directo), audio, icon, form, table, cards, stats, accordion y tabs; URLs peligrosas |
+| `blocks-extra.test.ts` (13) | renderers de list, quote, subtitle, video (YouTube/youtu.be/Vimeo/directo), audio, icon, form, table, cards, stats, accordion y tabs; URLs peligrosas; estilos F6 de `text` y valores inválidos omitidos |
 
-Cobertura medida (29-12-2026): **96,6 % statements, 90,1 % ramas, 98,2 % funciones, 98,3 % líneas**. 19 bloques incorporados con renderer HTML propio (`builtinHtmlRenderers`) y CSS en `BASE_CSS`.
+Cobertura medida (29-12-2026): **96,62 % statements, 90,4 % ramas, 98,19 % funciones, 98,31 % líneas**. 19 bloques incorporados con renderer HTML propio (`builtinHtmlRenderers`) y CSS en `BASE_CSS`. `renderText` aplica `align`/`fontSize`/`lineHeight`/`letterSpacing` cuando son válidos; sin saneador, el HTML de texto se escapa.
 
 ```bash
 pnpm --filter @conexys/content-builder-core test

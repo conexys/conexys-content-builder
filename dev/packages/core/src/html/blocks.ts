@@ -39,9 +39,16 @@ function attrs(block: Block): string {
   return `data-ccb-id="${escapeAttribute(block.id)}" data-ccb-type="${escapeAttribute(block.type)}"`;
 }
 
-function wrapper(block: Block, modifier: string, inner: string, extraClass = ''): string {
+function wrapper(
+  block: Block,
+  modifier: string,
+  inner: string,
+  extraClass = '',
+  style = '',
+): string {
   const className = `ccb-block ccb-block--${modifier}${extraClass ? ` ${extraClass}` : ''}`;
-  return `<div class="${className}" ${attrs(block)}>${inner}</div>`;
+  const styleAttr = style ? ` style="${escapeAttribute(style)}"` : '';
+  return `<div class="${className}" ${attrs(block)}${styleAttr}>${inner}</div>`;
 }
 
 function readProps<T extends object>(block: Block): Partial<T> {
@@ -54,10 +61,26 @@ function alignToFlex(align: string | undefined): 'flex-start' | 'center' | 'flex
   return 'flex-start';
 }
 
+function finiteInRange(value: unknown, min: number, max: number): number | undefined {
+  return typeof value === 'number' && Number.isFinite(value) && value >= min && value <= max
+    ? value
+    : undefined;
+}
+
 function renderText(block: Block, context: BlockRenderContext): string {
   const props = readProps<TextProps>(block);
   const html = typeof props.html === 'string' ? props.html : '';
-  return wrapper(block, 'text', context.sanitizeRichText(html));
+  const style: string[] = [];
+  if (props.align === 'left' || props.align === 'center' || props.align === 'right') {
+    style.push(`text-align:${props.align}`);
+  }
+  const fontSize = finiteInRange(props.fontSize, 10, 96);
+  if (fontSize !== undefined) style.push(`font-size:${fontSize}px`);
+  const lineHeight = finiteInRange(props.lineHeight, 0.8, 4);
+  if (lineHeight !== undefined) style.push(`line-height:${lineHeight}`);
+  const letterSpacing = finiteInRange(props.letterSpacing, -2, 20);
+  if (letterSpacing !== undefined) style.push(`letter-spacing:${letterSpacing}px`);
+  return wrapper(block, 'text', context.sanitizeRichText(html), '', style.join(';'));
 }
 
 function renderHeading(block: Block): string {

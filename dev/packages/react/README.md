@@ -1,4 +1,4 @@
-# packages/react — `@conexys/content-builder` (F3–F4)
+# packages/react — `@conexys/content-builder` (F3–F6)
 
 Capa React del editor: componente controlado, hooks, bloques custom React y UX de edición (toolbar, biblioteca, ajustes, resizer, preview, atajos, drag & drop). Paquete **privado** hasta F8 (npm).
 
@@ -26,7 +26,8 @@ import { ContentBuilder } from '@conexys/content-builder';
 - Estilos: inyecta `CONTENT_BUILDER_CSS` (`EDITOR_CSS` + `REACT_UI_CSS`) con `injectStyles`.
 - Handle por `ref`: `{ editor, domEditor, getSelection(), select() }`.
 - Re-exporta utilidades de `core`/`schema`/`dom` (`Editor`, factories, `defineBlock`, `createBlockRegistry`, `renderDocumentToStandaloneHtml`, `defaultSanitizeHtml`, tipos `Document`, `Block`, `PreviewMode`…).
-- UX F4: toolbar flotante (mover, duplicar, eliminar, ajustes, asa de arrastre), biblioteca (`＋ Bloque`), panel de ajustes por bloque, resizer de columnas, preview, atajos y drag & drop con `@dnd-kit/core`.
+- UX F4/F5: toolbar flotante, biblioteca (`＋ Bloque`, 19 bloques, búsqueda/categorías/favoritos), panel de ajustes, resizer, preview, atajos y drag & drop con `@dnd-kit/core`.
+- F6: `uploadAdapter`/`mediaLibrary` (interfaces `UploadAdapter`, `MediaLibrary`, `AssetItem`), toolbar de texto rico (`RichTextToolbar`), pickers de color/icono, `Modal` reutilizable, formularios declarativos y saneado DOMPurify con tests XSS.
 
 ## Peer dependencies
 
@@ -42,11 +43,11 @@ pnpm --filter @conexys/content-builder test:coverage
 pnpm --filter @conexys/content-builder build
 ```
 
-E2E (desde `dev/`): `pnpm e2e` (Playwright/Chromium, 3 tests).
+E2E (desde `dev/`): `pnpm e2e` (Playwright/Chromium, 5 tests).
 
 ## Documentación
 
-- [docs/tecnica/react.md](../../../docs/tecnica/react.md) — API, valor controlado, UX F4, portales custom, límites.
-- [docs/ADR/0006-capa-react.md](../../../docs/ADR/0006-capa-react.md) y [ADR-0007](../../../docs/ADR/0007-ux-edicion-f4.md).
+- [docs/tecnica/react.md](../../../docs/tecnica/react.md) — API, valor controlado, UX F4/F5/F6, assets, texto rico, portales custom y límites.
+- [docs/ADR/0006-capa-react.md](../../../docs/ADR/0006-capa-react.md), [ADR-0007](../../../docs/ADR/0007-ux-edicion-f4.md), [ADR-0008](../../../docs/ADR/0008-biblioteca-bloques-f5.md) y [ADR-0009](../../../docs/ADR/0009-recursos-texto-rico-f6.md).
 - [docs/usuario/integracion.md](../../../docs/usuario/integracion.md) — guía de uso.
-- [docs/pruebas/03-f4-demo.md](../../../docs/pruebas/03-f4-demo.md) — prueba manual y e2e.
+- [docs/pruebas/05-f6-demo.md](../../../docs/pruebas/05-f6-demo.md) — prueba manual y e2e (F4 en [03-f4-demo.md](../../../docs/pruebas/03-f4-demo.md)).

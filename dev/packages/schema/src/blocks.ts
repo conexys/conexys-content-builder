@@ -36,6 +36,14 @@ const alignSchema = z.enum(['left', 'center', 'right']);
 export const textPropsSchema = z.strictObject({
   /** HTML en línea del bloque de texto. Se sanea en la frontera de salida. */
   html: z.string().max(100_000),
+  /** Alineación del bloque de texto (opcional, la aplica la toolbar rica). */
+  align: alignSchema.optional(),
+  /** Tamaño base de letra en píxeles (10–96). */
+  fontSize: z.number().int().min(10).max(96).optional(),
+  /** Interlineado relativo (0.8–4). */
+  lineHeight: z.number().min(0.8).max(4).optional(),
+  /** Espaciado entre letras en píxeles (-2–20). */
+  letterSpacing: z.number().min(-2).max(20).optional(),
 });
 export type TextProps = z.infer<typeof textPropsSchema>;
 

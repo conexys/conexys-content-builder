@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  builtinHtmlRenderers,
   createBlock,
   createColumn,
   createDocument,
@@ -278,5 +279,39 @@ describe('bloques F5: datos e interactivos', () => {
     expect(tabs).toContain('id="ccb-tabs-tabs1-1" checked');
     expect(tabs).toContain('class="ccb-tabs__label ccb-tabs__label--2" for="ccb-tabs-tabs1-2">Dos</label>');
     expect(tabs).toContain('<div class="ccb-tabs__panel ccb-tabs__panel--1"><p>Contenido uno</p></div>');
+  });
+});
+
+describe('bloques F6: estilos de texto enriquecido', () => {
+  it('renderiza alineación, tamaño, interlineado y espaciado con valores válidos', () => {
+    const html = renderWith(
+      createBlock('text', {
+        id: 't1',
+        props: {
+          html: '<p>Hola</p>',
+          align: 'center',
+          fontSize: 20,
+          lineHeight: 1.5,
+          letterSpacing: 1,
+        },
+      }),
+      { sanitizeHtml: (html) => html },
+    );
+    expect(html).toContain(
+      'style="text-align:center;font-size:20px;line-height:1.5;letter-spacing:1px"',
+    );
+    expect(html).toContain('<p>Hola</p>');
+    expect(html).toContain('ccb-block--text');
+  });
+
+  it('ignora estilos con valores inválidos', () => {
+    const base = createBlock('text', { id: 't1', props: { html: 'x' } });
+    const renderer = builtinHtmlRenderers['text'];
+    if (!renderer) throw new Error('Falta renderer de texto');
+    const html = renderer(
+      { ...base, props: { html: 'x', fontSize: 200, lineHeight: 'raro', letterSpacing: Number.NaN } },
+      { sanitizeRichText: (value) => value, allowRawHtml: false },
+    );
+    expect(html).not.toContain('style=');
   });
 });

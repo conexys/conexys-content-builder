@@ -183,7 +183,7 @@ defaultBlockRegistry; // contiene builtinBlocks
 
 | Tipo | Label | Categoría | Props (`strictObject`) | Defaults |
 | --- | --- | --- | --- | --- |
-| `text` | Texto | basic | `html: string` (≤100 000) | `{ html: '' }` |
+| `text` | Texto | basic | `html: string` (≤100 000), `align?`, `fontSize?` (10–96), `lineHeight?` (0.8–4), `letterSpacing?` (-2–20) | `{ html: '' }` |
 | `heading` | Título | basic | `text: string` (≤500), `level: 1\|2\|3\|4\|5\|6`, `align?: 'left'\|'center'\|'right'` | `{ text: 'Título', level: 2, align: 'left' }` |
 | `image` | Imagen | media | `src: string` (≤2048), `alt?`, `caption?`, `href?` (≤2048), `align?` | `{ src: '', alt: '', align: 'center' }` |
 | `button` | Botón | basic | `label: string` (≤200), `href: string` (≤2048), `variant?: 'primary'\|'secondary'\|'outline'`, `align?`, `newTab?: boolean` | `{ label: 'Botón', href: '#', variant: 'primary', align: 'left' }` |
@@ -192,6 +192,8 @@ defaultBlockRegistry; // contiene builtinBlocks
 | `html` | HTML | advanced | `html: string` (≤200 000) | `{ html: '' }` |
 
 Los esquemas de props se exportan con sus tipos: `textPropsSchema`/`TextProps`, `headingPropsSchema`/`HeadingProps`, `imagePropsSchema`/`ImageProps`, `buttonPropsSchema`/`ButtonProps`, `dividerPropsSchema`/`DividerProps`, `spacerPropsSchema`/`SpacerProps`, `rawHtmlPropsSchema`/`RawHtmlProps`.
+
+**Estilos de texto (F6):** `align`, `fontSize`, `lineHeight` y `letterSpacing` son opcionales y aditivos; `renderText` (core) los aplica al wrapper con estilos inline validados. No cambia la versión del documento.
 
 **Biblioteca F5 (12 bloques nuevos; 19 en total):**
 
@@ -406,13 +408,14 @@ const result = validateDocument({
 
 ## 6. Tests
 
-`test/schema.test.ts` (23 tests) cubre:
+`test/schema.test.ts` (24 tests) cubre:
 - documento válido; IDs duplicados; span 0/13; suma de spans > 12; props inválidas; claves extra; tipo desconocido; bloque custom con registro; ajustes inválidos; claves raíz extra; `className` inválida; versión ausente/inválida; documento vacío;
 - `parseDocument` / `safeParseDocument` / versión futura / sin versión / error estructural;
 - `BlockRegistry`: registro, duplicados, tamaño, `list`, `has`, `get`, registro vacío.
 - Biblioteca F5: 19 bloques con `defaultProps` válidos; rechazo de tabla con filas de distinta longitud, formulario sin campos, icono/tipo de vídeo/pestañas fuera de rango.
+- F6: estilos de texto opcionales válidos y rechazo de `fontSize`/`lineHeight`/`letterSpacing` fuera de rango o con decimales donde no toca.
 
-Cobertura medida (29-12-2026): **97,9 % statements, 92,1 % ramas, 100 % funciones, 98,6 % líneas**.
+Cobertura medida (29-12-2026): **97,94 % statements, 92,1 % ramas, 100 % funciones, 98,58 % líneas**.
 
 ```bash
 pnpm --filter @conexys/content-builder-schema test

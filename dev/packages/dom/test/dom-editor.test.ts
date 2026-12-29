@@ -752,3 +752,27 @@ describe('DomEditor: tema y bloques opacos', () => {
     expect(el('.ccb-block--heading h2').textContent).toBe('Título');
   });
 });
+
+describe('DomEditor: commitEditing (toolbar rica F6)', () => {
+  it('confirma cambios programáticos del DOM sin esperar a blur', () => {
+    const dom = mount();
+    const editable = el<HTMLElement>('.ccb-block--text');
+    beginEdit(editable);
+    editable.innerHTML = '<p>Hola <strong>rico</strong></p>';
+    dom.commitEditing();
+
+    const updated = editor.document.sections[0]!.rows[0]!.columns[0]!.blocks[0]!;
+    expect(updated.props['html']).toBe('<p>Hola <strong>rico</strong></p>');
+    expect(editable.innerHTML).toBe('<p>Hola <strong>rico</strong></p>');
+  });
+
+  it('no hace nada en modo presentación ni sin edición activa', () => {
+    const dom = mount();
+    dom.setMode('view');
+    dom.commitEditing();
+    expect(editor.revision).toBe(0);
+    dom.setMode('edit');
+    dom.commitEditing();
+    expect(editor.revision).toBe(0);
+  });
+});

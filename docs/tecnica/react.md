@@ -1,18 +1,25 @@
 # Documentación técnica — `@conexys/content-builder` (capa React)
 
-_Paquete · versión 0.1.0 · estado F5 · todavía privado (npm en F8)_
+_Paquete · versión 0.1.0 · estado F6 · todavía privado (npm en F8)_
 
 `packages/react` es la capa React del editor. Envuelve el `Editor` de `core` y el `DomEditor` de `dom`; no reimplementa el renderizado de bloques incorporados.
 
 - **Peer dependencies:** `react >= 19.0.0`, `react-dom >= 19.0.0` (probado con 19.3.1).
 - **Dependencias:** `core`, `dom`, `schema` (workspace), `dompurify` 3.5.2 y `@dnd-kit/core` 6.3.1.
 - Entorno: navegador (usa DOM). Tests en **jsdom** con `react-dom/client` + `act`.
-- Decisiones de diseño: [ADR-0006](../ADR/0006-capa-react.md) (capa React) y [ADR-0007](../ADR/0007-ux-edicion-f4.md) (UX de edición F4).
+- Decisiones de diseño: [ADR-0006](../ADR/0006-capa-react.md) (capa React), [ADR-0007](../ADR/0007-ux-edicion-f4.md) (UX F4), [ADR-0008](../ADR/0008-biblioteca-bloques-f5.md) (biblioteca F5) y [ADR-0009](../ADR/0009-recursos-texto-rico-f6.md) (F6).
 
 ```text
 packages/react/src/
 ├── ContentBuilder.tsx   # componente controlado, portales custom, overlay de edición
-├── SettingsPanel.tsx    # panel de ajustes por tipo de bloque
+├── SettingsPanel.tsx    # panel de ajustes declarativo por tipo de bloque
+├── RichTextToolbar.tsx  # toolbar de formato del bloque text (F6)
+├── assets.ts            # interfaces UploadAdapter / MediaLibrary / AssetItem (F6)
+├── AssetField.tsx       # campo URL + subir + biblioteca (F6)
+├── MediaPicker.tsx      # modal de biblioteca de medios (F6)
+├── Modal.tsx            # diálogo reutilizable (F6)
+├── ColorPicker.tsx      # input color + paleta (F6)
+├── IconPicker.tsx       # select + rejilla de iconos (F6)
 ├── dnd.tsx              # DropZone, LibraryItem y DragHandle (dnd-kit)
 ├── drop.ts              # applyDropToEditor (lógica de drop sin React)
 ├── helpers.ts           # selección, acciones, geometría, resizer
@@ -61,6 +68,8 @@ const ref = useRef<ContentBuilderHandle>(null);
 | `registry` | `BlockRegistry` | `defaultBlockRegistry` | Registro de bloques; debe incluir los tipos custom usados. Se fija al montar. |
 | `components` | `Record<string, BlockComponent>` | — | Componentes React por tipo de bloque custom. Se fijan al montar. |
 | `sanitizeHtml` | `(html: string) => string` | `defaultSanitizeHtml` | Saneador de HTML (texto enriquecido y bloque `html`). |
+| `uploadAdapter` | `UploadAdapter` | — | Adaptador de subida de recursos (imagen/vídeo/audio/tarjetas). Sin él no aparece «Subir». |
+| `mediaLibrary` | `MediaLibrary` | — | Biblioteca de medios para elegir recursos existentes (modal). |
 | `onSelect` | `(selection: DomSelection \| null) => void` | — | Cambios de selección del `DomEditor`. |
 | `onEditorReady` | `(editor: Editor, domEditor: DomEditor) => void` | — | Se llama al montar el adaptador DOM (útil para integraciones imperativas). |
 | `injectStyles` | `boolean` | `true` | Inyecta `CONTENT_BUILDER_CSS` (`EDITOR_CSS` + `REACT_UI_CSS`) una vez en `<head>` con `data-ccb-styles="editor"`. |
@@ -79,7 +88,7 @@ interface ContentBuilderHandle {
 ```
 
 - `editor` está disponible tras el montaje y permite `dispatch`, `undo`, `redo`, `insertBlock`, etc.
-- `domEditor` expone la API de F2 (`setMode`, `refresh`, `setTheme`, …).
+- `domEditor` expone la API de F2/F6 (`setMode`, `refresh`, `setTheme`, `commitEditing`, …).
 - `select()` solo aplica en modo edición y con un ID existente.
 
 ### 1.2 DOM generado
@@ -193,6 +202,7 @@ Devuelve:
   - sin `window` (SSR puro): `escapeHtml(html)`.
 - `ContentBuilder` siempre pasa un saneador a `DomEditor`, por lo que abrir el modo edición nunca falla por falta de saneado.
 - `sanitizeHtml` se puede sustituir por otro puerto; se llama al renderizar y al confirmar edición de texto.
+- F6: los enlaces de la toolbar rica se validan con `sanitizeUrl` antes de insertarse; DOMPurify conserva el formato rico permitido (`b`, `strong`, `i`, `em`, `u`, `ul`, `ol`, `li`, `h2`, `h3`, `span style`) y elimina scripts/manejadores.
 - SSR: el componente no renderiza el contenido en servidor (solo el wrapper vacío) y monta el editor en cliente con `useLayoutEffect`. No usa `dangerouslySetInnerHTML`.
 
 ---
@@ -260,6 +270,8 @@ function Notice({ block, updateProps, selected, editable }: BlockComponentProps)
 | `updateProps` | `(patch: Record<string, unknown>) => void` | Merge superficial y `block/update` validado por el registro. |
 | `selected` | `boolean` | El bloque está seleccionado en el `DomEditor`. |
 | `editable` | `boolean` | Modo edición activo. |
+| `uploadAdapter` | `UploadAdapter \| undefined` | Adaptador de subida inyectado por el consumidor (F6). |
+| `mediaLibrary` | `MediaLibrary \| undefined` | Biblioteca de medios inyectada por el consumidor (F6). |
 
 ### 5.3 Cómo se renderiza (portales + bloques opacos)
 
@@ -295,7 +307,7 @@ function Notice({ block, updateProps, selected, editable }: BlockComponentProps)
 `@conexys/content-builder` exporta además:
 
 - De `core`: `BASE_CSS`, `Editor`, `findBlock`, `findColumn`, `findRow`, `createBlock`, `createDocument`, `createSection`, `createRow`, `createColumn`, `renderDocumentToHtml`, `renderDocumentToStandaloneHtml`, tipos `Command`, `EditorChangeEvent`, `EditorSnapshot`.
-- Propios: `CONTENT_BUILDER_CSS`, `REACT_UI_CSS`, tipo `PreviewMode`.
+- Propios: `CONTENT_BUILDER_CSS`, `REACT_UI_CSS`, `defaultSanitizeHtml`, tipos `PreviewMode`, `UploadAdapter`, `UploadContext`, `MediaLibrary`, `MediaLibraryQuery`, `AssetItem`, `AssetKind`.
 - De `schema`: `defineBlock`, `createBlockRegistry`, `builtinBlocks`, `defaultBlockRegistry`, tipos `Block`, `BlockDefinition`, `BlockRegistry`, `Column`, `Document`, `Row`, `Section`.
 - De `dom`: `EDITOR_CSS`, `EDITOR_ONLY_CSS`, tipo `DomSelection`.
 
@@ -309,7 +321,7 @@ La UI de edición vive en una capa absoluta `.ccb-react-overlay` (pointer-events
 
 - **Toolbar contextual**: aparece al seleccionar bloque/columna/fila/sección. Incluye asa de arrastre (dnd-kit), etiqueta del tipo, Mover arriba/abajo, Duplicar (solo bloques), Eliminar y Ajustes (solo bloques). Duplicar usa `Editor.createId()` y selecciona la copia.
 - **Biblioteca** (`＋ Bloque`): 19 bloques incorporados + custom con componente; búsqueda por label/tipo/categoría, filtro por categoría, agrupación visual y favoritos persistidos en `localStorage` (`ccb-library-favorites-v1`). Clic inserta en la columna destino; arrastrar (`kind: 'library-block'`) suelta en una columna en el índice del puntero. Aviso si no hay columnas o sin resultados.
-- **Ajustes**: `SettingsPanel` por tipo (heading, image, button, divider, spacer, html; texto muestra nota; bloques custom nota genérica). Cada campo despacha `block/update`; se cierra al cerrar, al cambiar `editable`, al eliminar el bloque o al seleccionar un no-bloque.
+- **Ajustes**: `SettingsPanel` es un `Modal` variante panel con formularios declarativos para todos los bloques incorporados (F5 + F6: form/table/cards/stats/accordion/tabs; texto con estilos de bloque; custom con nota genérica). Cada campo despacha `block/update`; se cierra con botón, `Escape` o clic en el fondo, al cambiar `editable`, al eliminar el bloque o al seleccionar un no-bloque.
 - **Drag & drop** (`@dnd-kit/core`): `DndContext` con `PointerSensor` (distancia 4 px) y `DragOverlay`. Zonas virtuales `DropZone` (`useDroppable`) sobre secciones, filas, columnas y raíz; `pointerWithin` filtrado por tipo destino (`block/library-block→column`, `column→row`, `row→section`, `section→root`). `applyDropToEditor` (en `drop.ts`) lee los rects de hermanos, calcula el índice con `computeDropIndex` y despacha move/insert; ignora no-ops y captura `CommandError` (p. ej. `ROW_CAPACITY`).
 - **Resizer**: handles en fronteras entre columnas (filas con ≥2 columnas). Durante el arrastre se previsualiza `style.flex`; al soltar se restaura y se despacha un único `row/set-spans` con los dos spans nuevos (`pixelsToGridDelta` + `resizeAdjacentSpans`, mínimo 1 por columna).
 - **Preview**: `preview` añade clase `ccb-react-viewport--tablet|mobile` con `max-width` 768/390 px; el modo móvil fuerza el apilado de `.ccb-row--stack` (las media queries no reaccionan al ancho del contenedor).
@@ -319,9 +331,18 @@ La UI de edición vive en una capa absoluta `.ccb-react-overlay` (pointer-events
 
 ---
 
-## 8. Tests
+## 8. F6: texto rico, recursos y pickers
 
-`packages/react/test/` (61 tests en jsdom con `react-dom/client` + `act`):
+- **Texto rico**: `RichTextToolbar` se renderiza en el overlay cuando el bloque seleccionado es `text`. Ofrece formato inline con `document.execCommand` + `styleWithCSS` (negrita, cursiva, subrayado, listas con viñetas/numeradas, formato de bloque `p`/`h2`/`h3`, color de texto) y un panel de enlace con `sanitizeUrl` (rechaza `javascript:`). Los controles de bloque (alineación, `fontSize`, `lineHeight`, `letterSpacing`) despachan `block/update`; el bloque `text` los declara en `textPropsSchema` y `renderText` los aplica con estilos validados.
+- **Confirmación**: tras un comando inline, `RichTextToolbar` llama a `domEditor.commitEditing()`; el `DomEditor` lee el HTML editable y despacha `block/update` si cambió, sin esperar a blur, y la reconciliación no pisa el bloque en edición (mismo mecanismo `#committingBlockId`).
+- **Assets**: `AssetField` combina un input de URL manual con «Subir» (si `uploadAdapter`) y «Biblioteca» (si `mediaLibrary`). `uploadAdapter.upload(file, { kind })` puede devolver una URL o un `AssetItem`; se aplica `accept` y `maxSizeBytes`, con estados «Subiendo…»/error. `MediaPicker` es un `Modal` con carga asíncrona (`list({ kind })`), búsqueda cliente por nombre/URL/alt y selección. Sin adaptadores el campo muestra el aviso correspondiente. `settings-panel` usa `AssetField` en imagen, vídeo, audio y en la imagen de cada tarjeta.
+- **Pickers**: `ColorPicker` (input color + 11 swatches) en divider e icono; `IconPicker` (select + rejilla de los 12 `ICON_NAMES`) en icono.
+- **Modal**: `Modal` (`role="dialog"`, `aria-modal`, Escape/backdrop/botón) se usa en `SettingsPanel` (variante `panel`) y `MediaPicker` (variante `dialog`). No atrapa el foco (F7).
+- **Drag & drop en formularios**: no hay reordenación de entradas; los botones «Añadir/Quitar» respetan los límites del esquema.
+
+## 9. Tests
+
+`packages/react/test/` (85 tests en jsdom con `react-dom/client` + `act`):
 
 | Archivo | Nº | Cobertura funcional |
 | --- | --- | --- |
@@ -331,9 +352,11 @@ La UI de edición vive en una capa absoluta `.ccb-react-overlay` (pointer-events
 | `helpers.test.ts` | 8 | `getSelectionInfo`, `targetColumnId`, move/delete/duplicate, `computeDropIndex`, `pixelsToGridDelta`, `resizeAdjacentSpans`, `getClientPoint` |
 | `drop.test.tsx` | 9 | `applyDropToEditor`: bloque/biblioteca/columna/fila/sección, no-ops, capacidad, orígenes/destinos inválidos, `zoneKindForDrag` |
 | `editor-ui.test.tsx` | 15 | Toolbar, biblioteca (19 bloques, búsqueda, categoría, favoritos), ajustes por tipo, cierre de panel, atajos, foco en input, preview, resizer real con rects simulados |
-| `settings-panel.test.tsx` | 6 | Defaults, formularios F5 (list/quote/subtitle/video/audio/icon), editor JSON (válido/inválido/array) y notas |
+| `settings-panel.test.tsx` | 11 | Defaults, formularios F5/F6 (incluidos form/table/cards/stats/accordion/tabs declarativos), pickers, assets y notas |
+| `f6.test.tsx` | 13 | Toolbar rica (formato, alineación, enlace seguro), assets (upload, límites, errores, biblioteca, modal, adaptadores en custom), XSS |
+| `f6-units.test.tsx` | 6 | `normalizeUploadResult`, `defaultAssetAccept`, `Modal` (Escape/fondo), `ColorPicker`, `IconPicker`, `MediaPicker` |
 
-Cobertura medida (29-12-2026): **87,0 % statements, 81,7 % ramas, 87,3 % funciones, 90,8 % líneas**.
+Cobertura medida (29-12-2026): **89,22 % statements, 81,71 % ramas, 95,26 % funciones, 93,31 % líneas**.
 
 ```bash
 pnpm --filter @conexys/content-builder typecheck
@@ -344,23 +367,27 @@ pnpm --filter @conexys/content-builder build
 
 ### E2E Playwright
 
-`dev/playwright.config.ts` + `apps/demo/e2e/demo.spec.ts` (4 tests, Chromium, `pnpm e2e`):
+`dev/playwright.config.ts` + `apps/demo/e2e/demo.spec.ts` (5 tests, Chromium, `pnpm e2e`):
 
 1. carga, edición de texto con commit, biblioteca (clic), undo/redo;
 2. toolbar (duplicar/eliminar), panel de ajustes, preview móvil con apilado, descarga de HTML y comprobación de contenido;
 3. drag & drop real de un bloque entre columnas y arrastre del resizer con cambio de spans (suma 12).
 4. biblioteca F5: búsqueda de «acordeón», filtro avanzado (4 incorporados + `notice`), favoritos e inserción de un bloque nuevo.
+5. F6: negrita y alineación en el texto del hero, selección de recurso desde la biblioteca de medios y subida con el adaptador de ejemplo.
 
 `webServer` arranca Vite con `--host 127.0.0.1 --port 4173`. Si falta el navegador de la versión de Playwright: `pnpm exec playwright install chromium`. Solo Chromium; CI en F8.
 
 ---
 
-## 9. Limitaciones conocidas de F5
+## 10. Limitaciones conocidas de F6
 
-- La biblioteca tiene 19 bloques + custom; los bloques nuevos están en `builtinBlocks` y la búsqueda/categorías/favoritos son locales (sin plantillas/snippets todavía).
-- Los ajustes de bloques complejos (form/table/cards/stats/accordion/tabs) usan un editor JSON; F6 los sustituirá por formularios declarativos.
-- Sin texto rico con toolbar, gestor de assets ni pickers (F6).
-- Sin plantillas, RTL, i18n de UI, autosave, API global de plugins ni auditoría de accesibilidad (F7).
+- El formato inline depende de `document.execCommand` (obsoleto pero ampliamente soportado); está aislado en `RichTextToolbar`. En navegadores sin soporte, los controles de bloque siguen funcionando.
+- `fontSize`, `lineHeight` y `letterSpacing` se aplican al bloque completo, no a una selección parcial.
+- La toolbar rica solo existe para `text`; `heading` sigue siendo texto plano.
+- `Modal` no tiene focus trap ni restaura el foco al cerrar (F7); `MediaPicker` carga la lista y filtra en cliente, sin paginación.
+- `AssetField` no cancela subidas (`AbortSignal` se expone en el tipo pero no se usa) ni muestra progreso; sin adaptador no hay subida.
+- Los formularios declarativos añaden/quitan entradas al final (sin reordenar); los límites están en el esquema.
+- Sin plantillas/snippets, RTL, i18n de UI, autosave, API global de plugins ni auditoría de accesibilidad (F7).
 - Drag & drop solo con puntero; sin teclado/ARIA de arrastre (F7).
 - `registry`/`components` fijos al montar.
 - Cambios externos de `value` añaden historial y no disparan `onChange`; sin reset sin historial.
@@ -370,5 +397,5 @@ pnpm --filter @conexys/content-builder build
 - CSS inyectado en runtime; hoja empaquetada a decidir en F8.
 - SSR: wrapper vacío y montaje en cliente.
 - `ContentBuilder` no expone `onError` global de bloques; fallback visual + log de React.
-- Demo: ~461 KB JS sin gzip (~142 KB gzip) con React + DOMPurify + dnd-kit; presupuesto final en F8.
+- Demo: ~512 KB JS sin gzip (~154 KB gzip) con React + DOMPurify + dnd-kit; presupuesto final en F8.
 - E2E solo Chromium, sin CI todavía.

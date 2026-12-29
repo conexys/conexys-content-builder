@@ -258,3 +258,31 @@ describe('BlockRegistry', () => {
     expect(registry.list()).toEqual([]);
   });
 });
+
+describe('texto enriquecido F6', () => {
+  it('acepta estilos opcionales y rechaza valores fuera de rango', () => {
+    const doc = validDoc();
+    const blocks = mutable(doc).sections[0]!.rows[0]!.columns[0]!.blocks;
+    blocks[0] = {
+      id: 'b1',
+      type: 'text',
+      props: {
+        html: '<p>Hola</p>',
+        align: 'center',
+        fontSize: 20,
+        lineHeight: 1.6,
+        letterSpacing: 0.5,
+      },
+    };
+    expect(validateDocument(doc).success).toBe(true);
+
+    blocks[0] = { id: 'b1', type: 'text', props: { html: '', fontSize: 8 } };
+    expect(validateDocument(doc).success).toBe(false);
+    blocks[0] = { id: 'b1', type: 'text', props: { html: '', lineHeight: 5 } };
+    expect(validateDocument(doc).success).toBe(false);
+    blocks[0] = { id: 'b1', type: 'text', props: { html: '', letterSpacing: 30 } };
+    expect(validateDocument(doc).success).toBe(false);
+    blocks[0] = { id: 'b1', type: 'text', props: { html: '', fontSize: 20.5 } };
+    expect(validateDocument(doc).success).toBe(false);
+  });
+});

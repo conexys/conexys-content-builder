@@ -10,7 +10,9 @@ import type {
   Document,
   DomSelection,
   EditorChangeEvent,
+  MediaLibrary,
   PreviewMode,
+  UploadAdapter,
 } from '@conexys/content-builder';
 import { demoComponents, demoRegistry } from './customBlocks';
 import { createSampleDocument } from './sample';
@@ -27,6 +29,55 @@ const PREVIEWS: ReadonlyArray<{ mode: PreviewMode; label: string }> = [
   { mode: 'tablet', label: 'Tableta' },
   { mode: 'mobile', label: 'Móvil' },
 ];
+
+
+/** Biblioteca de medios de ejemplo (sin backend): recursos locales de la demo. */
+const demoMediaLibrary: MediaLibrary = {
+  async list({ kind } = {}) {
+    if (kind === 'video') {
+      return [
+        {
+          id: 'video-demo',
+          name: 'Vídeo de ejemplo',
+          url: 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4',
+        },
+      ];
+    }
+    if (kind === 'audio') {
+      return [
+        {
+          id: 'audio-demo',
+          name: 'Audio de ejemplo',
+          url: 'https://interactive-examples.mdn.mozilla.net/media/cc0-audio/t-rex-roar.mp3',
+        },
+      ];
+    }
+    return [
+      { id: 'hero-svg', name: 'Ilustración hero', url: '/hero.svg' },
+      { id: 'hero-svg-2', name: 'Ilustración alternativa', url: '/hero.svg?variant=2' },
+    ];
+  },
+};
+
+/** Adaptador de subida de ejemplo: simula el backend devolviendo recursos locales. */
+const demoUploadAdapter: UploadAdapter = {
+  async upload(file, context) {
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    if (context?.kind === 'video') {
+      return {
+        name: file.name,
+        url: 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4',
+      };
+    }
+    if (context?.kind === 'audio') {
+      return {
+        name: file.name,
+        url: 'https://interactive-examples.mdn.mozilla.net/media/cc0-audio/t-rex-roar.mp3',
+      };
+    }
+    return { name: file.name, url: '/hero.svg' };
+  },
+};
 
 function DemoApp() {
   const [doc, setDoc] = useState<Document>(() => createSampleDocument());
@@ -60,7 +111,7 @@ function DemoApp() {
   function exportHtml(): void {
     const html = renderDocumentToStandaloneHtml(doc, {
       sanitizeHtml: defaultSanitizeHtml,
-      title: 'Demo F5 — @conexys/content-builder',
+      title: 'Demo F6 — @conexys/content-builder',
       registry: demoRegistry,
     });
     const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
@@ -79,7 +130,7 @@ function DemoApp() {
       <header className="demo-topbar">
         <div className="demo-brand">
           content-builder
-          <span>demo F5 · React</span>
+          <span>demo F6 · React</span>
         </div>
         <div className="demo-actions">
           <button
@@ -140,6 +191,8 @@ function DemoApp() {
             preview={preview}
             registry={demoRegistry}
             components={demoComponents}
+            uploadAdapter={demoUploadAdapter}
+            mediaLibrary={demoMediaLibrary}
             className="demo-canvas"
           />
         </section>
@@ -156,7 +209,9 @@ function DemoApp() {
             toolbar flotante para arrastrar, mover, duplicar, eliminar o abrir sus ajustes.
             Pulsa <strong>＋ Bloque</strong> para la biblioteca (clic o arrastra a una
             columna). Arrastra los separadores entre columnas para redimensionar. El bloque
-            «Aviso React» es un componente custom que cambia de tono.
+            «Aviso React» es un componente custom que cambia de tono. Selecciona el texto
+            del hero para la barra de formato rico; en imágenes, vídeo o audio puedes subir un
+            archivo o elegir de la biblioteca de medios.
           </p>
           <pre id="json" className="demo-json">
             {JSON.stringify(doc, null, 2)}

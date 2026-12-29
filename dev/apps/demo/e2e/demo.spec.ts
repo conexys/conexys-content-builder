@@ -11,10 +11,10 @@ async function readJsonDocument(page: Page): Promise<{
   };
 }
 
-test.describe('Demo F5 — editor React', () => {
+test.describe('Demo F6 — editor React', () => {
   test('carga, edita texto, añade bloque y deshace/rehace', async ({ page }) => {
     await page.goto('/');
-    await expect(page.locator('.demo-brand')).toContainText('demo F5');
+    await expect(page.locator('.demo-brand')).toContainText('demo F6');
     await expect(page.locator('.ccb-document')).toBeVisible();
 
     const textBlock = page.locator('[data-ccb-id="hero-text"]');
@@ -149,4 +149,43 @@ test('biblioteca: búsqueda, categoría, favoritos y bloque nuevo', async ({ pag
   await page.locator('.ccb-library-fav-filter input').check();
   await expect(panel.locator('.ccb-library-item')).toHaveCount(1);
   await expect(panel.locator('.ccb-library-item')).toContainText('Acordeón');
+});
+
+test('texto rico y gestor de recursos F6', async ({ page }) => {
+  await page.goto('/');
+
+  const textBlock = page.locator('[data-ccb-id="hero-text"]');
+  await textBlock.click();
+  await expect(page.locator('[aria-label="Formato de texto"]')).toBeVisible();
+  await textBlock.evaluate((element) => {
+    const range = document.createRange();
+    range.selectNodeContents(element);
+    const selection = window.getSelection();
+    selection?.removeAllRanges();
+    selection?.addRange(range);
+  });
+  await page.getByRole('button', { name: 'Negrita' }).click();
+  await expect(textBlock).toContainText('Haz clic sobre este texto y escribe.');
+  const formatted = await textBlock.innerHTML();
+  expect(formatted).toMatch(/<b>|<strong>|font-weight: bold/);
+
+  await page.getByRole('button', { name: 'Alinear centro' }).click();
+  await expect(page.locator('#json')).toContainText('"align": "center"');
+
+  await page.locator('[data-ccb-id="hero-image"]').click();
+  await page.getByRole('button', { name: 'Ajustes del bloque' }).click();
+  await page.getByRole('button', { name: 'Abrir biblioteca para URL de imagen' }).click();
+  const modal = page.getByRole('dialog', { name: 'Biblioteca de medios' });
+  await expect(modal).toBeVisible();
+  await page.getByRole('button', { name: 'Elegir Ilustración alternativa' }).click();
+  await expect(modal).toHaveCount(0);
+  await expect(page.locator('[data-ccb-id="hero-image"] img')).toHaveAttribute(
+    'src',
+    '/hero.svg?variant=2',
+  );
+
+  await page
+    .getByLabel('Archivo para URL de imagen')
+    .setInputFiles({ name: 'nueva.png', mimeType: 'image/png', buffer: Buffer.from('x') });
+  await expect(page.locator('[data-ccb-id="hero-image"] img')).toHaveAttribute('src', '/hero.svg');
 });

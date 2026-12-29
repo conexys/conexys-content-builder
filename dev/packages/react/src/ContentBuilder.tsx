@@ -38,6 +38,8 @@ import { CONTENT_BUILDER_CSS } from './ui-css';
 import { applyDropToEditor } from './drop';
 import { directChildren, findElementById } from './dom-utils';
 import { SettingsPanel } from './SettingsPanel';
+import { RichTextToolbar } from './RichTextToolbar';
+import type { MediaLibrary, UploadAdapter } from './assets';
 import { DragHandle, DropZone, LibraryItem, zoneKindForDrag } from './dnd';
 import type { DragSourceData, DropData, ZoneRect } from './dnd';
 import {
@@ -61,6 +63,10 @@ export interface BlockComponentProps {
   updateProps: (props: Record<string, unknown>) => void;
   selected: boolean;
   editable: boolean;
+  /** Adaptador de subida inyectado por el consumidor (opcional). */
+  uploadAdapter?: UploadAdapter;
+  /** Biblioteca de medios inyectada por el consumidor (opcional). */
+  mediaLibrary?: MediaLibrary;
 }
 
 export type BlockComponent = ComponentType<BlockComponentProps>;
@@ -96,6 +102,10 @@ export interface ContentBuilderProps {
   components?: Readonly<Record<string, BlockComponent>>;
   /** Saneador de HTML; por defecto DOMPurify en navegador. */
   sanitizeHtml?: (html: string) => string;
+  /** Adaptador de subida de recursos; sin él se muestran solo campos de URL. */
+  uploadAdapter?: UploadAdapter;
+  /** Biblioteca de medios para elegir recursos existentes. */
+  mediaLibrary?: MediaLibrary;
   onSelect?: (selection: DomSelection | null) => void;
   onEditorReady?: (editor: Editor, domEditor: DomEditor) => void;
   /** Inyecta el CSS del componente en `<head>` una vez (por defecto true). */
@@ -114,6 +124,8 @@ interface CustomBlockHostProps {
   editor: Editor;
   selected: boolean;
   editable: boolean;
+  uploadAdapter?: UploadAdapter;
+  mediaLibrary?: MediaLibrary;
 }
 
 function CustomBlockHost({
@@ -122,6 +134,8 @@ function CustomBlockHost({
   editor,
   selected,
   editable,
+  uploadAdapter,
+  mediaLibrary,
 }: CustomBlockHostProps) {
   const updateProps = useCallback(
     (props: Record<string, unknown>) => {
@@ -135,6 +149,8 @@ function CustomBlockHost({
       updateProps={updateProps}
       selected={selected}
       editable={editable}
+      uploadAdapter={uploadAdapter}
+      mediaLibrary={mediaLibrary}
     />
   );
 }
@@ -315,6 +331,8 @@ export const ContentBuilder = forwardRef<ContentBuilderHandle, ContentBuilderPro
       registry,
       components,
       sanitizeHtml,
+      uploadAdapter,
+      mediaLibrary,
       onSelect,
       onEditorReady,
       injectStyles = true,
@@ -942,6 +960,8 @@ export const ContentBuilder = forwardRef<ContentBuilderHandle, ContentBuilderPro
                     editor={editor}
                     selected={selection?.id === entry.id}
                     editable={editable}
+                    uploadAdapter={uploadAdapter}
+                    mediaLibrary={mediaLibrary}
                   />
                 </BlockErrorBoundary>,
                 entry.target,
@@ -1140,6 +1160,29 @@ export const ContentBuilder = forwardRef<ContentBuilderHandle, ContentBuilderPro
                     block={selectedBlock}
                     onChange={(patch) => updateBlockProps(selectedBlock.id, patch)}
                     onClose={() => setSettingsOpen(false)}
+                    uploadAdapter={uploadAdapter}
+                    mediaLibrary={mediaLibrary}
+                  />
+                ) : null}
+
+                {selectedBlock?.type === 'text' ? (
+                  <RichTextToolbar
+                    block={selectedBlock}
+                    onChange={(patch) => updateBlockProps(selectedBlock.id, patch)}
+                    getEditable={() => {
+                      const host = hostRef.current;
+                      if (!host) return null;
+                      const element = findElementById(host, selectedBlock.id);
+                      return element?.classList.contains('ccb-block--text')
+                        ? (element as HTMLElement)
+                        : null;
+                    }}
+                    onCommit={() => domEditorRef.current?.commitEditing()}
+                    style={
+                      toolbarPosition
+                        ? { top: toolbarPosition.top + 38, left: toolbarPosition.left }
+                        : { top: 46, left: 8 }
+                    }
                   />
                 ) : null}
               </div>

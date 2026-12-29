@@ -15,9 +15,9 @@ Objetivo: un paquete **TypeScript + React** para crear y editar contenido HTML c
 | F2 — Renderizador | ✅ Completada | DOM vanilla + reconciliación por ID + demo Vite + edición inline (40 tests; 42 tras F3) |
 | F3 — React | ✅ Completada | `<ContentBuilder />`, hooks, bloques custom React, DOMPurify, demo React (22 tests) |
 | F4 — UX de edición | ✅ Completada | Toolbar, biblioteca, ajustes, DnD, resizer, preview, atajos, e2e Playwright |
-| F5 — Biblioteca de bloques | ✅ Completada | 19 bloques, búsqueda/categorías/favoritos, editor JSON, e2e |
-| F6 — Recursos y texto rico | ⏳ Siguiente | Asset manager desacoplado, toolbar rica, pickers |
-| F7 — Extras | ⬜ Pendiente | Plantillas, RTL, atajos, i18n, autosave, plugins, accesibilidad |
+| F5 — Biblioteca de bloques | ✅ Completada | 19 bloques, búsqueda/categorías/favoritos; ajustes declarativos desde F6 |
+| F6 — Recursos y texto rico | ✅ Completada | Assets desacoplados, toolbar rica, pickers, modal, formularios declarativos, XSS |
+| F7 — Extras | ⏳ Siguiente | Plantillas, RTL, atajos, i18n, autosave, plugins, accesibilidad |
 | F8 — Paquete npm | ⬜ Pendiente | Build final, README, demo, changesets, CI + publish |
 
 ## Decisiones de arranque (29-12-2026)
@@ -140,15 +140,15 @@ Bloques objetivo (además de los 7 de F1):
 | Avanzado | HTML libre (snapshot ya existente), embed, botón con icono |
 
 - Biblioteca con búsqueda, categorías y favoritos; registro abierto (`registerBlock`).
-- Cada bloque: props Zod, `defaultProps`, renderer HTML y panel de ajustes (formulario o editor JSON).
+- Cada bloque: props Zod, `defaultProps`, renderer HTML y panel de ajustes (en F5 se usó editor JSON; sustituido en F6 por formularios declarativos).
 
-**Entregado:** 19 bloques (list, quote, subtitle, video, audio, icon, form, table, cards, stats, accordion, tabs + 7 base), `ICON_NAMES`/12 SVG propios, `builtinHtmlRenderers`, `BASE_CSS`, búsqueda/categorías/favoritos persistidos, `JsonPropsEditor`, tests (schema 23, core 82, dom 42, react 61; 4 e2e), ADR-0008 y `pruebas/04-f5-demo.md`.
+**Entregado:** 19 bloques (list, quote, subtitle, video, audio, icon, form, table, cards, stats, accordion, tabs + 7 base), `ICON_NAMES`/12 SVG propios, `builtinHtmlRenderers`, `BASE_CSS`, búsqueda/categorías/favoritos persistidos, `JsonPropsEditor` (sustituido en F6 por formularios declarativos), tests de entonces (schema 23, core 82, dom 42, react 61; 4 e2e), ADR-0008 y `pruebas/04-f5-demo.md`.
 
-**Desviaciones:** sin párrafo con imagen, galería/slider, embed, grid anidado ni botón con icono; se cubren con bloques propios/plugins en F7. Sin plantillas de snippet serializables (F7). Los bloques nuevos no tienen componente React propio (render canónico único); las props anidadas se editan con editor JSON hasta F6. La API pública `registerBlock` global sigue en F7.
+**Desviaciones:** sin párrafo con imagen, galería/slider, embed, grid anidado ni botón con icono; se cubren con bloques propios/plugins en F7. Sin plantillas de snippet serializables (F7). Los bloques nuevos no tienen componente React propio (render canónico único); las props anidadas se editaron con editor JSON en F5 y se sustituyeron por formularios declarativos en F6. La API pública `registerBlock` global sigue en F7.
 
 **Criterio de cierre:** cumplido — 19 bloques con tests unitarios, e2e de biblioteca e inserción real de bloque nuevo; `pnpm check` y `pnpm e2e` en verde.
 
-### F6 — Recursos y edición rica ⬜
+### F6 — Recursos y edición rica ✅
 
 - Asset manager desacoplado: `uploadAdapter` / `mediaLibrary` inyectados; placeholder si no hay adaptador.
 - Toolbar de texto rico: negrita, cursiva, subrayado, enlace, color, alineación, listas, títulos, tamaño, línea y espaciado.
@@ -156,7 +156,11 @@ Bloques objetivo (además de los 7 de F1):
 - Saneado de HTML al entrar y al salir (DOMPurify en el adaptador React; el núcleo solo confía en el puerto).
 - Tests de sanitización con casos XSS.
 
-**Criterio de cierre:** editar texto con formato en la demo produce HTML limpio y un documento válido; subir imagen funciona con un adaptador de ejemplo.
+**Entregado:** interfaces `UploadAdapter`/`MediaLibrary`/`AssetItem`; `AssetField` + `MediaPicker`; toolbar rica (`RichTextToolbar`) con `commitEditing()` en `DomEditor`; `ColorPicker`, `IconPicker` y `Modal`; `SettingsPanel` con formularios declarativos para form/table/cards/stats/accordion/tabs; props de texto (`align`, `fontSize`, `lineHeight`, `letterSpacing`); demo con adaptadores de ejemplo; 237 tests (24 schema, 84 core, 44 dom, 85 react) y 5 e2e; ADR-0009 y `pruebas/05-f6-demo.md`.
+
+**Desviaciones:** el formato inline usa `document.execCommand` (aislado y documentado); tamaño/interlineado/espaciado son del bloque completo, no por selección; la toolbar rica solo aplica a `text`; `Modal` sin focus trap; la biblioteca filtra en cliente; los formularios declarativos añaden/quitan entradas sin reordenar; no hay recorte de imagen.
+
+**Criterio de cierre:** cumplido — editar texto con formato en la demo produce HTML limpio y documento válido; subir imagen funciona con el adaptador de ejemplo; XSS cubierto en tests y e2e.
 
 ### F7 — Extras ⬜
 

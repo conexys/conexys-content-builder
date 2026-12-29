@@ -362,7 +362,10 @@ describe('ContentBuilder: panel de ajustes', () => {
     selectNode(container, 'b-text');
     panel = container.querySelector<HTMLElement>('.ccb-settings-panel');
     expect(panel?.textContent).toContain('se edita directamente en el lienzo');
-    expect(panel?.querySelector('input, select, textarea')).toBeNull();
+    expect(field(panel!, 'Alineación')).not.toBeNull();
+    expect(field(panel!, 'Tamaño de letra (px)')).not.toBeNull();
+    expect(field(panel!, 'Interlineado')).not.toBeNull();
+    expect(field(panel!, 'Espaciado entre letras (px)')).not.toBeNull();
 
     clickControl(button(container, 'Cerrar ajustes'), 'Cerrar ajustes');
     expect(container.querySelector('.ccb-settings-panel')).toBeNull();

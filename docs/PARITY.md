@@ -41,7 +41,7 @@ Prioridades: **P0** imprescindible para v0.1/paridad básica; **P1** paridad rel
 | Export HTML standalone con CSS embebido | Runtime + CSS externo | P0 | F1 | ✅ | `renderDocumentToStandaloneHtml` |
 | Clases y CSS propios | CSS de la librería | P0 | F1 | ✅ | Prefijo `ccb-`, CSS propio |
 | Tema por variables CSS | Temas | P0 | F1 / F3 | 🟡 | Variables y `theme` en export ✅; provider React F3 |
-| Saneado de HTML con DOMPurify | Limpieza de pegado | P0 | F1 / F3 | 🟡 | Puerto `sanitizeHtml` ✅; DOMPurify automático en React F3 |
+| Saneado de HTML con DOMPurify | Limpieza de pegado | P0 | F1 / F3 / F6 | ✅ | Puerto `sanitizeHtml`, DOMPurify por defecto en React, enlaces validados con `sanitizeUrl`; tests XSS |
 | Política por defecto segura | — | P0 | F1 | ✅ | Texto escapado; bloque `html` omitido sin saneador |
 | Escotilla HTML crudo explícita | Editor HTML | P1 | F1 | ✅ | `allowRawHtml` (documentada como insegura) |
 | Saneado de URLs (javascript:, data:, entidades) | — | P0 | F1 | ✅ | `sanitizeUrl` con tests |
@@ -70,23 +70,23 @@ Prioridades: **P0** imprescindible para v0.1/paridad básica; **P1** paridad rel
 | Reordenar secciones / filas / columnas / bloques | Sí | P0 | F4 | ✅ | Asa de arrastre en toolbar + drop zones; botones arriba/abajo; teclado F7 |
 | Mover bloques entre columnas | Sí | P0 | F4 | ✅ | `applyDropToEditor` + `block/move`; no-ops y capacidad controlados |
 | Selección con borde | Sí | P0 | F2/F4 | ✅ | Borde por clic + toolbar contextual por tipo de nodo |
-| Toolbar flotante contextual | Toolbar principal/elemento/icono | P0 | F4 | 🟡 | Una toolbar contextual básica (mover/duplicar/eliminar/ajustes); toolbar rica de texto F6 y dos filas configurables F7 |
+| Toolbar flotante contextual | Toolbar principal/elemento/icono | P0 | F4/F6 | 🟡 | Toolbar contextual básica + toolbar rica de texto F6; dos filas configurables y accesibilidad F7 |
 | Edición inline de texto | `contenteditable` | P0 | F2/F4 | ✅ | Texto y títulos editables con commit en blur; formato rico en F6 |
 | Placeholders de bloques vacíos | Sí | P1 | F2 | ✅ | `data-placeholder` + `ccb-editable--empty` |
 | Reconciliación incremental por `data-ccb-id` | — | P0 | F2 | ✅ | Reutiliza/mueve nodos; no pisa el bloque en edición |
-| Toolbar de texto rico | Negrita, enlace, color, alineación, listas… | P0 | F6 | ⬜ | — |
-| Controles tipográficos avanzados (tamaño, interlineado, letter-spacing) | Sí | P1 | F6 | ⬜ | — |
+| Toolbar de texto rico | Negrita, enlace, color, alineación, listas… | P0 | F6 | ✅ | `RichTextToolbar` en bloque `text`: negrita, cursiva, subrayado, listas, formato de bloque, color y enlace validado |
+| Controles tipográficos avanzados (tamaño, interlineado, letter-spacing) | Sí | P1 | F6 | 🟡 | Props de bloque `fontSize`/`lineHeight`/`letterSpacing` + toolbar; no por selección parcial |
 | Resizer de columnas | Sí | P0 | F4 | ✅ | Arrastre con preview flex + comando batch `row/set-spans` |
-| Panel de ajustes por sección/fila/columna/bloque | "Preferencias" | P0 | F4/F5 | 🟡 | Formularios por bloque simple + editor JSON para form/table/cards/stats/accordion/tabs; estructuras vía toolbar/DnD; custom con nota |
+| Panel de ajustes por sección/fila/columna/bloque | "Preferencias" | P0 | F4/F5/F6 | 🟡 | Formularios declarativos para todos los bloques (incluidos form/table/cards/stats/accordion/tabs); estructuras vía toolbar/DnD; custom con nota |
 | Preview desktop/tablet/mobile | Preview / zoom | P0 | F4 | ✅ | Anchos simulados 768/390 px y apilado forzado en móvil |
 | Preview de página / zoom | Sí | P1 | F4/F7 | ⬜ | — |
 | Atajos de teclado | Documentados | P1 | F4/F7 | 🟡 | Base F4: undo/redo, duplicar, borrar, Escape; completos y accesibilidad F7 |
 | Búsqueda y reemplazo | `searchreplace` | P2 | F7 | ⬜ | — |
 | Modo canvas | Sí | P2 | F7+ | ⬜ | Evaluar más adelante |
 | Múltiples áreas editables | Sí | P2 | F7 | ⬜ | Evaluar más adelante |
-| Selector de color | Sí | P1 | F6 | ⬜ | — |
-| Selector de iconos / SVG | Sí | P1 | F6 | ⬜ | — |
-| Pegar HTML limpiando markup | Opciones de pegado | P1 | F6 | ⬜ | — |
+| Selector de color | Sí | P1 | F6 | ✅ | `ColorPicker` (input color + paleta) en divider e icono |
+| Selector de iconos / SVG | Sí | P1 | F6 | 🟡 | `IconPicker` con los 12 SVG propios; SVG subido en F7 |
+| Pegar HTML limpiando markup | Opciones de pegado | P1 | F6 | 🟡 | El pegado en edición inline sigue insertando solo texto plano; limpieza rica en F7 |
 
 ## 5. Biblioteca de bloques
 
@@ -120,10 +120,10 @@ Prioridades: **P0** imprescindible para v0.1/paridad básica; **P1** paridad rel
 
 | Funcionalidad | Referencia | Prio | Fase | Estado | Notas |
 | --- | --- | --- | --- | --- | --- |
-| Asset manager desacoplado (`uploadAdapter`, `mediaLibrary`) | Upload + file picker | P0 | F6 | ⬜ | Diseño por interfaces |
-| Subida de imágenes | Sí | P0 | F6 | ⬜ | — |
+| Asset manager desacoplado (`uploadAdapter`, `mediaLibrary`) | Upload + file picker | P0 | F6 | ✅ | `UploadAdapter`/`MediaLibrary`/`AssetItem`; `AssetField` + `MediaPicker`; props en `ContentBuilder` y bloques custom |
+| Subida de imágenes | Sí | P0 | F6 | ✅ | `AssetField` con `uploadAdapter` (límite, estados, errores); demo con adaptador simulado |
 | Tag personalizado / metadata CMS | "Custom tags" | P2 | F7 | 🟡 | `meta.custom` ya existe; UI/mapeo pendiente |
-| Limpieza de markup de extensiones | Sí | P2 | F6 | ⬜ | DOMPurify + allowlist |
+| Limpieza de markup de extensiones | Sí | P2 | F6 | 🟡 | DOMPurify por defecto; allowlist específica/extensiones en F7 |
 | Editor de imagen (recorte, color, filtros) | Sí | P2 | F7+ | ❌ | Fuera de v1; reevaluar |
 | Cabeceras personalizadas para peticiones | Sí | P2 | F6/F7 | ⬜ | Según adaptadores |
 
@@ -147,13 +147,13 @@ Prioridades: **P0** imprescindible para v0.1/paridad básica; **P1** paridad rel
 
 | Funcionalidad | Referencia | Prio | Fase | Estado | Notas |
 | --- | --- | --- | --- | --- | --- |
-| Tests unitarios/de integración | — | P0 | F1–F4 | ✅ | 191 tests (21 schema + 71 core + 42 dom + 57 react); cobertura > 96 % líneas en schema/core/dom y 92,7 % en react |
+| Tests unitarios/de integración | — | P0 | F1–F6 | ✅ | 237 tests (24 schema + 84 core + 44 dom + 85 react); cobertura schema 98,6 % / core 98,3 % / dom 96,8 % / react 93,3 % líneas |
 | Lint + typecheck estrictos | — | P0 | F1–F4 | ✅ | `pnpm check` |
 | Build ESM + `.d.ts` (paquetes internos) | — | P0 | F1–F4 | ✅ | `schema` + `core` + `dom` + `react`; build de la demo Vite |
 | Build del paquete público único | Paquete npm | P0 | F8 | ⬜ | Pendiente empaquetar core/schema |
 | README + docs de usuario | Docs | P0 | F1/F8 | 🟡 | Docs internas y guías ✅; README público final F8 |
 | Demo Vite | Demo pública | P0 | F2+ | ✅ | `apps/demo` React (F4): toolbar, biblioteca, ajustes, resizer, preview, export HTML, bloque custom `notice` y JSON en vivo |
-| e2e Playwright | — | P0 | F4/F8 | 🟡 | 3 tests en Chromium (F4) ✅; en CI y más flujos en F8 |
+| e2e Playwright | — | P0 | F4/F6/F8 | 🟡 | 5 tests en Chromium (F4–F6) ✅; en CI y más flujos en F8 |
 | Changesets + semver | — | P0 | F8 | ⬜ | — |
 | CI + publish con provenance | — | P0 | F8 | ⬜ | — |
 | Presupuesto de bundle en CI | — | P1 | F8 | ⬜ | — |

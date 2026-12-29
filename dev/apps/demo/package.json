@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Demo Vite + React de @conexys/content-builder (F3)",
+  "description": "Demo Vite + React de @conexys/content-builder (F6)",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit -p tsconfig.json && vite build",

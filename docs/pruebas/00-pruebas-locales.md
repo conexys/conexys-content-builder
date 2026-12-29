@@ -4,7 +4,7 @@ _Última actualización: 29-12-2026_
 
 Instrucciones para que Braulio (o cualquier desarrollador) reproduzca el estado verde y pruebe el motor y el export a mano.
 
-> **F2–F5 añadidas:** el `pnpm check` actual ejecuta también los tests de `dom` (42) y `react` (61) y el build de la demo React; el e2e se ejecuta aparte con `pnpm e2e` (Playwright/Chromium, 4 tests). La demo actual (F5) se prueba con [04-f5-demo.md](04-f5-demo.md); [03-f4-demo.md](03-f4-demo.md), [02-f3-demo.md](02-f3-demo.md) y [01-f2-demo.md](01-f2-demo.md) conservan checklists anteriores. Este documento mantiene el detalle de la base F0/F1 y los recuentos actualizados del monorepo.
+> **F2–F6 añadidas:** el `pnpm check` actual ejecuta también los tests de `dom` (44) y `react` (85) y el build de la demo React; el e2e se ejecuta aparte con `pnpm e2e` (Playwright/Chromium, 5 tests). La demo actual (F6) se prueba con [05-f6-demo.md](05-f6-demo.md); [04-f5-demo.md](04-f5-demo.md), [03-f4-demo.md](03-f4-demo.md), [02-f3-demo.md](02-f3-demo.md) y [01-f2-demo.md](01-f2-demo.md) conservan checklists anteriores. Este documento mantiene el detalle de la base F0/F1 y los recuentos actualizados del monorepo.
 
 ## 1. Requisitos
 
@@ -41,7 +41,7 @@ pnpm check
 | --- | --- |
 | `typecheck` | `schema`, `core`, `dom`, `react` y `demo`: `Done` |
 | `lint` | termina sin errores ni warnings (`eslint .` sin salida) |
-| `test` | schema: **23**; core: **82**; dom: **42**; react: **61**; total **208** |
+| `test` | schema: **24**; core: **84**; dom: **44**; react: **85**; total **237** |
 | `build` | `schema`, `core`, `dom` y `react`: `Build success` (ESM + DTS); `demo`: `vite build` correcto |
 | código de salida | `0` |
 
@@ -267,11 +267,9 @@ Debe imprimir los mensajes `OK`.
 
 ## 13. Qué todavía no se puede probar
 
-- Render DOM, React y UX F4 ya están disponibles: usa [03-f4-demo.md](03-f4-demo.md) para la demo actual y `pnpm e2e`; aquí quedan las pruebas de motor/export.
-- Biblioteca completa de bloques con búsqueda/categorías (F5).
-- Subida de imágenes/texto rico/pickers (F6).
+- Render DOM, React, UX F4, biblioteca F5 y texto rico/assets F6 ya están disponibles: usa [05-f6-demo.md](05-f6-demo.md) o [03-f4-demo.md](03-f4-demo.md) para la demo actual y `pnpm e2e`; aquí quedan las pruebas de motor/export.
 - Plantillas, RTL, i18n, atajos completos, plugins, accesibilidad (F7).
 - Instalación desde npm (F8).
-- E2E adicionales/en CI (F4 ya tiene 3 tests Chromium; CI y más flujos en F8).
+- E2E adicionales/en CI (hoy 5 tests Chromium; CI y más flujos en F8).
 
 Cuando esas fases estén implementadas, se añadirán aquí sus instrucciones.

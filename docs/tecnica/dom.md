@@ -240,7 +240,7 @@ const dom = new DomEditor(container, editor, { sanitizeHtml, renderers: { miBloq
 
 ## 8. Límites conocidos de F2
 
-- Solo se editan inline `text` y `heading`; el resto de bloques necesita panel de ajustes/toolbar (F4–F6).
+- Solo se editan inline `text` y `heading`; el resto de bloques necesita panel de ajustes/toolbar (F4–F6). `commitEditing()` (F6) permite confirmar cambios programáticos sin blur.
 - Commit en **blur**: el documento no cambia tecla a tecla; cada edición confirmada es un paso de historial (no se agrupan pulsaciones).
 - Si un cambio **externo** afecta al bloque que tiene el foco, su contenido no se actualiza hasta salir; la UI normal (blur antes de pulsar botones) lo evita.
 - No hay drag & drop, toolbar flotante ni resizer (F4).
@@ -255,18 +255,19 @@ const dom = new DomEditor(container, editor, { sanitizeHtml, renderers: { miBloq
 
 ## 9. Tests
 
-`packages/dom/test/` (42 tests, entorno jsdom, DOMPurify real para el saneado):
+`packages/dom/test/` (44 tests, entorno jsdom, DOMPurify real para el saneado):
 
 | Bloque de pruebas | Qué cubre |
 | --- | --- |
 | Montaje y modos | Render de los 7 bloques, vaciado del contenedor, view mode sin atributos de edición, sanitize obligatorio en edición, XSS con DOMPurify, cambio de modo |
 | Selección | Clic en bloque/columna/fila/sección, enlaces sin navegación, `select`/`subscribeSelection`, persistencia tras reconciliar, limpieza si desaparece, view mode |
 | Edición inline | Placeholders, commit de texto y título, normalización, vacío, saneado, pegado solo texto, Enter/Escape, cambio de modo y `destroy` con edición activa |
+| `commitEditing` (F6) | Confirma cambios programáticos del DOM sin blur; no-op en presentación o sin edición activa |
 | Reconciliación | Reutilización de nodos por ID, insertar/mover/eliminar, foco preservado en edición, refresh, remontaje si se vacía el contenedor |
 | Casos límite | Atributos `style` al añadir/quitar ajustes, limpieza de atributos de edición corruptos, bloque eliminado mientras se edita, pegado vacío/fuera/sin selección, renderers personalizados |
 | Tema y bloques opacos | Variables CSS aplicadas, persistencia tras reconciliar, `setTheme` actualiza/limpia, validación de claves/valores, `opaqueBlockTypes` no sincroniza `innerHTML` |
 
-Cobertura medida (29-12-2026): **91,9 % statements, 83,8 % ramas, 98,1 % funciones, 96,7 % líneas**.
+Cobertura medida (29-12-2026): **92,07 % statements, 82,92 % ramas, 98,18 % funciones, 96,82 % líneas**.
 
 ```bash
 pnpm --filter @conexys/content-builder-dom test

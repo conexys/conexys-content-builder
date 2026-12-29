@@ -179,7 +179,7 @@ Regla: una casilla se marca solo cuando hay **evidencia** (test, comando verde o
 - [x] E2E Playwright 1.66.1 (Chromium 1260): 3 tests (edición+biblioteca+undo/redo; toolbar+ajustes+preview+export; drag&drop real + resizer)
 - [x] `pnpm check` y `pnpm e2e` en verde; `playwright.config.ts` con webServer Vite en 4173
 - [x] Documentación: ADR-0007, `tecnica/react.md` actualizada, `pruebas/03-f4-demo.md`, README/ROADMAP/PARITY/ARCHITECTURE/calidad/guías actualizados
-- [ ] Biblioteca amplia de bloques y búsqueda/categorías (F5)
+- [x] Biblioteca amplia de bloques y búsqueda/categorías (F5, cerrada)
 - [ ] DnD por teclado/ARIA y accesibilidad (F7)
 - [ ] CI con e2e (F8)
 
@@ -194,20 +194,24 @@ Regla: una casilla se marca solo cuando hay **evidencia** (test, comando verde o
 - [x] Registro abierto documentado (`defineBlock`, `createBlockRegistry`, `ICON_NAMES`)
 - [x] 19 bloques con props Zod, defaults y renderer HTML propio (`builtinHtmlRenderers`); sin componente React por bloque (render único desde core)
 - [x] Tests: schema 23, core 82, dom 42, react 61; total **208**; e2e F5 de búsqueda/categorías/favoritos e inserción
-- [x] Panel de ajustes: formularios para list/quote/subtitle/video/audio/icon; editor JSON para form/table/cards/stats/accordion/tabs
+- [x] Panel de ajustes: formularios para list/quote/subtitle/video/audio/icon; editor JSON para form/table/cards/stats/accordion/tabs (sustituido en F6 por formularios declarativos)
 - [x] `pnpm check` y `pnpm e2e` en verde (4 tests Chromium); cobertura schema 98,6 % líneas · core 98,3 %/90,1 % ramas · react 90,8 %/81,7 %
 - [x] Documentación: ADR-0008, `tecnica/schema.md`/`core.md`/`react.md`/`calidad.md`, guías, `pruebas/04-f5-demo.md`, README/ROADMAP/PARITY/ARCHITECTURE/CHECKLIST
 - [x] Commit de cierre F5
 
-## F6 — Recursos y texto rico ⬜
+## F6 — Recursos y texto rico ✅
 
-- [ ] Interfaz `UploadAdapter` / `MediaLibrary` (desacoplada)
-- [ ] Integración de assets en bloques de imagen/vídeo/audio
-- [ ] Toolbar de texto rico (negrita, cursiva, subrayado, enlace, color, alineación, listas, títulos, tamaño, interlineado)
-- [ ] Picker de iconos y de colores
-- [ ] Modal de ajustes reutilizable
-- [ ] Saneado de HTML al entrar y al salir (DOMPurify en React)
-- [ ] Tests XSS y de round-trip de formato
+- [x] Interfaz `UploadAdapter` / `MediaLibrary` (desacoplada) + `AssetItem`, `UploadContext`, `AssetKind`; props `uploadAdapter`/`mediaLibrary` en `ContentBuilder` y en `BlockComponentProps`
+- [x] Integración de assets en imagen/vídeo/audio y tarjetas: `AssetField` (URL manual, subir con `accept`/`maxSizeBytes`/estados, `MediaPicker` con búsqueda); aviso si no hay adaptador
+- [x] Toolbar de texto rico (`RichTextToolbar`): negrita, cursiva, subrayado, enlace validado, color, alineación, listas, formato de bloque y props `fontSize`/`lineHeight`/`letterSpacing`; `DomEditor.commitEditing()`
+- [x] Picker de iconos (`IconPicker`: select + rejilla) y de colores (`ColorPicker`: input + paleta)
+- [x] `Modal` reutilizable para `SettingsPanel` y `MediaPicker` (Escape, botón y fondo)
+- [x] Formularios declarativos para form/table/cards/stats/accordion/tabs (sustituyen el editor JSON)
+- [x] Saneado con DOMPurify por defecto + enlaces con `sanitizeUrl`; tests XSS (DOM, saneador, enlace `javascript:`)
+- [x] Tests: schema 24, core 84, dom 44, react 85; total **237**; 5 e2e (nuevo de texto rico + biblioteca + subida)
+- [x] `pnpm check`, `pnpm test:coverage` y `pnpm e2e` en verde; cobertura schema 98,6 % líneas · core 98,3 % · dom 96,8 % · react 93,3 %/81,7 % ramas
+- [x] Documentación: ADR-0009, `tecnica/{schema,core,dom,react,calidad}`, guías, `pruebas/05-f6-demo.md`, README/ROADMAP/PARITY/ARCHITECTURE/CHECKLIST
+- [x] Commit de cierre F6
 
 ## F7 — Extras ⬜
 
