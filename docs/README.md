@@ -1,0 +1,81 @@
+# Documentación — @conexys/content-builder
+
+_Actualizada: 29-12-2026 · estado: F0 ✅ · F1 ✅ · F2 siguiente_
+
+Este directorio es la documentación viva del proyecto. El código de desarrollo está en [`../dev/`](../dev/).
+
+## Índice
+
+### Producto y planificación
+
+| Documento | Para qué sirve |
+| --- | --- |
+| [ROADMAP.md](ROADMAP.md) | Fases F0–F8, decisiones de arranque, criterios de cierre y fuera de alcance |
+| [CHECKLIST.md](CHECKLIST.md) | Seguimiento operativo casilla a casilla; evidencia de lo completado |
+| [RESEARCH.md](RESEARCH.md) | F0 — inventario funcional de la referencia comercial desde fuentes públicas (clean-room; identidad solo en memoria interna) |
+| [PARITY.md](PARITY.md) | Matriz de paridad funcional con prioridad, fase y estado |
+
+### Arquitectura
+
+| Documento | Para qué sirve |
+| --- | --- |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | Principios, capas, flujo de datos, seguridad y límites actuales |
+| [ADR/0001](ADR/0001-estructura-monorepo-y-stack.md) | Estructura del repo, stack, versiones, empaquetado y licencia |
+| [ADR/0002](ADR/0002-modelo-del-documento.md) | Modelo Documento → Sección → Fila → Columna → Bloque, 12 columnas, migraciones |
+| [ADR/0003](ADR/0003-comandos-e-historial.md) | Comandos puros, inmutabilidad, Editor, historial y eventos |
+| [ADR/0004](ADR/0004-export-html-y-sanitizacion.md) | Export HTML, CSS propio, puerto de saneamiento y URLs seguras |
+
+### Documentación técnica (para desarrollar)
+
+| Documento | Para qué sirve |
+| --- | --- |
+| [tecnica/schema.md](tecnica/schema.md) | Referencia completa del modelo Zod, bloques, registro, validación y migraciones |
+| [tecnica/core.md](tecnica/core.md) | Factories, comandos, `Editor`, historial, export HTML, renderers y recetas |
+| [tecnica/calidad.md](tecnica/calidad.md) | Tooling, versiones, reglas, cobertura, build y definición de "hecho" |
+
+### Documentación de usuario y desarrollador consumidor
+
+| Documento | Para quién |
+| --- | --- |
+| [usuario/guia-usuario.md](usuario/guia-usuario.md) | Para editores de contenido y para entender el producto (estado y flujos previstos) |
+| [usuario/integracion.md](usuario/integracion.md) | Para desarrolladores que integran el motor/paquete en su proyecto |
+
+### Pruebas y ejemplos
+
+| Documento / archivo | Para qué sirve |
+| --- | --- |
+| [pruebas/00-pruebas-locales.md](pruebas/00-pruebas-locales.md) | Instrucciones paso a paso para reproducir el estado verde y probar el ejemplo |
+| [ejemplos/documento-ejemplo.json](ejemplos/documento-ejemplo.json) | Documento JSON de ejemplo con los 7 bloques base |
+| [ejemplos/export-ejemplo.html](ejemplos/export-ejemplo.html) | Export standalone real del motor, con CSS y tema embebidos |
+
+## Cómo se documenta el proyecto
+
+1. **Idioma**: documentación en español; identificadores y API en inglés.
+2. **Fuente de verdad**: lo que dice el código y los tests. Si un doc y el código difieren, gana el código y se corrige el doc.
+3. **Al cerrar una funcionalidad**:
+   - actualizar `CHECKLIST.md` y `PARITY.md`;
+   - actualizar la doc técnica que corresponda (`tecnica/schema.md`, `tecnica/core.md`);
+   - actualizar la guía de usuario si cambia la experiencia;
+   - añadir o actualizar instrucciones de prueba en `pruebas/`;
+   - si hay decisión de arquitectura, nuevo ADR en `ADR/NNNN-titulo.md`;
+   - al final de la sesión: `CONTEXT.md` y `memory/YYYY-MM-DD.md`.
+4. **ADRs**: numerados correlativamente, fecha, estado y alternativas consideradas. No se reescriben decisiones pasadas: si cambian, se añade un ADR nuevo que sustituye al anterior.
+5. **Ejemplos**: los de `docs/ejemplos/` se regeneran con `pnpm ejemplo` desde `dev/`; no se editan a mano.
+6. **Clean-room**: no se copian fragmentos de código, CSS, iconos ni textos extensos de la referencia comercial. Las referencias se describen con nuestras palabras y su identidad se mantiene en memoria interna.
+
+## Convenciones de estado
+
+- ✅ Hecho y verificado con tests/comando.
+- 🟡 Parcial (motor sí, UI pendiente, etc.).
+- ⬜ Pendiente.
+- ❌ Fuera de alcance v1.
+
+Los números de versión de herramientas, recuentos de tests y porcentajes de cobertura tienen fecha de medición; si cambian, se actualizan.
+
+## Siguientes pasos (F2)
+
+- [ ] ADR sobre modelo de vista + adaptador DOM.
+- [ ] Renderer vanilla y primer `apps/demo`.
+- [ ] Edición inline de texto y commit por comandos.
+- [ ] Estilos de editor + modo presentación.
+- [ ] Instrucciones de prueba manual de la demo.

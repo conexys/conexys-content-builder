@@ -1,0 +1,92 @@
+# ADR-0001 — Estructura del monorepo y stack
+
+- **Estado:** Aceptado
+- **Fecha:** 29-12-2026
+- **Decisores:** Braulio (producto), Ditto (técnica)
+
+## Contexto
+
+Arrancamos `@conexys/content-builder` desde cero. Decisiones de Braulio al inicio:
+
+1. Trabajo **local** en `/home/brauliorg/conexys-content-builder` (sin remoto ni push todavía).
+2. Licencia **MIT**.
+3. **Minimizar dependencias**.
+4. **React 19+** para la capa React.
+5. Directorios separados para **desarrollo** y **documentación**.
+6. Referencia funcional: un editor comercial de terceros (identidad solo en memoria interna), **clean-room** sin copiar código, CSS, iconos ni assets.
+
+Además, el proyecto describe un monorepo pnpm (`schema`, `core`, `react`, `apps/demo`, `docs`), TypeScript strict, ESM-only, sin jQuery y con npm publish solo bajo OK explícito.
+
+## Decisión
+
+### Repositorio y carpetas
+
+```
+/home/brauliorg/conexys-content-builder
+├── dev/            # monorepo pnpm (desarrollo)
+│   ├── packages/schema
+│   ├── packages/core
+│   ├── packages/react   (se implementará en F3)
+│   └── apps/demo        (se implementará en F2)
+├── docs/           # documentación viva
+└── README.md, LICENSE (MIT), .gitignore
+```
+
+- Git se inicializa en la raíz. `ref/` se ignora (clean-room).
+- El workspace pnpm vive en `dev/` (`pnpm-workspace.yaml` con `packages/*`, `apps/*`).
+- Nombres npm: `@conexys/content-builder-schema`, `@conexys/content-builder-core` (privados) y **`@conexys/content-builder`** (público, saldrá de `packages/react` en F3/F8).
+
+### Stack
+
+| Área | Elección | Motivo |
+| --- | --- | --- |
+| Lenguaje | TypeScript **6.0.3** | 7.1.2 es la última, pero `typescript-eslint@8.79` declara peer `<6.1.0`; 6.0.3 es la más nueva compatible. |
+| Config TS | `strict`, `noUncheckedIndexedAccess`, `verbatimModuleSyntax`, ESM, `moduleResolution: Bundler` | Evitar `any` accidental y ubicaciones no seguras. |
+| Paquetes | **pnpm 10.33** | Requisito del proyecto; workspace estricto. |
+| Runtime de schema | **zod 4.6.7** (única dependencia de runtime en F1) | Validación declarativa, tipos inferidos, mensajes útiles. |
+| Build | **tsup 9** (esbuild + `.d.ts`) | Simple, rápido, ESM, sourcemaps. |
+| Tests | **vitest 5** + `@vitest/coverage-v8` 5 | Integración natural con TS/ESM, cobertura con umbrales. |
+| Lint | **ESLint 10** flat + `typescript-eslint` strict + `@eslint/js` | Reglas modernas sin configuración heredada. |
+| Formato | Sin Prettier por ahora | Menos dependencias; estilo revisado en código. Reevaluar si molesta en F4. |
+| React | **peer `>=19`** (F3) | Decisión de Braulio. |
+| CSS | CSS propio, clases `ccb-*`, variables CSS | Sin frameworks ni runtime CSS; portable y auditable. |
+| HTTP/UI helpers | Ninguno | No hay jQuery ni librerías de UI. |
+
+### Exportación de paquetes internos (temporal)
+
+En F1, `schema` y `core` son privados y sus `exports` apuntan a `src/index.ts` para que typecheck, Vitest y tsup funcionen **sin build previo**. Es una decisión de ergonomía de desarrollo, no un formato publicable.
+
+En **F8**:
+- El paquete público `@conexys/content-builder` se construirá con `tsup` (ESM + `.d.ts`) y empaquetará `core` + `schema` (o expondrá subpaths estables) para que el consumidor tenga una sola dependencia.
+- Los `exports` pasarán a `dist/` y se validará con `pnpm pack` / `npm publish --dry-run`.
+- `react` será `peerDependency` `>=19`; `react-dom` también peer para el componente.
+
+### Calidad
+
+- `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm build` en verde antes de cerrar cualquier tarea.
+- Cobertura: umbral **85 %** líneas/funciones/statements y **80 %** ramas en `schema` y `core` (mínimo del proyecto: 80 % en `core`).
+- Excepción de lint documentada: se permite `!` (non-null assertion) **solo en tests**, porque los fixtures tienen forma conocida.
+- `pnpm check` encadena typecheck + lint + test + build.
+
+### Licencia y publicación
+
+- MIT en la raíz.
+- Sin remoto al inicio. Crear repo público, push y `npm publish` requieren **OK explícito** de Braulio.
+
+## Alternativas consideradas
+
+- **Un solo paquete desde el principio**: descartado por ahora; el monorepo separa responsabilidades y facilita tests, pero se mantiene la experiencia de consumo en un único paquete final.
+- **Publicar tres paquetes** (`schema`, `core`, `react`): más superficie de versionado y peor DX para el consumidor; se prefiere un paquete público con el core incluido y, si hace falta, subpaths.
+- **TypeScript 7.1.2**: última versión, pero incompatible con el parser de typescript-eslint actual; se pospone hasta que el ecosistema la soporte.
+- **npm/yarn workspaces**: el proyecto pide pnpm.
+- **Tailwind / CSS-in-JS**: añade dependencias/runtime; CSS propio con variables es suficiente y evita acoplar el layout del consumidor.
+- **Prettier**: no aporta valor inmediato; se añadirá si el equipo lo pide.
+
+## Consecuencias
+
+- **Positivas:** arranque reproducible, tooling moderno, una sola dependencia de runtime (`zod`), paquetes internos rápidos de testear, documentación separada del código.
+- **Negativas / a vigilar:**
+  - Los `exports` a `src/` no funcionan como paquete publicado; hay que migrarlos en F8 (riesgo controlado, checklist lo recoge).
+  - TypeScript 6.0.3 no es la última versión; actualizar cuando `typescript-eslint` lo permita.
+  - Snapshots de historial y tamaño de zod impactarán el bundle final; se medirá en F8.
+- **Revisión:** F8 (empaquetado) y cuando cambie la versión mayor de TS o React.

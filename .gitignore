@@ -1,0 +1,25 @@
+# Dependencias y builds
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+.turbo/
+.tmp/
+
+# Entorno
+.env
+.env.*
+!.env.example
+
+# Referencia comercial: NUNCA se versiona (clean-room)
+ref/
+
+# Tests / Playwright
+playwright-report/
+test-results/
+blob-report/
+
+# Sistema
+.DS_Store
+Thumbs.db
+*.log

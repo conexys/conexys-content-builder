@@ -1,0 +1,165 @@
+# Matriz de paridad funcional
+
+_Actualizada: 29-12-2026 (tras F1)_
+
+Referencia: editor comercial de terceros (identidad solo en memoria interna). Esta matriz mide **paridad de experiencia y capacidades**, no igualdad de implementación. Todo lo demás se reimplementa clean-room.
+
+Leyenda de estado:
+
+- ✅ **Hecho** — implementado y con test o evidencia.
+- 🟡 **Parcial** — motor/datos listos, falta UI o integración.
+- ⬜ **Pendiente** — planificado.
+- ❌ **Fuera de v1** — no entra en el alcance actual (se puede replantear).
+
+Prioridades: **P0** imprescindible para v0.1/paridad básica; **P1** paridad relevante; **P2** extra.
+
+## 1. Documento y motor
+
+| Funcionalidad | Referencia | Prio | Fase | Estado | Notas |
+| --- | --- | --- | --- | --- | --- |
+| Modelo Sección → Fila → Columna → Bloque | Filas/columnas/elementos | P0 | F1 | ✅ | JSON validado con Zod |
+| Rejilla de columnas y anchuras | Columnas redimensionables | P0 | F1 / F4 | 🟡 | `span` 1..12, suma ≤ 12; resizer en F4 |
+| Filas apiladas en móvil | Responsive | P0 | F1 / F4 | 🟡 | Clase `ccb-row--stack` por defecto; control en ajustes |
+| Documento versionado y migraciones | `loadHtml`/`html` sin versión | P0 | F1 | ✅ | `version` + marco de migraciones; aún sin migraciones reales |
+| Validación de esquema y límites | — | P0 | F1 | ✅ | `validateDocument`, `parseDocument` |
+| IDs únicos y estables | — | P0 | F1 | ✅ | `[A-Za-z0-9_-]` únicos |
+| Comandos insertar / eliminar / mover / duplicar / actualizar | Acciones de UI | P0 | F1 | ✅ | Secciones, filas, columnas, bloques |
+| Undo / Redo | Botones `undo`/`redo` | P0 | F1 / F4 | 🟡 | Motor ✅ con historial acotado; botones F4 |
+| Eventos y suscripción | `onRender`, `onChange`, `onContentClick` | P0 | F1 / F3 | 🟡 | `subscribe` + eventos de cambio ✅; hooks/click F3/F4 |
+| Inmutabilidad y estructura compartida | — | P0 | F1 | ✅ | Tests explícitos |
+| Selección de nodo en el estado | Selección visual | P0 | F4 | ⬜ | No incluida en F1 |
+| Serialización a JSON | `html()` (HTML) | P0 | F1 | ✅ | Nuestro canónico es JSON; HTML es export |
+| Importación desde HTML | `loadHtml` | P1 | F2+ | ⬜ | Solo si producto lo pide; no bloquea v0.1 |
+| Límites de tamaño | — | P1 | F1 | ✅ | 1000 secciones / 200 filas / 500 bloques |
+| Presupuesto de rendimiento en documentos grandes | — | P1 | F4/F8 | ⬜ | Medir historial por snapshots |
+
+## 2. Export HTML y seguridad
+
+| Funcionalidad | Referencia | Prio | Fase | Estado | Notas |
+| --- | --- | --- | --- | --- | --- |
+| Export HTML de fragmento | `html()` | P0 | F1 | ✅ | `renderDocumentToHtml` |
+| Export HTML standalone con CSS embebido | Runtime + CSS externo | P0 | F1 | ✅ | `renderDocumentToStandaloneHtml` |
+| Clases y CSS propios | CSS de la librería | P0 | F1 | ✅ | Prefijo `ccb-`, CSS propio |
+| Tema por variables CSS | Temas | P0 | F1 / F3 | 🟡 | Variables y `theme` en export ✅; provider React F3 |
+| Saneado de HTML con DOMPurify | Limpieza de pegado | P0 | F1 / F3 | 🟡 | Puerto `sanitizeHtml` ✅; DOMPurify automático en React F3 |
+| Política por defecto segura | — | P0 | F1 | ✅ | Texto escapado; bloque `html` omitido sin saneador |
+| Escotilla HTML crudo explícita | Editor HTML | P1 | F1 | ✅ | `allowRawHtml` (documentada como insegura) |
+| Saneado de URLs (javascript:, data:, entidades) | — | P0 | F1 | ✅ | `sanitizeUrl` con tests |
+| Renderers personalizados de bloque | Plugins | P1 | F1 | ✅ | `options.renderers` |
+| Runtime de presentación (interactividad) | Runtime separado | P1 | F5/F7 | ⬜ | Bloques interactivos tendrán su comportamiento |
+| Export a plantilla / JSON portable | Snippets | P1 | F5/F7 | ⬜ | Plantillas propias |
+
+## 3. Render y React
+
+| Funcionalidad | Referencia | Prio | Fase | Estado | Notas |
+| --- | --- | --- | --- | --- | --- |
+| Renderer DOM sin framework | JS vanilla + jQuery/ES6 | P0 | F2 | ⬜ | Adaptador DOM propio |
+| Modo edición y modo presentación | Editing / viewing | P0 | F2 | ⬜ | — |
+| `<ContentBuilder value onChange />` controlado | Clase JS + React examples | P0 | F3 | ⬜ | React 19+ |
+| Hooks `useContentBuilder`, `useEditorState` | — | P0 | F3 | ⬜ | `getSnapshot`/`subscribe` ya listos |
+| Bloques custom con componentes React | Plugins | P1 | F3/F5 | ⬜ | Registro de bloques ya extensible |
+| Estilos del editor por CSS variables | CSS propio + temas | P0 | F3 | ⬜ | Mismo lenguaje visual que export |
+| SSR / Next.js seguro | Ejemplos Next.js | P2 | F8 | ⬜ | El core es isomorfo; DOM solo en cliente |
+
+## 4. UX de edición
+
+| Funcionalidad | Referencia | Prio | Fase | Estado | Notas |
+| --- | --- | --- | --- | --- | --- |
+| Añadir bloque desde biblioteca (`+`) | Botón `+` / snippets | P0 | F4/F5 | ⬜ | — |
+| Drag & drop de bloques | Drag & drop | P0 | F4 | ⬜ | `dnd-kit` |
+| Reordenar secciones / filas / columnas / bloques | Sí | P0 | F4 | ⬜ | Comandos de movimiento ya listos |
+| Mover bloques entre columnas | Sí | P0 | F4 | ⬜ | `block/move` ya soporta destino |
+| Selección con borde | Sí | P0 | F4 | ⬜ | — |
+| Toolbar flotante contextual | Toolbar principal/elemento/icono | P0 | F4 | ⬜ | Dos filas configurables |
+| Edición inline de texto | `contenteditable` | P0 | F2/F4 | ⬜ | — |
+| Toolbar de texto rico | Negrita, enlace, color, alineación, listas… | P0 | F6 | ⬜ | — |
+| Controles tipográficos avanzados (tamaño, interlineado, letter-spacing) | Sí | P1 | F6 | ⬜ | — |
+| Resizer de columnas | Sí | P0 | F4 | 🟡 | Comando `column/update` listo; UI pendiente |
+| Panel de ajustes por sección/fila/columna/bloque | "Preferencias" | P0 | F4 | ⬜ | — |
+| Preview desktop/tablet/mobile | Preview / zoom | P0 | F4 | ⬜ | — |
+| Preview de página / zoom | Sí | P1 | F4/F7 | ⬜ | — |
+| Atajos de teclado | Documentados | P1 | F4/F7 | ⬜ | Base en F4, completa en F7 |
+| Búsqueda y reemplazo | `searchreplace` | P2 | F7 | ⬜ | — |
+| Modo canvas | Sí | P2 | F7+ | ⬜ | Evaluar más adelante |
+| Múltiples áreas editables | Sí | P2 | F7 | ⬜ | Evaluar más adelante |
+| Selector de color | Sí | P1 | F6 | ⬜ | — |
+| Selector de iconos / SVG | Sí | P1 | F6 | ⬜ | — |
+| Pegar HTML limpiando markup | Opciones de pegado | P1 | F6 | ⬜ | — |
+
+## 5. Biblioteca de bloques
+
+| Bloque | Referencia | Prio | Fase | Estado | Notas |
+| --- | --- | --- | --- | --- | --- |
+| Texto | Sí | P0 | F1 | 🟡 | Motor + export HTML ✅; UI de edición F2/F4 |
+| Título (h1–h6) | Sí | P0 | F1 | 🟡 | Motor + export HTML ✅ |
+| Imagen | Sí | P0 | F1 | 🟡 | Motor + export HTML ✅ (alt, pie, enlace, alineación) |
+| Botón | Sí | P0 | F1 | 🟡 | Motor + export HTML ✅ (variantes, enlace, newTab) |
+| Separador | Sí | P0 | F1 | ✅ | Motor + export HTML |
+| Espaciador | Sí | P0 | F1 | ✅ | Motor + export HTML |
+| HTML libre | Sí | P0 | F1 | ✅ | Motor + export HTML con política de saneado |
+| Lista | Sí | P0 | F5 | ⬜ | Mientras tanto, lista dentro de texto enriquecido |
+| Cita | Sí | P1 | F5 | ⬜ | — |
+| Título + subtítulo / texto con imagen | Sí | P1 | F5 | ⬜ | — |
+| Vídeo (YouTube/Vimeo/URL) | Sí | P0 | F5 | ⬜ | — |
+| Audio | Sí | P1 | F5 | ⬜ | — |
+| Galería / slider | Plugins | P2 | F5/F7 | ⬜ | Puede ser plugin |
+| Icono / SVG | Sí | P1 | F5 | ⬜ | — |
+| Formulario | Sí | P1 | F5 | ⬜ | — |
+| Tabla | Sí | P1 | F5 | ⬜ | — |
+| Tarjetas / estadísticas | Sí | P1 | F5 | ⬜ | — |
+| Acordeón | Sí | P1 | F5 | ⬜ | — |
+| Tabs | Sí | P1 | F5 | ⬜ | — |
+| Grid / columnas anidadas controladas | Sí | P1 | F5 | ⬜ | Con límites anti-caos |
+| Embed | Plugins | P2 | F5 | ⬜ | — |
+| Registro abierto de bloques | Plugins | P1 | F1 | ✅ | `BlockRegistry` + `defaultProps` + renderer HTML |
+| Biblioteca con búsqueda y categorías | Snippets modal | P1 | F5 | ⬜ | — |
+
+## 6. Recursos, texto rico y datos
+
+| Funcionalidad | Referencia | Prio | Fase | Estado | Notas |
+| --- | --- | --- | --- | --- | --- |
+| Asset manager desacoplado (`uploadAdapter`, `mediaLibrary`) | Upload + file picker | P0 | F6 | ⬜ | Diseño por interfaces |
+| Subida de imágenes | Sí | P0 | F6 | ⬜ | — |
+| Tag personalizado / metadata CMS | "Custom tags" | P2 | F7 | 🟡 | `meta.custom` ya existe; UI/mapeo pendiente |
+| Limpieza de markup de extensiones | Sí | P2 | F6 | ⬜ | DOMPurify + allowlist |
+| Editor de imagen (recorte, color, filtros) | Sí | P2 | F7+ | ❌ | Fuera de v1; reevaluar |
+| Cabeceras personalizadas para peticiones | Sí | P2 | F6/F7 | ⬜ | Según adaptadores |
+
+## 7. Extras y ecosistema
+
+| Funcionalidad | Referencia | Prio | Fase | Estado | Notas |
+| --- | --- | --- | --- | --- | --- |
+| Plantillas de página | Templates | P1 | F7 | ⬜ | — |
+| Biblioteca de bloques descargable/archivo | `loadSnippets` | P1 | F5 | ⬜ | Datos propios, no su formato |
+| i18n de UI (es/en) | Language files | P1 | F7 | ⬜ | — |
+| RTL | Sí | P1 | F7 | ⬜ | — |
+| Autosave adapter | — | P2 | F7 | ⬜ | — |
+| API de plugins (`registerBlock`, `registerAction`, hooks) | Plugin guide | P1 | F7 | ⬜ | Registro base ya en F1 |
+| Accesibilidad (teclado, ARIA, foco) | Documentada | P0 | F7 | ⬜ | Requisito de calidad |
+| Modo solo lectura | Viewing mode | P1 | F2/F7 | ⬜ | — |
+| AI Code Chat / generación de imágenes | Sí (v6) | — | — | ❌ | Fuera de v1 |
+| Compatibilidad con Bootstrap/Tailwind/Foundation | Sí | — | — | ❌ | CSS propio; el consumidor puede sobrescribir |
+| Runtime separado | Sí | — | — | ❌ | Los bloques interactivos resolverán su comportamiento |
+
+## 8. Calidad, empaquetado y publicación
+
+| Funcionalidad | Referencia | Prio | Fase | Estado | Notas |
+| --- | --- | --- | --- | --- | --- |
+| Tests unitarios del motor | — | P0 | F1 | ✅ | 90 tests; cobertura > 96 % |
+| Lint + typecheck estrictos | — | P0 | F1 | ✅ | `pnpm check` |
+| Build ESM + `.d.ts` (paquetes internos) | — | P0 | F1 | ✅ | `schema` + `core` |
+| Build del paquete público único | Paquete npm | P0 | F8 | ⬜ | Pendiente empaquetar core/schema |
+| README + docs de usuario | Docs | P0 | F1/F8 | 🟡 | Docs internas y guías ✅; README público final F8 |
+| Demo Vite | Demo pública | P0 | F2+ | ⬜ | — |
+| e2e Playwright | — | P0 | F4/F8 | ⬜ | — |
+| Changesets + semver | — | P0 | F8 | ⬜ | — |
+| CI + publish con provenance | — | P0 | F8 | ⬜ | — |
+| Presupuesto de bundle en CI | — | P1 | F8 | ⬜ | — |
+| Licencia MIT | — | P0 | F1 | ✅ | Ver `LICENSE` |
+| Clean-room verificable | — | P0 | Todas | ✅ | `ref/` ignorado; sin assets de la referencia |
+
+## Resumen
+
+- **F1 (motor + export):** cubre la base P0 de documento, comandos, historial, validación y export seguro. Los bloques base existen a nivel de datos/HTML; su UI y edición inline llegan con F2/F4.
+- **Pendiente crítico para v0.1:** F2 (render), F3 (`<ContentBuilder />`), F4 (drag & drop + selección + texto), F5 (biblioteca).
+- **Paridad visual con la demo:** se evaluará en F4 con `apps/demo` y se irá marcando aquí; no se copian estilos de la referencia.

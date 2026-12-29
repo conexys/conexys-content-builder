@@ -1,0 +1,162 @@
+{
+  "version": 1,
+  "id": "demo-document",
+  "sections": [
+    {
+      "id": "hero",
+      "rows": [
+        {
+          "id": "hero-row",
+          "columns": [
+            {
+              "id": "hero-col",
+              "span": 8,
+              "blocks": [
+                {
+                  "id": "hero-title",
+                  "type": "heading",
+                  "props": {
+                    "text": "Contenido editorial, sin fricción",
+                    "level": 1,
+                    "align": "left"
+                  }
+                },
+                {
+                  "id": "hero-text",
+                  "type": "text",
+                  "props": {
+                    "html": "<p>Un documento estructurado en <strong>secciones</strong>, <em>filas</em>, columnas y bloques, exportado a HTML estándar con CSS propio.</p>"
+                  }
+                },
+                {
+                  "id": "hero-btn",
+                  "type": "button",
+                  "props": {
+                    "label": "Empezar ahora",
+                    "href": "https://example.com",
+                    "variant": "primary",
+                    "align": "left",
+                    "newTab": true
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "settings": {
+        "maxWidth": 960,
+        "padding": {
+          "top": 64,
+          "right": 24,
+          "bottom": 48,
+          "left": 24
+        },
+        "background": "#f8fafc"
+      }
+    },
+    {
+      "id": "features",
+      "rows": [
+        {
+          "id": "features-row",
+          "columns": [
+            {
+              "id": "col-a",
+              "span": 6,
+              "blocks": [
+                {
+                  "id": "h-a",
+                  "type": "heading",
+                  "props": {
+                    "text": "Motor TypeScript",
+                    "level": 2,
+                    "align": "left"
+                  }
+                },
+                {
+                  "id": "t-a",
+                  "type": "text",
+                  "props": {
+                    "html": "<p>Comandos puros, historial <em>undo/redo</em> y validación con Zod.</p>"
+                  }
+                },
+                {
+                  "id": "d-a",
+                  "type": "divider",
+                  "props": {
+                    "style": "solid",
+                    "color": "#cbd5e1"
+                  }
+                },
+                {
+                  "id": "s-a",
+                  "type": "spacer",
+                  "props": {
+                    "height": 8
+                  }
+                },
+                {
+                  "id": "img-a",
+                  "type": "image",
+                  "props": {
+                    "src": "https://placehold.co/640x360/png",
+                    "alt": "Captura de ejemplo",
+                    "caption": "Imagen con pie y esquinas redondeadas.",
+                    "align": "center"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "col-b",
+              "span": 6,
+              "blocks": [
+                {
+                  "id": "h-b",
+                  "type": "heading",
+                  "props": {
+                    "text": "Export seguro",
+                    "level": 2,
+                    "align": "left"
+                  }
+                },
+                {
+                  "id": "t-b",
+                  "type": "text",
+                  "props": {
+                    "html": "<ul><li>HTML autocontenido</li><li>URLs saneadas</li><li>CSS embebido</li></ul>"
+                  }
+                },
+                {
+                  "id": "raw-b",
+                  "type": "html",
+                  "props": {
+                    "html": "<aside style=\"padding:16px;border-left:4px solid #0f766e;background:#ecfdf5;border-radius:8px;\">Bloque HTML libre (en la app real debe sanearse).</aside>"
+                  }
+                }
+              ]
+            }
+          ],
+          "settings": {
+            "gap": 24,
+            "alignItems": "start"
+          }
+        }
+      ],
+      "settings": {
+        "maxWidth": 960,
+        "padding": {
+          "top": 48,
+          "right": 24,
+          "bottom": 64,
+          "left": 24
+        }
+      }
+    }
+  ],
+  "meta": {
+    "title": "Ejemplo de exportación — @conexys/content-builder",
+    "language": "es"
+  }
+}
